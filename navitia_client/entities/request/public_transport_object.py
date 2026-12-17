@@ -40,7 +40,7 @@ class PublicTransportObjectRequest(BaseEntityRequest):
         """
         filters = {
             "q": self.query,
-            "type": self.type,
+            "type[]": self.type,
             "depth": self.depth,
         }
 

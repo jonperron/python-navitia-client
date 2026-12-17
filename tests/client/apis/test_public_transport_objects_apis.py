@@ -41,3 +41,18 @@ def test_list_objects(
     # Then
     assert len(pt_objects) == 1
     assert isinstance(pt_objects[0], PtObject)
+
+
+def test_pt_object_without_quality() -> None:
+    # The pt_objects doc examples omit "quality".
+    pt_object = PtObject.from_payload(
+        {
+            "id": "network:RAT:1",
+            "name": "RATP",
+            "embedded_type": "network",
+            "network": {"id": "network:RAT:1", "name": "RATP"},
+        }
+    )
+
+    assert pt_object.quality is None
+    assert pt_object.network is not None
