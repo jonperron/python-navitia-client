@@ -1,7 +1,11 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
 
+# kw_only: keeps subclass positional arguments unchanged and allows their
+# non-default fields after these defaults.
+@dataclass(kw_only=True)
 class BaseEntityRequest(ABC):
     """
     Base class for entity requests.
@@ -21,6 +25,7 @@ class BaseEntityRequest(ABC):
         pass
 
 
+@dataclass(kw_only=True)
 class BasePTEntityRequest(BaseEntityRequest):
     """
     Base class for public transport entity requests.
