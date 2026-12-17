@@ -18,7 +18,7 @@ Methods
         depth: int = 1,
         count: int = 10,
         start_page: int = 0,
-        items_per_schedule: int = 1,
+        items_per_schedule: Optional[int] = 1,
         forbidden_uris: Optional[Sequence[str]] = None,
         data_freshness: str = "base_schedule",
         disable_geojson: bool = False,
@@ -36,7 +36,7 @@ Methods
         depth: int = 1,
         count: int = 10,
         start_page: int = 0,
-        items_per_schedule: int = 1,
+        items_per_schedule: Optional[int] = 1,
         forbidden_uris: Optional[Sequence[str]] = None,
         data_freshness: str = "base_schedule",
         disable_geojson: bool = False,
@@ -45,3 +45,7 @@ Methods
         Retrieves route schedules for a specified set of coordinates from the Navitia API.
 
 ```
+
+`items_per_schedule=None` omits the parameter, so Navitia applies its own default.
+
+Each schedule `date_times` entry (`PTDatetime`) exposes `date_time` and `base_date_time` (`datetime`, `None` when Navitia sends an empty value) and `data_freshness` (`str`).

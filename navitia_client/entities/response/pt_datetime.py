@@ -11,6 +11,9 @@ class PTDatetime:
     departure_date_time: Optional[datetime]
     arrival_date_time: Optional[datetime]
     links: Sequence[Link]
+    date_time: Optional[datetime] = None
+    base_date_time: Optional[datetime] = None
+    data_freshness: Optional[str] = None
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "PTDatetime":
@@ -28,4 +31,12 @@ class PTDatetime:
             if "arrival_date_time" in payload
             else None,
             links=[Link.from_payload(link) for link in payload["links"]],
+            date_time=_parse_date_time(payload.get("date_time")),
+            base_date_time=_parse_date_time(payload.get("base_date_time")),
+            data_freshness=payload.get("data_freshness"),
         )
+
+
+def _parse_date_time(value: Optional[str]) -> Optional[datetime]:
+    # Route schedule rows send "" where a vehicle journey does not stop.
+    return datetime.strptime(value, "%Y%m%dT%H%M%S") if value else None

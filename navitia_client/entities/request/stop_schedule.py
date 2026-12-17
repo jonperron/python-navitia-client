@@ -18,8 +18,9 @@ class StopScheduleRequest(BaseEntityRequest):
         The duration in seconds for which to fetch stop schedules (default is 86400 seconds).
     depth : int, optional
         The depth of the search (default is 1).
-    items_per_schedule : int, optional
-        The number of items per schedule (default is 1).
+    items_per_schedule : Optional[int], optional
+        The maximum number of date_times per schedule (default is 1). None
+        omits the parameter, so Navitia applies its own default.
     forbidden_uris : Optional[Sequence[str]], optional
         A list of URIs to exclude from the search (default is None).
     data_freshness : str, optional
@@ -33,7 +34,7 @@ class StopScheduleRequest(BaseEntityRequest):
     from_datetime: datetime = field(default_factory=datetime.now)
     duration: int = 86400
     depth: int = 1
-    items_per_schedule: int = 1
+    items_per_schedule: Optional[int] = 1
     forbidden_uris: Optional[Sequence[str]] = None
     data_freshness: str = "realtime"
     disable_geojson: bool = False
@@ -59,6 +60,8 @@ class StopScheduleRequest(BaseEntityRequest):
             "direction_type": self.direction_type,
         }
 
+        if self.items_per_schedule is None:
+            del filters["items_per_schedule"]
         if self.disable_geojson:
             filters["disable_geojson"] = self.disable_geojson
         if self.forbidden_uris:
