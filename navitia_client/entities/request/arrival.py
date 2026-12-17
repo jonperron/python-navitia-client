@@ -45,7 +45,7 @@ class ArrivalRequest(BaseEntityRequest):
             Dict[str, Any]: A dictionary representation of the request filters.
         """
         filters = {
-            "from_datetime": self.from_datetime.strftime("%Y%m%dT%H%M%S"),
+            "from_datetime": self.from_datetime.strftime("%Y%m%dT%H%M%S%z"),
             "duration": self.duration,
             "depth": self.depth,
             "count": self.count,

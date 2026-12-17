@@ -4,7 +4,7 @@ Values carry reserved characters (``&``, ``#``, spaces, ``:``) and
 sequences, so a missing URL encoding or sequence expansion shows up here.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 from unittest.mock import patch
 
@@ -258,4 +258,21 @@ def test_raw_client_sends_encoded_query(base_navitia_url: str) -> None:
     # Then
     mock_get.assert_called_once_with(
         "https://api.navitia.io/v1/coverage/sandbox/places/?q=A%26B+%231&type%5B%5D=poi&type%5B%5D=address"
+    )
+
+
+@pytest.mark.parametrize(
+    "request_cls",
+    [
+        request.ArrivalRequest,
+        request.DepartureRequest,
+        request.StopScheduleRequest,
+        request.RouteScheduleRequest,
+        request.TerminusScheduleRequest,
+    ],
+)
+def test_from_datetime_keeps_utc_offset(request_cls: Any) -> None:
+    aware = DT.replace(tzinfo=timezone(timedelta(hours=1)))
+    assert request_cls(from_datetime=aware).to_filters()["from_datetime"] == (
+        "20260102T030405+0100"
     )
