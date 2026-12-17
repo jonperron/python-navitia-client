@@ -350,7 +350,7 @@ def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:
         until="20260103T030405",
         disable_geojson=True,
         disable_disruption=True,
-        filter="line.code=1",
+        filter="line.code=A&B #1",
     )
 
     # When
@@ -362,7 +362,7 @@ def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:
 
     # Then
     mock_get_navitia_api.assert_called_once_with(
-        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=2&count=3&depth=2&disable_geojson=True&distance=50&headsign=A%26B&since=20260102T030405&until=20260103T030405&disable_disruption=True&filter=line.code%3D1&odt_level=zonal"
+        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=2&count=3&depth=2&disable_geojson=True&distance=50&headsign=A%26B&since=20260102T030405&until=20260103T030405&disable_disruption=True&filter=line.code%3DA%26B+%231&odt_level=zonal"
     )
 
 
