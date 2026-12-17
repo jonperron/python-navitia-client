@@ -23,13 +23,13 @@ class SectionType(Enum):
     STAY_IN = "stay_in"
     TRANSFER = "transfer"
     CROW_FLY = "crow_fly"
-    ON_DEMAND_TRANSPORT = "on_demand_demand_transport"
+    ON_DEMAND_TRANSPORT = "on_demand_transport"
     BSS_RENT = "bss_rent"
     BSS_PUT_BACK = "bss_put_back"
     BOARDING = "boarding"
     ALIGHTING = "alighting"
     PARK = "park"
-    RIDESHARING = "ride_sharing"
+    RIDESHARING = "ridesharing"
 
 
 class SectionAdditionalInformation(Enum):
@@ -110,7 +110,7 @@ class Journey:
     to_: Optional[Place]
     links: Sequence[Link]
     type: str
-    fare: Fare
+    fare: Optional[Fare]
     tags: Sequence[str]
     status: str
 
@@ -128,12 +128,15 @@ class Journey:
             arrival_date_time=datetime.strptime(
                 payload["arrival_date_time"], "%Y%m%dT%H%M%S"
             ),
-            sections=[Section.from_payload(data) for data in payload["sections"]],
+            # isochrone journeys (only `from` or `to` set) have no sections
+            sections=[
+                Section.from_payload(data) for data in payload.get("sections", [])
+            ],
             from_=Place.from_payload(payload["from"]) if "from" in payload else None,
             to_=Place.from_payload(payload["to"]) if "to" in payload else None,
             links=[Link.from_payload(data) for data in payload["links"]],
             type=payload["type"],
-            fare=Fare.from_payload(payload["fare"]),
-            tags=[data for data in payload["tags"]],
+            fare=Fare.from_payload(payload["fare"]) if "fare" in payload else None,
+            tags=list(payload.get("tags", [])),
             status=payload["status"],
         )

@@ -7,6 +7,7 @@ import pytest
 from navitia_client.client.apis.journeys_apis import JourneyApiClient
 from navitia_client.entities.request.journey import JourneyRequest
 from navitia_client.entities.response import Journey
+from navitia_client.entities.response.journey import SectionType
 
 
 @pytest.fixture
@@ -120,3 +121,45 @@ def test_list_add_poi_infos_parameter(
 
     # Then
     mock_get_navitia_api.assert_called_with(expected_url)
+
+
+def _load_journey_payload() -> dict:
+    with open("tests/test_data/journeys.json", encoding="utf-8") as file:
+        return json.load(file)["journeys"][0]
+
+
+@pytest.mark.parametrize(
+    "section_type, expected",
+    [
+        ("on_demand_transport", SectionType.ON_DEMAND_TRANSPORT),
+        ("ridesharing", SectionType.RIDESHARING),
+    ],
+)
+def test_journey_parses_doc_section_types(
+    section_type: str, expected: SectionType
+) -> None:
+    # Given
+    payload = _load_journey_payload()
+    payload["sections"][1]["type"] = section_type
+
+    # When
+    journey = Journey.from_payload(payload)
+
+    # Then
+    assert journey.sections[1].type is expected
+
+
+def test_journey_without_sections_fare_tags() -> None:
+    # Given: isochrone-style journey, as returned when only `from` or `to` is set
+    payload = _load_journey_payload()
+    for key in ("sections", "fare", "tags"):
+        del payload[key]
+
+    # When
+    journey = Journey.from_payload(payload)
+
+    # Then
+    assert journey.sections == []
+    assert journey.fare is None
+    assert journey.tags == []
+    assert journey.duration == payload["duration"]
