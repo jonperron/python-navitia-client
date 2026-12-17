@@ -15,7 +15,8 @@ class ApiBaseClient:
     """Common base client for API calls."""
 
     def __init__(self, auth_token: str, base_navitia_url: str) -> None:
-        self.base_navitia_url = base_navitia_url
+        # Endpoints are built as f"{base}/...": drop a trailing slash once here.
+        self.base_navitia_url = base_navitia_url.rstrip("/")
         self.session = Session()
         self.session.headers.update({"Authorization": auth_token})
 

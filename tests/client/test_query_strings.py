@@ -2,8 +2,8 @@
 
 Values carry reserved characters (``&``, ``#``, spaces, ``:``) and
 sequences, so a missing URL encoding or sequence expansion shows up here.
-The double slash after ``v1`` and the ``str(datetime)`` format are the
-current behaviour, fixed in later steps.
+The ``str(datetime)`` format is the current behaviour, fixed in a later
+step.
 """
 
 from datetime import datetime
@@ -33,189 +33,189 @@ CASES = [
         "list_arrivals_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.ArrivalRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1//coverage/sandbox/stop_areas/sa:1/arrivals?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/arrivals?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "departures",
         "list_departures_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.DepartureRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1//coverage/sandbox/stop_areas/sa:1/departures?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/departures?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "stop_schedules",
         "list_stop_schedules_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.StopScheduleRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1//coverage/sandbox/stop_areas/sa:1/stop_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/stop_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "route_schedules",
         "list_route_schedules_by_region_id_and_path",
         ("sandbox", "lines/l:1"),
         lambda: request.RouteScheduleRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1//coverage/sandbox/lines/l:1/route_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=base_schedule&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/lines/l:1/route_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=base_schedule&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "terminus_schedules",
         "list_terminus_schedules_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.TerminusScheduleRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1//coverage/sandbox/stop_areas/sa:1/terminus_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/terminus_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "equipment_reports",
         "list_equipment_reports",
         ("sandbox",),
         lambda: request.EquipmentReportRequest(filter="line.code=A&B"),
-        "https://api.navitia.io/v1//coverage/sandbox/equipment_reports?count=10&depth=1&start_page=0&filter=line.code%3DA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/equipment_reports?count=10&depth=1&start_page=0&filter=line.code%3DA%26B",
     ),
     (
         "freefloatings_nearby",
         "list_freefloatings_nearby",
         ("sandbox", 2.37, 48.84),
         lambda: request.FreefloatingsNearbyRequest(type=("bike", "scooter")),
-        "https://api.navitia.io/v1//coverage/sandbox/coords/2.37;48.84/freefloatings_nearby?distance=500&count=10&type%5B%5D=bike&type%5B%5D=scooter",
+        "https://api.navitia.io/v1/coverage/sandbox/coords/2.37;48.84/freefloatings_nearby?distance=500&count=10&type%5B%5D=bike&type%5B%5D=scooter",
     ),
     (
         "isochrones",
         "list_isochrones_with_region_id",
         ("sandbox",),
         lambda: request.IsochroneRequest(from_="2.37;48.84", start_datetime=DT),
-        "https://api.navitia.io/v1//coverage/sandbox/isochrones?datetime=2026-01-02T03%3A04%3A05&from=2.37%3B48.84",
+        "https://api.navitia.io/v1/coverage/sandbox/isochrones?datetime=2026-01-02T03%3A04%3A05&from=2.37%3B48.84",
     ),
     (
         "journeys",
         "list_journeys_with_region_id",
         ("sandbox",),
         lambda: request.JourneyRequest(from_="2.37;48.84", datetime_=DT),
-        "https://api.navitia.io/v1//coverage/sandbox/journeys?datetime=2026-01-02T03%3A04%3A05&datetime_represents=departure&traveler_type=standard&data_freshness=realtime&language=en-GB&depth=1&max_duration_to_pt=1800&walking_speed=1.12&bike_speed=4.1&bss_speed=4.1&car_speed=16.8&min_nb_journeys=1&max_nb_journeys=1&count=10&max_nb_transfers=10&min_nb_transfers=0&max_duration=86400&wheelchair=False&direct_path=indifferent&debug=False&free_radius_from=0&free_radius_to=0&timeframe_duration=0&is_journey_schedules=False&park_mode=none&from=2.37%3B48.84",
+        "https://api.navitia.io/v1/coverage/sandbox/journeys?datetime=2026-01-02T03%3A04%3A05&datetime_represents=departure&traveler_type=standard&data_freshness=realtime&language=en-GB&depth=1&max_duration_to_pt=1800&walking_speed=1.12&bike_speed=4.1&bss_speed=4.1&car_speed=16.8&min_nb_journeys=1&max_nb_journeys=1&count=10&max_nb_transfers=10&min_nb_transfers=0&max_duration=86400&wheelchair=False&direct_path=indifferent&debug=False&free_radius_from=0&free_radius_to=0&timeframe_duration=0&is_journey_schedules=False&park_mode=none&from=2.37%3B48.84",
     ),
     (
         "line_reports",
         "list_line_reports",
         (),
         lambda: request.LineReportRequest(forbidden_uris=FU),
-        "https://api.navitia.io/v1//coverage/None/line_reports?count=10&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/None/line_reports?count=10&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "traffic_reports",
         "list_traffic_reports",
         (),
         lambda: request.TrafficReportRequest(forbidden_uris=FU),
-        "https://api.navitia.io/v1//coverage/None/traffic_reports?count=10&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/None/traffic_reports?count=10&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "places",
         "list_places",
         ("sandbox",),
         lambda: request.PlaceRequest(query="Rue A&B #2"),
-        "https://api.navitia.io/v1//coverage/sandbox/places?q=Rue+A%26B+%232&type=stop_area&type=address&type=poi&type=administrative_region&depth=1",
+        "https://api.navitia.io/v1/coverage/sandbox/places?q=Rue+A%26B+%232&type=stop_area&type=address&type=poi&type=administrative_region&depth=1",
     ),
     (
         "places_nearby",
         "list_objects_by_region_id_and_coordinates",
         ("sandbox", 2.37, 48.84),
         lambda: request.PlacesNearbyRequest(filter="line.code=A&B"),
-        "https://api.navitia.io/v1//coverage/sandbox/2.37;48.84/places_nearby?start_page=0&count=10&depth=1&type%5B%5D=stop_area&type%5B%5D=stop_point&type%5B%5D=poi&distance=500&add_poi_infos%5B%5D=bss_stands&add_poi_infos%5B%5D=car_park&filter=line.code%3DA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/2.37;48.84/places_nearby?start_page=0&count=10&depth=1&type%5B%5D=stop_area&type%5B%5D=stop_point&type%5B%5D=poi&distance=500&add_poi_infos%5B%5D=bss_stands&add_poi_infos%5B%5D=car_park&filter=line.code%3DA%26B",
     ),
     (
         "pt_objects",
         "list_public_transport_objects",
         ("sandbox",),
         lambda: request.PublicTransportObjectRequest(query="A&B #1"),
-        "https://api.navitia.io/v1//coverage/sandbox/pt_objects?q=A%26B+%231&type=network&type=commercial_mode&type=line&type=route&type=stop_area&depth=1",
+        "https://api.navitia.io/v1/coverage/sandbox/pt_objects?q=A%26B+%231&type=network&type=commercial_mode&type=line&type=route&type=stop_area&depth=1",
     ),
     (
         "coverage",
         "get_coverage_by_region_id",
         ("sandbox",),
         lambda: request.CoverageRequest(),
-        "https://api.navitia.io/v1//coverage/sandbox?count=10&start_page=0",
+        "https://api.navitia.io/v1/coverage/sandbox?count=10&start_page=0",
     ),
     (
         "contributors",
         "list_contributors",
         ("sandbox",),
         lambda: request.ContributorRequest(),
-        "https://api.navitia.io/v1//coverage/sandbox/contributors?count=10&start_page=0",
+        "https://api.navitia.io/v1/coverage/sandbox/contributors?count=10&start_page=0",
     ),
     (
         "datasets",
         "list_datasets",
         ("sandbox",),
         lambda: request.DatasetRequest(),
-        "https://api.navitia.io/v1//coverage/sandbox/datasets?count=10&start_page=0",
+        "https://api.navitia.io/v1/coverage/sandbox/datasets?count=10&start_page=0",
     ),
     (
         "commercial_modes",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/commercial_modes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/commercial_modes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "companies",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/companies?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/companies?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "disruptions",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/disruptions?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/disruptions?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "lines",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/lines?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "networks",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/networks?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/networks?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "physical_modes",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/physical_modes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/physical_modes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "routes",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/routes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/routes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "stop_areas",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/stop_areas?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "stop_points",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/stop_points?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_points?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
     (
         "vehicle_journeys",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1//coverage/sandbox/vehicle_journeys?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/vehicle_journeys?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
     ),
 ]
 
@@ -244,9 +244,12 @@ def test_client_sends_encoded_query(
     mock_get_navitia_api.assert_called_once_with(expected_url)
 
 
-def test_raw_client_sends_encoded_query() -> None:
+@pytest.mark.parametrize(
+    "base_navitia_url", ["https://api.navitia.io/v1", "https://api.navitia.io/v1/"]
+)
+def test_raw_client_sends_encoded_query(base_navitia_url: str) -> None:
     # Given
-    raw_client = RawClient("foobar", "https://api.navitia.io/v1")
+    raw_client = RawClient("foobar", base_navitia_url)
 
     # When
     with patch.object(raw_client.session, "get") as mock_get:
