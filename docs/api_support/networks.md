@@ -9,67 +9,43 @@ Property: `NavitiaClient.networks`
 Methods:
 
 ```python
+
     list_entity_collection_from_region(
-        region_id: str,
-        start_page: int = 0,
-        count: int = 25,
-        depth: int = 1,
-        disable_geojson: bool = False,
-        odt: str = "all",
-        distance: int = 200,
-        headsign: Optional[str] = None,
-        since: Optional[str] = None,
-        until: Optional[str] = None,
-        disable_disruption: bool = False
-    ) -> Tuple[Sequence[Network], Pagination]:
-        List networks for a given region.
+        region_id: str, request: BasePTEntityRequest
+    ) -> Tuple[Sequence[Network], Pagination]
+        Lists networks in a coverage (`/coverage/{region_id}/networks`).
 
     get_entity_by_id(
-        region_id: str,
-        object_id: str,
-        start_page: int = 0,
-        count: int = 25,
-        depth: int = 1,
-        disable_geojson: bool = False,
-        odt: str = "all",
-        distance: int = 200,
-        headsign: Optional[str] = None,
-        since: Optional[str] = None,
-        until: Optional[str] = None,
-        disable_disruption: bool = False
-    ) -> Tuple[Sequence[Network], Pagination]:
-        Get a network by its ID in a given region.
+        region_id: str, object_id: str, request: BasePTEntityRequest
+    ) -> Tuple[Sequence[Network], Pagination]
+        Retrieves a network by its ID in a coverage (`/coverage/{region_id}/networks/{object_id}`).
 
     list_entity_collection_from_coordinates(
-        lon: float,
-        lat: float,
-        start_page: int = 0,
-        count: int = 25,
-        depth: int = 1,
-        disable_geojson: bool = False,
-        odt: str = "all",
-        distance: int = 200,
-        headsign: Optional[str] = None,
-        since: Optional[str] = None,
-        until: Optional[str] = None,
-        disable_disruption: bool = False
-    ) -> Tuple[Sequence[Network], Pagination]:
-        List networks for given geographic coordinates.
+        lon: float, lat: float, request: BasePTEntityRequest
+    ) -> Tuple[Sequence[Network], Pagination]
+        Lists networks around coordinates (`/coverage/{lon};{lat}/networks`).
 
     get_entity_by_id_and_coordinates(
-        lon: float,
-        lat: float,
-        object_id: str,
-        start_page: int = 0,
-        count: int = 25,
-        depth: int = 1,
-        disable_geojson: bool = False,
-        odt: str = "all",
-        distance: int = 200,
-        headsign: Optional[str] = None,
-        since: Optional[str] = None,
-        until: Optional[str] = None,
-        disable_disruption: bool = False
-    ) -> Tuple[Sequence[Network], Pagination]:
-        Get a network by its ID for given geographic coordinates.
+        lon: float, lat: float, object_id: str, request: BasePTEntityRequest
+    ) -> Tuple[Sequence[Network], Pagination]
+        Retrieves a network by its ID around coordinates (`/coverage/{lon};{lat}/networks/{object_id}`).
+```
+
+Request object: `navitia_client.entities.request.public_transportations.NetworkRequest` (keyword arguments only)
+
+```python
+
+    NetworkRequest(
+        start_page: int = 0,                 # start_page
+        count: int = 10,                     # count
+        depth: int = 1,                      # depth
+        disable_geojson: bool = False,       # disable_geojson
+        odt: str = "all",                    # not sent on this collection (odt_level is lines only)
+        distance: int = 200,                 # distance
+        headsign: Optional[str] = None,      # headsign (sent only when set)
+        since: Optional[str] = None,         # since (sent only when set; vehicle_journeys and disruptions)
+        until: Optional[str] = None,         # until (sent only when set; vehicle_journeys and disruptions)
+        disable_disruption: bool = False,    # disable_disruption (sent only when True)
+        filter: Optional[str] = None,        # filter, e.g. "line.code=1" (sent only when set)
+    )
 ```
