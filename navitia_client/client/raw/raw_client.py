@@ -23,7 +23,8 @@ class RawClient:
             auth_token (str): The authorization token for API access.
             base_navitia_url (str): The base URL for the Navitia API.
         """
-        self.base_navitia_url = base_navitia_url
+        # Endpoints are built as f"{base}/...": drop a trailing slash once here.
+        self.base_navitia_url = base_navitia_url.rstrip("/")
         self.session = Session()
         self.session.headers.update({"Authorization": auth_token})
 
