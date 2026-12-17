@@ -4,6 +4,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from navitia_client.entities.response.line_and_route import Route
+from navitia_client.entities.response.code import Code
 from navitia_client.entities.request.public_transportations import RouteRequest
 from navitia_client.client.apis.public_transportation_apis import RouteApiClient
 
@@ -52,3 +53,32 @@ def test_get_entity_by_id(
     # Then
     assert len(routes) == 2
     assert isinstance(routes[0], Route)
+
+
+def test_route_parses_codes_and_geojson() -> None:
+    # Given
+    with open("tests/test_data/routes.json", encoding="utf-8") as file:
+        payload = json.load(file)["routes"][0]
+
+    # When
+    route = Route.from_payload(payload)
+
+    # Then
+    assert route.codes is None
+    assert route.geojson == {"coordinates": [], "type": "MultiLineString"}
+    assert route.line is not None
+    assert route.line.codes == []
+    assert route.line.geojson == {"coordinates": [], "type": "MultiLineString"}
+
+
+def test_route_parses_codes_when_present() -> None:
+    # Given
+    with open("tests/test_data/routes.json", encoding="utf-8") as file:
+        payload = json.load(file)["routes"][0]
+    payload["codes"] = [{"type": "source", "value": "M6"}]
+
+    # When
+    route = Route.from_payload(payload)
+
+    # Then
+    assert route.codes == [Code(type="source", value="M6")]

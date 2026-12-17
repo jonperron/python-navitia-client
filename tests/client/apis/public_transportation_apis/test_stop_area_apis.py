@@ -4,6 +4,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from navitia_client.entities.response.stop_area import StopArea
+from navitia_client.entities.response.code import Code
 from navitia_client.entities.request.public_transportations import StopAreaRequest
 from navitia_client.client.apis.public_transportation_apis import StopAreaApiClient
 
@@ -53,3 +54,19 @@ def test_get_entity_by_id(
     # Then
     assert len(physical_modes) == 3
     assert isinstance(physical_modes[0], StopArea)
+
+
+def test_stop_area_parses_codes() -> None:
+    # Given
+    with open("tests/test_data/stop_areas.json", encoding="utf-8") as file:
+        payload = json.load(file)["stop_areas"][1]
+
+    # When
+    stop_area = StopArea.from_payload(payload)
+
+    # Then
+    assert stop_area.codes == [
+        Code(type="source", value="80153452"),
+        Code(type="uic", value="80153452"),
+    ]
+    assert stop_area.geojson is None

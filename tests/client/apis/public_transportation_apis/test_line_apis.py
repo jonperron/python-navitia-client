@@ -51,3 +51,17 @@ def test_get_entity_by_id(
     # Then
     assert len(lines) == 2
     assert isinstance(lines[0], Line)
+
+
+def test_line_parses_codes_and_geojson() -> None:
+    # Given
+    with open("tests/test_data/line.json", encoding="utf-8") as file:
+        payload = json.load(file)["lines"][0]
+
+    # When
+    line = Line.from_payload(payload)
+
+    # Then
+    assert line.codes == []
+    assert line.geojson == {"coordinates": [], "type": "MultiLineString"}
+    assert line.network.codes is None

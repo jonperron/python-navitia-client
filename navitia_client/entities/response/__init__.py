@@ -4,6 +4,7 @@ from .address import Address
 from .administrative_region import AdministrativeRegion
 from .arrival import Arrival
 from .base_entity import BaseEntity
+from .code import Code
 from .context import Context
 from .coord import Coord
 from .display_information import DisplayInformation
