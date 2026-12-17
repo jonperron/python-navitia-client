@@ -12,14 +12,18 @@ class IsochroneRequest(BaseEntityRequest):
 
     Attributes
     ----------
-    from_ : str
-        The starting point for the isochrone calculation (required).
+    from_ : Optional[str], optional
+        The departure point, for a "departure after" isochrone. At least one
+        of `from_` or `to` is required.
     start_datetime : datetime, optional
         The starting date and time for the isochrone calculation (default is datetime.now()).
     boundary_duration : Sequence[int], optional
         List of durations in seconds defining the isochrones boundaries (default is empty list).
     to : Optional[str], optional
-        The ending point for the isochrone calculation (default is None).
+        The arrival point, for an "arrival before" isochrone. At least one
+        of `from_` or `to` is required.
+    forbidden_uris : Optional[Sequence[str]], optional
+        Public transport objects to avoid: lines, modes, networks, etc.
     first_section_mode : Optional[Sequence[str]], optional
         Modes of transportation for the first section of the journey (default is None).
     last_section_mode : Optional[Sequence[str]], optional
@@ -30,7 +34,7 @@ class IsochroneRequest(BaseEntityRequest):
         The maximum duration for the isochrone calculation (default is None).
     """
 
-    from_: str
+    from_: Optional[str] = None
     start_datetime: datetime = field(default_factory=datetime.now)
     boundary_duration: Sequence[int] = field(default_factory=list)
     to: Optional[str] = None
@@ -38,6 +42,12 @@ class IsochroneRequest(BaseEntityRequest):
     last_section_mode: Optional[Sequence[str]] = None
     min_duration: Optional[int] = None
     max_duration: Optional[int] = None
+    forbidden_uris: Optional[Sequence[str]] = None
+
+    def __post_init__(self) -> None:
+        # Navitia ignores `to` when `from` is set; both stay allowed for old callers.
+        if self.from_ is None and self.to is None:
+            raise ValueError("IsochroneRequest needs 'from_' or 'to'")
 
     def to_filters(self) -> Dict[str, Any]:
         """
@@ -51,10 +61,12 @@ class IsochroneRequest(BaseEntityRequest):
         filters: Dict[str, Any] = {
             "datetime": self.start_datetime.isoformat(),
             "boundary_duration[]": self.boundary_duration,
-            "from": self.from_,
         }
 
-        if self.to:
+        if self.from_ is not None:
+            filters["from"] = self.from_
+
+        if self.to is not None:
             filters["to"] = self.to
 
         if self.min_duration is not None:
@@ -68,8 +80,8 @@ class IsochroneRequest(BaseEntityRequest):
 
         if self.max_duration is not None:
             filters["max_duration"] = self.max_duration
-            # Special logic: if max_duration is set and boundary_duration is empty, remove min_duration
-            if len(self.boundary_duration) == 0:
-                filters.pop("min_duration", None)
+
+        if self.forbidden_uris:
+            filters["forbidden_uris[]"] = self.forbidden_uris
 
         return filters

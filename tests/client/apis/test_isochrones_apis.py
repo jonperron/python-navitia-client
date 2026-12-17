@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -55,3 +56,51 @@ def test_list_covered_areas(
     # Then
     assert len(isocrhones) == 1
     assert isinstance(isocrhones[0], Isochrone)
+
+
+def test_isochrone_request_positional_from_still_works() -> None:
+    assert IsochroneRequest("foo").to_filters()["from"] == "foo"
+
+
+def test_isochrone_request_needs_from_or_to() -> None:
+    with pytest.raises(ValueError, match="needs 'from_' or 'to'"):
+        IsochroneRequest()
+
+
+def test_isochrone_request_keeps_accepting_from_and_to() -> None:
+    filters = IsochroneRequest(from_="foo", to="bar").to_filters()
+    assert (filters["from"], filters["to"]) == ("foo", "bar")
+
+
+def test_isochrone_parses_minimal_payload_with_to() -> None:
+    # Given: the doc example carries only geojson; arrival-before gives `to`
+    payload = {
+        "geojson": {"type": "MultiPolygon", "coordinates": []},
+        "to": {"id": "stop_area:A", "name": "A", "embedded_type": "stop_area"},
+    }
+
+    # When
+    isochrone = Isochrone.from_payload(payload)
+
+    # Then
+    assert isochrone.geojson == {"type": "MultiPolygon", "coordinates": []}
+    assert isochrone.from_ is None
+    assert isochrone.to is not None and isochrone.to.id == "stop_area:A"
+    assert isochrone.max_date_time is None
+    assert isochrone.min_date_time is None
+    assert isochrone.requested_date_time is None
+    assert isochrone.max_duration is None
+    assert isochrone.min_duration is None
+
+
+def test_isochrone_parses_full_fixture() -> None:
+    with open("tests/test_data/isochrones.json", encoding="utf-8") as file:
+        payload = json.load(file)["isochrones"][0]
+
+    isochrone = Isochrone.from_payload(payload)
+
+    assert isochrone.from_ is not None
+    assert isochrone.to is None
+    assert isochrone.max_duration == 120
+    assert isochrone.min_duration == 0
+    assert isochrone.max_date_time == datetime(2024, 5, 23, 9, 43, 55)
