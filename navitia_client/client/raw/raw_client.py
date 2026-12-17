@@ -1,6 +1,8 @@
 from typing import Any
 from requests import Response, Session  # type: ignore
 
+from navitia_client.client.apis.api_base_client import ApiBaseClient
+
 
 class RawClient:
     """
@@ -25,19 +27,7 @@ class RawClient:
         self.session = Session()
         self.session.headers.update({"Authorization": auth_token})
 
-    @staticmethod
-    def _generate_filter_query(filters: dict[str, Any]) -> str:
-        """
-        Generate a query string from a dictionary of filters.
-
-        Args:
-            filters (dict[str, Any]): A dictionary of filter parameters.
-
-        Returns:
-            str: The generated query string.
-        """
-        filter_query = "&".join([f"{key}={value}" for key, value in filters.items()])
-        return "?" + filter_query if filter_query else ""
+    _generate_filter_query = staticmethod(ApiBaseClient._generate_filter_query)
 
     def call_api(self, endpoint: str, filters: dict[str, Any]) -> Response:
         """

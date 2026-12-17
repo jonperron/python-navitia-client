@@ -52,3 +52,14 @@ def test_call_api(mock_raw_client_call_api, raw_client):
     # Then
     assert response.status_code == 200
     assert response.json() == {"dummy": "data"}
+
+
+def test_generate_filter_query_expands_sequences_and_encodes(raw_client):
+    # Given
+    filters = {"type[]": ["stop_point", "stop_area"], "q": "A&B"}
+
+    # When
+    result = raw_client._generate_filter_query(filters)
+
+    # Then
+    assert result == "?type%5B%5D=stop_point&type%5B%5D=stop_area&q=A%26B"

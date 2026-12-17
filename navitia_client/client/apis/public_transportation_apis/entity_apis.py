@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Generic, Sequence, Tuple, TypeVar
+from typing import Any, Callable, Generic, Sequence, Tuple, TypeVar
 
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response.company import Company
@@ -39,6 +39,7 @@ class EntityApi(Generic[TEntity], ABC):
 
     entity_name: str
     get_navitia_api: Any
+    _generate_filter_query: Callable[[dict[str, Any]], str]
 
     @staticmethod
     @abstractmethod
@@ -52,19 +53,6 @@ class EntityApi(Generic[TEntity], ABC):
             List of entity instances.
         """
         raise NotImplementedError
-
-    @staticmethod
-    def _generate_filter_query(filters: dict[str, Any]) -> str:
-        """Generate query string from provided filters.
-
-        Args:
-            filters: Dictionary of filters.
-
-        Returns:
-            Query string.
-        """
-        filter_query = "&".join([f"{key}={value}" for key, value in filters.items()])
-        return "?" + filter_query if filter_query else ""
 
     def _get_entity_results(
         self, url: str, entity: str, filters: dict[str, Any]

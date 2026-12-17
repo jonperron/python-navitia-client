@@ -105,7 +105,7 @@ def test_generate_filter_query_arg_is_list(api_base_client: ApiBaseClient) -> No
     }
 
     expected_filters_string = (
-        "?start_page=0&count=25&depth=1&type[]=stop_point&type[]=stop_area"
+        "?start_page=0&count=25&depth=1&type%5B%5D=stop_point&type%5B%5D=stop_area"
     )
 
     # When
@@ -128,3 +128,27 @@ def test_generate_filter_query_arg_list_is_empty(
 
     # Then
     assert expected_filters_string == generated_filters_string
+
+
+def test_generate_filter_query_arg_is_tuple(api_base_client: ApiBaseClient) -> None:
+    # Given
+    filters = {"type[]": ("stop_point", "stop_area")}
+
+    # When
+    generated_filters_string = api_base_client._generate_filter_query(filters)
+
+    # Then
+    assert generated_filters_string == "?type%5B%5D=stop_point&type%5B%5D=stop_area"
+
+
+def test_generate_filter_query_encodes_reserved_characters(
+    api_base_client: ApiBaseClient,
+) -> None:
+    # Given
+    filters = {"q": "Rue A&B #2", "filter": "line.id=line:1"}
+
+    # When
+    generated_filters_string = api_base_client._generate_filter_query(filters)
+
+    # Then
+    assert generated_filters_string == "?q=Rue+A%26B+%232&filter=line.id%3Dline%3A1"
