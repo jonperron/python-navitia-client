@@ -2,8 +2,6 @@
 
 Values carry reserved characters (``&``, ``#``, spaces, ``:``) and
 sequences, so a missing URL encoding or sequence expansion shows up here.
-The ``str(datetime)`` format is the current behaviour, fixed in a later
-step.
 """
 
 from datetime import datetime
@@ -33,35 +31,35 @@ CASES = [
         "list_arrivals_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.ArrivalRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/arrivals?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/arrivals?from_datetime=20260102T030405&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "departures",
         "list_departures_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.DepartureRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/departures?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/departures?from_datetime=20260102T030405&duration=86400&depth=1&count=10&start_page=0&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "stop_schedules",
         "list_stop_schedules_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.StopScheduleRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/stop_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/stop_schedules?from_datetime=20260102T030405&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "route_schedules",
         "list_route_schedules_by_region_id_and_path",
         ("sandbox", "lines/l:1"),
         lambda: request.RouteScheduleRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/sandbox/lines/l:1/route_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=base_schedule&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/lines/l:1/route_schedules?from_datetime=20260102T030405&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=base_schedule&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "terminus_schedules",
         "list_terminus_schedules_by_region_id_and_path",
         ("sandbox", "stop_areas/sa:1"),
         lambda: request.TerminusScheduleRequest(from_datetime=DT, forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/terminus_schedules?from_datetime=2026-01-02+03%3A04%3A05&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas/sa:1/terminus_schedules?from_datetime=20260102T030405&duration=86400&depth=1&count=10&start_page=0&items_per_schedule=1&data_freshness=realtime&direction_type=all&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "equipment_reports",

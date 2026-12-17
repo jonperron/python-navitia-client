@@ -50,7 +50,7 @@ class DepartureRequest(BaseEntityRequest):
             A dictionary representation of the request filters.
         """
         filters = {
-            "from_datetime": self.from_datetime,
+            "from_datetime": self.from_datetime.strftime("%Y%m%dT%H%M%S"),
             "duration": self.duration,
             "depth": self.depth,
             "count": self.count,
