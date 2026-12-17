@@ -61,7 +61,7 @@ class PlacesNearbyRequest(BaseEntityRequest):
         if self.disable_disruption:
             filters["disable_disruption"] = self.disable_disruption
         if self.admin_uri:
-            filters["admin_uris[]"] = self.admin_uri
+            filters["admin_uri[]"] = self.admin_uri
         if self.filter:
             filters["filter"] = self.filter
 
