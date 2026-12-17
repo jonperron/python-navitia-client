@@ -14,6 +14,7 @@ from navitia_client import NavitiaClient
 from navitia_client.client.raw.raw_client import RawClient
 from navitia_client.entities import request
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
+from navitia_client.entities.request.public_transportations import LineRequest
 
 DT = datetime(2026, 1, 2, 3, 4, 5)
 FU = ["line:A&B"]
@@ -276,3 +277,41 @@ def test_from_datetime_keeps_utc_offset(request_cls: Any) -> None:
     assert request_cls(from_datetime=aware).to_filters()["from_datetime"] == (
         "20260102T030405+0100"
     )
+
+
+def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:
+    # Given
+    client = NavitiaClient(auth_token="foobar").lines
+    line_request = LineRequest(
+        count=3,
+        start_page=2,
+        depth=2,
+        odt="zonal",
+        distance=50,
+        headsign="A&B",
+        since="20260102T030405",
+        until="20260103T030405",
+        disable_geojson=True,
+        disable_disruption=True,
+    )
+
+    # When
+    with patch.object(
+        type(client), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            client.list_entity_collection_from_region("sandbox", line_request)
+
+    # Then
+    mock_get_navitia_api.assert_called_once_with(
+        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=2&count=3&depth=2&disable_geojson=True&odt=zonal&distance=50&headsign=A%26B&since=20260102T030405&until=20260103T030405&disable_disruption=True"
+    )
+
+
+def test_base_count_and_start_page_can_be_set() -> None:
+    journey_request = request.JourneyRequest(from_="2.37;48.84", count=3)
+    place_request = request.PlaceRequest("A", count=5, start_page=1)
+
+    assert journey_request.to_filters()["count"] == 3
+    assert (place_request.query, place_request.count) == ("A", 5)
+    assert place_request.start_page == 1
