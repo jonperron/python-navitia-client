@@ -28,6 +28,30 @@
                 "name": "La Grande Arche de la Défense",
                 "timezone": "Europe/Paris"
             }
+        },
+        {
+            "address": {
+                "administrative_regions": [
+                    {
+                        "coord": {"lat": "48.8534951", "lon": "2.3483915"},
+                        "id": "admin:fr:75056",
+                        "insee": "75056",
+                        "label": "Paris (75000-75116)",
+                        "level": 8,
+                        "name": "Paris",
+                        "zip_code": "75000;75116"
+                    }
+                ],
+                "coord": {"lat": "48.846781", "lon": "2.37715"},
+                "house_number": 20,
+                "id": "2.37715;48.846781",
+                "label": "20 Rue Hector Malot (Paris)",
+                "name": "Rue Hector Malot"
+            },
+            "embedded_type": "address",
+            "id": "2.37715;48.846781",
+            "name": "20 Rue Hector Malot (Paris)",
+            "quality": 0
         }
     ]
 }
