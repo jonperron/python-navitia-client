@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -59,3 +60,47 @@ def test_list_objects_by_coordinates(
     # Then
     assert len(stop_schedules) == 1
     assert isinstance(stop_schedules[0], StopSchedule)
+
+
+@patch.object(StopSchedulesApiClient, "get_navitia_api")
+def test_date_times_are_parsed(
+    mock_get_navitia_api: MagicMock, stop_schedules_apis: StopSchedulesApiClient
+) -> None:
+    # Given
+    mock_response = MagicMock()
+    with open("tests/test_data/stop_schedules.json", encoding="utf-8") as file:
+        mock_response.json.return_value = json.load(file)
+    mock_get_navitia_api.return_value = mock_response
+
+    # When
+    schedules, _ = stop_schedules_apis.list_stop_schedules_by_region_id_and_path(
+        region_id="sandbox",
+        resource_path="stop_areas/sa:1",
+        request=StopScheduleRequest(),
+    )
+
+    # Then
+    date_time = schedules[0].date_times[0]
+    assert date_time.date_time == datetime(2024, 5, 19, 12, 23)
+    assert date_time.base_date_time == datetime(2024, 5, 19, 12, 23)
+    assert date_time.data_freshness == "base_schedule"
+
+
+@patch.object(StopSchedulesApiClient, "get_navitia_api")
+def test_items_per_schedule_none_is_not_sent(
+    mock_get_navitia_api: MagicMock, stop_schedules_apis: StopSchedulesApiClient
+) -> None:
+    # Given
+    mock_response = MagicMock()
+    with open("tests/test_data/stop_schedules.json", encoding="utf-8") as file:
+        mock_response.json.return_value = json.load(file)
+    mock_get_navitia_api.return_value = mock_response
+    request = StopScheduleRequest(items_per_schedule=None)
+
+    # When
+    stop_schedules_apis.list_stop_schedules_by_region_id_and_path(
+        region_id="sandbox", resource_path="stop_areas/sa:1", request=request
+    )
+
+    # Then
+    assert "items_per_schedule" not in mock_get_navitia_api.call_args.args[0]
