@@ -38,3 +38,4 @@ def test_list_objects(
     assert isinstance(places[0], Place)
     assert places[0].embedded_type == "stop_area"
     assert places[1].embedded_type == "stop_point"
+    assert [place.distance for place in places] == [0, 37]

@@ -19,10 +19,14 @@ class PlaceEmbeddedType:
 
 @dataclass
 class Place(BaseEntity):
-    quality: int
+    quality: Optional[int]  # deprecated by Navitia, may be absent
     embedded_type: str
     stop_area: Optional[StopArea]
     stop_point: Optional[StopPoint]
+    address: Optional[Address] = None
+    poi: Optional[POI] = None
+    administrative_region: Optional[AdministrativeRegion] = None
+    distance: Optional[int] = None  # meters, sent by places_nearby only
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "Place":
@@ -30,11 +34,21 @@ class Place(BaseEntity):
             id=payload["id"],
             name=payload["name"],
             embedded_type=payload["embedded_type"],
-            quality=payload["quality"],
+            quality=payload.get("quality"),
             stop_area=StopArea.from_payload(payload["stop_area"])
             if "stop_area" in payload
             else None,
             stop_point=StopPoint.from_payload(payload["stop_point"])
             if "stop_point" in payload
             else None,
+            address=Address.from_payload(payload["address"])
+            if "address" in payload
+            else None,
+            poi=POI.from_payload(payload["poi"]) if "poi" in payload else None,
+            administrative_region=AdministrativeRegion.from_payload(
+                payload["administrative_region"]
+            )
+            if "administrative_region" in payload
+            else None,
+            distance=int(payload["distance"]) if "distance" in payload else None,
         )

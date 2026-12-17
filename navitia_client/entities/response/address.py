@@ -23,6 +23,6 @@ class Address(BaseEntity):
             house_number=payload["house_number"],
             administrative_regions=[
                 AdministrativeRegion.from_payload(data)
-                for data in payload["administrative_regions)"]
+                for data in payload.get("administrative_regions", [])
             ],
         )
