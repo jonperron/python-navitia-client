@@ -163,7 +163,19 @@ CASES = [
         "list_public_transport_objects",
         ("sandbox",),
         lambda: request.PublicTransportObjectRequest(query="A&B #1"),
-        "https://api.navitia.io/v1/coverage/sandbox/pt_objects?q=A%26B+%231&type=network&type=commercial_mode&type=line&type=route&type=stop_area&depth=1",
+        "https://api.navitia.io/v1/coverage/sandbox/pt_objects?q=A%26B+%231&type%5B%5D=network&type%5B%5D=commercial_mode&type%5B%5D=line&type%5B%5D=route&type%5B%5D=stop_area&depth=1",
+    ),
+    (
+        "pt_objects",
+        "list_public_transport_objects_by_resource_path",
+        ("sandbox", "networks/network:A"),
+        lambda: request.PublicTransportObjectRequest(
+            query="A&B #1",
+            type=["line"],
+            disable_disruption=True,
+            post_query_filter="line.code=A&B",
+        ),
+        "https://api.navitia.io/v1/coverage/sandbox/networks/network:A/pt_objects?q=A%26B+%231&type%5B%5D=line&depth=1&disable_disruption=True&filter=line.code%3DA%26B",
     ),
     (
         "coverage",
