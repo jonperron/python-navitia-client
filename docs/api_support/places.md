@@ -10,11 +10,23 @@ Methods
 
 ```python
 
-    list_places(
-        region_id: str, query: str,
-        type: Sequence[str] = ["stop_area", "address", "poi", "administrative_region"],
-        disable_geojson: bool = False, depth: int = 1,
-        from_lon_lat: Optional[Tuple[float, float]] = None
-    ) -> Sequence[Place]
-        Retrieves a list of places based on the provided query and region ID from the Navitia API.
+    list_places(region_id: str, request: PlaceRequest) -> Sequence[Place]
+        Retrieves places matching the request within a coverage (`/coverage/{region_id}/places`).
+
+    list_global_places(request: PlaceRequest) -> Sequence[Place]
+        Retrieves places matching the request without a coverage (beta `/places`).
+```
+
+Request object: `navitia_client.entities.request.place.PlaceRequest`
+
+```python
+
+    PlaceRequest(
+        query: str,                                    # q
+        type: Sequence[str] = ("stop_area", "address", "poi", "administrative_region"),  # type[]
+        disable_geojson: bool = False,                 # disable_geojson (sent only when True)
+        depth: int = 1,                                # depth
+        from_lon_lat: Optional[Tuple[float, float]] = None,  # from=lon;lat
+        poi_types: Optional[Sequence[str]] = None,     # poi_types[]
+    )
 ```
