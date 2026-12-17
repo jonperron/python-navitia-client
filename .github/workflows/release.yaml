@@ -1,17 +1,36 @@
-name: Publish release
+name: Release
 
 on:
   push:
     branches: [main]
-  release:
-    types: [released]
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
 jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
   release-build:
     runs-on: ubuntu-latest
+    needs: release-please
 
     steps:
       - uses: actions/checkout@v4
@@ -32,10 +51,11 @@ jobs:
           name: release-dists
           path: dist/
 
+  # Publishing lives here, not on `release: released`: releases made with GITHUB_TOKEN trigger no workflows.
   pypi-publish:
     runs-on: ubuntu-latest
-    needs: release-build
-    if: github.event_name == 'release' && github.event.action == 'released'
+    needs: [release-please, release-build]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
     permissions:
       id-token: write
 
@@ -51,8 +71,8 @@ jobs:
 
   test-pypi-publish:
     runs-on: ubuntu-latest
-    needs: release-build
-    if: github.event_name == 'release' && github.event.action == 'released'
+    needs: [release-please, release-build]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
     permissions:
       id-token: write
 
