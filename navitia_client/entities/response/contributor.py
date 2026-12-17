@@ -6,7 +6,7 @@ from navitia_client.entities.response.base_entity import BaseEntity
 
 @dataclass
 class Contributor(BaseEntity):
-    license: str
+    license: Optional[str]
     website: Optional[str]
 
     @classmethod
@@ -14,6 +14,6 @@ class Contributor(BaseEntity):
         return cls(
             id=payload["id"],
             name=payload["name"],
-            license=payload["license"],
-            website=payload["website"],
+            license=payload.get("license"),
+            website=payload.get("website"),
         )

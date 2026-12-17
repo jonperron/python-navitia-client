@@ -124,3 +124,74 @@ def test_get_region_by_coordinates(
     assert len(regions) == 1
     assert isinstance(regions[0], Region)
     assert isinstance(pagination, Pagination)
+
+
+@patch.object(CoverageApiClient, "get_navitia_api")
+def test_get_region_by_id_doc_example(
+    mock_get_navitia_api: MagicMock, coverage_apis: CoverageApiClient
+) -> None:
+    # Given: the /coverage/sandbox example of doc.navitia.io (no name, no shape)
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "regions": [
+            {
+                "status": "running",
+                "start_production_date": "20160101",
+                "end_production_date": "20160831",
+                "id": "sandbox",
+            }
+        ],
+        "pagination": {
+            "items_on_page": 1,
+            "items_per_page": 25,
+            "start_page": 0,
+            "total_result": 1,
+        },
+    }
+    mock_get_navitia_api.return_value = mock_response
+
+    # When
+    regions, _ = coverage_apis.get_coverage_by_region_id(
+        "sandbox", request=CoverageRequest()
+    )
+
+    # Then
+    assert regions[0].id == "sandbox"
+    assert regions[0].name == ""
+    assert regions[0].shape is None
+    assert regions[0].status == "running"
+    assert regions[0].start_production_date == datetime(2016, 1, 1)
+    assert regions[0].end_production_date == datetime(2016, 8, 31)
+    assert regions[0].dataset_created_at is None
+    assert regions[0].last_load_at is None
+
+
+@patch.object(CoverageApiClient, "get_navitia_api")
+def test_get_region_start_production_date_without_end(
+    mock_get_navitia_api: MagicMock, coverage_apis: CoverageApiClient
+) -> None:
+    # Given: start_production_date alone must be parsed, end alone must not crash
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "regions": [
+            {"id": "a", "start_production_date": "20160101"},
+            {"id": "b", "end_production_date": "20160831"},
+        ],
+        "pagination": {
+            "items_on_page": 2,
+            "items_per_page": 25,
+            "start_page": 0,
+            "total_result": 2,
+        },
+    }
+    mock_get_navitia_api.return_value = mock_response
+
+    # When
+    regions, _ = coverage_apis.list_covered_areas(request=CoverageRequest())
+
+    # Then
+    assert regions[0].start_production_date == datetime(2016, 1, 1)
+    assert regions[0].end_production_date is None
+    assert regions[1].start_production_date is None
+    assert regions[1].end_production_date == datetime(2016, 8, 31)
+    assert regions[1].status is None

@@ -22,15 +22,7 @@ class DatasetsApiClient(ApiBaseClient):
         Returns:
             A list of Dataset objects created from the raw response data.
         """
-        datasets = []
-        for dataset in raw_datasets_response:
-            dataset_contributor = dataset.get("contributor")
-            if not dataset_contributor:
-                continue
-
-            datasets.append(Dataset.from_payload(dataset))
-
-        return datasets
+        return [Dataset.from_payload(dataset) for dataset in raw_datasets_response]
 
     def list_datasets(
         self, region_id: str, request: DatasetRequest
