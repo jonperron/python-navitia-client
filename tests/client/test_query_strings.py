@@ -14,7 +14,10 @@ from navitia_client import NavitiaClient
 from navitia_client.client.raw.raw_client import RawClient
 from navitia_client.entities import request
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
-from navitia_client.entities.request.public_transportations import LineRequest
+from navitia_client.entities.request.public_transportations import (
+    LineRequest,
+    VehicleJourneyRequest,
+)
 
 DT = datetime(2026, 1, 2, 3, 4, 5)
 FU = ["line:A&B"]
@@ -26,6 +29,8 @@ def _pt_request() -> BasePTEntityRequest:
     return pt_request
 
 
+# PT referential (Navitia doc, "Public Transportation Objects"): odt is sent
+# as odt_level, and only on /lines; the other collections no longer send it.
 CASES = [
     (
         "arrivals",
@@ -203,70 +208,70 @@ CASES = [
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/commercial_modes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/commercial_modes?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "companies",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/companies?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/companies?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "disruptions",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/disruptions?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/disruptions?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "lines",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231&odt_level=all",
     ),
     (
         "networks",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/networks?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/networks?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "physical_modes",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/physical_modes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/physical_modes?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "routes",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/routes?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/routes?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "stop_areas",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/stop_areas?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_areas?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "stop_points",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/stop_points?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_points?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
     (
         "vehicle_journeys",
         "list_entity_collection_from_region",
         ("sandbox",),
         _pt_request,
-        "https://api.navitia.io/v1/coverage/sandbox/vehicle_journeys?start_page=0&count=10&depth=1&disable_geojson=False&odt=all&distance=200&headsign=A%26B+%231",
+        "https://api.navitia.io/v1/coverage/sandbox/vehicle_journeys?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&headsign=A%26B+%231",
     ),
 ]
 
@@ -345,6 +350,7 @@ def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:
         until="20260103T030405",
         disable_geojson=True,
         disable_disruption=True,
+        filter="line.code=1",
     )
 
     # When
@@ -356,7 +362,56 @@ def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:
 
     # Then
     mock_get_navitia_api.assert_called_once_with(
-        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=2&count=3&depth=2&disable_geojson=True&odt=zonal&distance=50&headsign=A%26B&since=20260102T030405&until=20260103T030405&disable_disruption=True"
+        "https://api.navitia.io/v1/coverage/sandbox/lines?start_page=2&count=3&depth=2&disable_geojson=True&distance=50&headsign=A%26B&since=20260102T030405&until=20260103T030405&disable_disruption=True&filter=line.code%3D1&odt_level=zonal"
+    )
+
+
+@pytest.mark.parametrize(
+    "method, args, path",
+    [
+        ("get_entity_by_id", ("sandbox", "line:1"), "sandbox/lines/line:1"),
+        ("list_entity_collection_from_coordinates", (2.37, 48.84), "2.37;48.84/lines"),
+        (
+            "get_entity_by_id_and_coordinates",
+            (2.37, 48.84, "line:1"),
+            "2.37;48.84/lines/line:1",
+        ),
+    ],
+)
+def test_every_lines_route_sends_odt_level(
+    method: str, args: tuple[Any, ...], path: str
+) -> None:
+    # Given
+    client = NavitiaClient(auth_token="foobar").lines
+
+    # When
+    with patch.object(
+        type(client), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            getattr(client, method)(*args, LineRequest(odt="scheduled"))
+
+    # Then
+    mock_get_navitia_api.assert_called_once_with(
+        f"https://api.navitia.io/v1/coverage/{path}?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&odt_level=scheduled"
+    )
+
+
+def test_vehicle_journeys_send_data_freshness_when_set() -> None:
+    # Given
+    client = NavitiaClient(auth_token="foobar").vehicle_journeys
+    vj_request = VehicleJourneyRequest(data_freshness="realtime")
+
+    # When
+    with patch.object(
+        type(client), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            client.list_entity_collection_from_region("sandbox", vj_request)
+
+    # Then
+    mock_get_navitia_api.assert_called_once_with(
+        "https://api.navitia.io/v1/coverage/sandbox/vehicle_journeys?start_page=0&count=10&depth=1&disable_geojson=False&distance=200&data_freshness=realtime"
     )
 
 
