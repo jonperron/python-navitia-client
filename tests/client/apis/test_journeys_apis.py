@@ -7,7 +7,10 @@ import pytest
 from navitia_client.client.apis.journeys_apis import JourneyApiClient
 from navitia_client.entities.request.journey import JourneyRequest
 from navitia_client.entities.response import Journey
-from navitia_client.entities.response.journey import SectionType
+from navitia_client.entities.response.journey import (
+    SectionAdditionalInformation,
+    SectionType,
+)
 
 
 @pytest.fixture
@@ -163,3 +166,68 @@ def test_journey_without_sections_fare_tags() -> None:
     assert journey.fare is None
     assert journey.tags == []
     assert journey.duration == payload["duration"]
+
+
+def test_journey_section_stop_date_times_and_base_date_times() -> None:
+    # Given
+    payload = _load_journey_payload()
+
+    # When
+    journey = Journey.from_payload(payload)
+
+    # Then
+    pt_section = journey.sections[1]
+    assert pt_section.base_departure_date_time == datetime(2024, 5, 22, 18, 21)
+    assert pt_section.base_arrival_date_time == datetime(2024, 5, 22, 19, 10)
+    assert pt_section.stop_date_times is not None
+    assert len(pt_section.stop_date_times) == 21
+    last_stop = pt_section.stop_date_times[-1]
+    assert last_stop.base_departure_date_time == datetime(2024, 5, 22, 19, 11)
+    assert last_stop.arrival_date_time == datetime(2024, 5, 22, 19, 10)
+    assert last_stop.data_freshness is None
+    assert last_stop.stop_point is not None
+    assert last_stop.stop_point.id == "stop_point:SNCF:87758607:RapidTransit"
+    waiting_section = journey.sections[2]
+    assert waiting_section.stop_date_times is None
+    assert waiting_section.base_departure_date_time is None
+
+
+def test_journey_section_additional_informations_list() -> None:
+    # Given
+    payload = _load_journey_payload()
+    payload["sections"][1]["additional_informations"] = [
+        "has_date_time_estimated",
+        "odt_with_stop_time",
+    ]
+    payload["sections"][3]["additional_informations"] = []
+
+    # When
+    journey = Journey.from_payload(payload)
+
+    # Then
+    section = journey.sections[1]
+    assert section.additional_informations is (
+        SectionAdditionalInformation.HAS_DATE_TIME_ESTIMATED
+    )
+    assert section.additional_informations_list == [
+        SectionAdditionalInformation.HAS_DATE_TIME_ESTIMATED,
+        SectionAdditionalInformation.ODT_WITH_STOP_TIME,
+    ]
+    assert journey.sections[3].additional_informations is None
+    assert journey.sections[3].additional_informations_list == []
+    assert journey.sections[0].additional_informations_list is None
+
+
+def test_journey_without_links_type_status() -> None:
+    # Given
+    payload = _load_journey_payload()
+    for key in ("links", "type", "status"):
+        del payload[key]
+
+    # When
+    journey = Journey.from_payload(payload)
+
+    # Then
+    assert journey.links == []
+    assert journey.type == ""
+    assert journey.status == ""
