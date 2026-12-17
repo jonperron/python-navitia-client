@@ -32,3 +32,21 @@ def test_list_objects(
     # Then
     assert len(places) == 1
     assert isinstance(places[0], Place)
+
+
+@patch.object(PlacesApiClient, "get_navitia_api")
+def test_list_global_places(
+    mock_get_navitia_api: MagicMock, places_apis: PlacesApiClient
+) -> None:
+    # Given
+    mock_response = MagicMock()
+    with open("tests/test_data/places.json", encoding="utf-8") as file:
+        mock_response.json.return_value = json.load(file)
+    mock_get_navitia_api.return_value = mock_response
+
+    # When
+    places = places_apis.list_global_places(PlaceRequest(query="DEFENSE"))
+
+    # Then
+    assert len(places) == 1
+    assert isinstance(places[0], Place)

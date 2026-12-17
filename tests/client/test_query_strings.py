@@ -109,7 +109,26 @@ CASES = [
         "list_places",
         ("sandbox",),
         lambda: request.PlaceRequest(query="Rue A&B #2"),
-        "https://api.navitia.io/v1/coverage/sandbox/places?q=Rue+A%26B+%232&type=stop_area&type=address&type=poi&type=administrative_region&depth=1",
+        "https://api.navitia.io/v1/coverage/sandbox/places?q=Rue+A%26B+%232&type%5B%5D=stop_area&type%5B%5D=address&type%5B%5D=poi&type%5B%5D=administrative_region&depth=1",
+    ),
+    (
+        "places",
+        "list_places",
+        ("sandbox",),
+        lambda: request.PlaceRequest(
+            query="velib",
+            type=["poi"],
+            poi_types=["poi_type:amenity:bicycle_rental"],
+            from_lon_lat=(2.37, 48.84),
+        ),
+        "https://api.navitia.io/v1/coverage/sandbox/places?q=velib&type%5B%5D=poi&depth=1&poi_types%5B%5D=poi_type%3Aamenity%3Abicycle_rental&from=2.37%3B48.84",
+    ),
+    (
+        "places",
+        "list_global_places",
+        (),
+        lambda: request.PlaceRequest(query="Rue A&B #2"),
+        "https://api.navitia.io/v1/places?q=Rue+A%26B+%232&type%5B%5D=stop_area&type%5B%5D=address&type%5B%5D=poi&type%5B%5D=administrative_region&depth=1",
     ),
     (
         "places_nearby",
