@@ -31,8 +31,9 @@ class Context:
 
 def _parse_mobility_scenarios(raw: Any) -> Optional[Sequence[MobilityScenario]]:
     """Parse journeys context.mobility_scenarios; None if it has another shape."""
-    # shortcut: shape unverified against the live API, assumed keyed by scenario
-    # id like /mobility_scenarios; check a real journeys response and tighten.
+    # shortcut: Navitia does not serialize this today (ContextSerializer in
+    # hove-io/navitia dev, 2026-12-18), so it is always None; the shape is assumed
+    # keyed by scenario id like /mobility_scenarios. Recheck once Navitia sends it.
     if not isinstance(raw, dict):
         return None
     try:
