@@ -27,7 +27,8 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    lines, _ = line_apis.list_entity_collection_from_region("tuz", LineRequest())
+    response = line_apis.list_entity_collection_from_region("tuz", LineRequest())
+    lines = response.results
 
     # Then
     assert len(lines) == 2
@@ -46,7 +47,8 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    lines, _ = line_apis.get_entity_by_id("tuz", "1", LineRequest())
+    response = line_apis.get_entity_by_id("tuz", "1", LineRequest())
+    lines = response.results
 
     # Then
     assert len(lines) == 2

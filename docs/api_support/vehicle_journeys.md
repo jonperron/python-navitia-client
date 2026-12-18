@@ -12,27 +12,27 @@ Methods
 
     list_entity_collection_from_region(
         region_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]
+    ) -> NavitiaResponse[VehicleJourney]
         Lists vehicle journeys in a coverage (`/coverage/{region_id}/vehicle_journeys`).
 
     get_entity_by_id(
         region_id: str, object_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]
+    ) -> NavitiaResponse[VehicleJourney]
         Retrieves a vehicle journey by its ID in a coverage (`/coverage/{region_id}/vehicle_journeys/{object_id}`).
 
     list_entity_collection_from_coordinates(
         lon: float, lat: float, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]
+    ) -> NavitiaResponse[VehicleJourney]
         Lists vehicle journeys around coordinates (`/coverage/{lon};{lat}/vehicle_journeys`).
 
     get_entity_by_id_and_coordinates(
         lon: float, lat: float, object_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]
+    ) -> NavitiaResponse[VehicleJourney]
         Retrieves a vehicle journey by its ID around coordinates (`/coverage/{lon};{lat}/vehicle_journeys/{object_id}`).
 
     list_entity_collection_from_parent(
         region_id: str, parent_collection: str, parent_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]
+    ) -> NavitiaResponse[VehicleJourney]
         Lists vehicle journeys attached to a parent object (`/coverage/{region_id}/{parent_collection}/{parent_id}/vehicle_journeys`),
         e.g. `parent_collection="lines"`, `parent_id="line:RAT:M1"`. Segments are percent-encoded (':' kept);
         raises ValueError if one is empty, '.' or '..'.

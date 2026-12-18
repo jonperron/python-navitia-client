@@ -12,27 +12,27 @@ Methods:
 
     list_entity_collection_from_region(
         region_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[Line], Pagination]
+    ) -> NavitiaResponse[Line]
         Lists lines in a coverage (`/coverage/{region_id}/lines`).
 
     get_entity_by_id(
         region_id: str, object_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[Line], Pagination]
+    ) -> NavitiaResponse[Line]
         Retrieves a line by its ID in a coverage (`/coverage/{region_id}/lines/{object_id}`).
 
     list_entity_collection_from_coordinates(
         lon: float, lat: float, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[Line], Pagination]
+    ) -> NavitiaResponse[Line]
         Lists lines around coordinates (`/coverage/{lon};{lat}/lines`).
 
     get_entity_by_id_and_coordinates(
         lon: float, lat: float, object_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[Line], Pagination]
+    ) -> NavitiaResponse[Line]
         Retrieves a line by its ID around coordinates (`/coverage/{lon};{lat}/lines/{object_id}`).
 
     list_entity_collection_from_parent(
         region_id: str, parent_collection: str, parent_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[Line], Pagination]
+    ) -> NavitiaResponse[Line]
         Lists lines attached to a parent object (`/coverage/{region_id}/{parent_collection}/{parent_id}/lines`),
         e.g. `parent_collection="lines"`, `parent_id="line:RAT:M1"`. Segments are percent-encoded (':' kept);
         raises ValueError if one is empty, '.' or '..'.

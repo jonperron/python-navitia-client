@@ -27,9 +27,10 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    disruptions, _ = disruption_apis.list_entity_collection_from_region(
+    response = disruption_apis.list_entity_collection_from_region(
         "tuz", DisruptionRequest()
     )
+    disruptions = response.results
 
     # Then
     assert len(disruptions) == 3
@@ -48,7 +49,8 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    disruptions, _ = disruption_apis.get_entity_by_id("tuz", "1", DisruptionRequest())
+    response = disruption_apis.get_entity_by_id("tuz", "1", DisruptionRequest())
+    disruptions = response.results
 
     # Then
     assert len(disruptions) == 3

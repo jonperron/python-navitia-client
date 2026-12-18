@@ -29,9 +29,10 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    physical_modes, _ = physical_modes_apis.list_entity_collection_from_region(
+    response = physical_modes_apis.list_entity_collection_from_region(
         "tuz", PhysicalModeRequest()
     )
+    physical_modes = response.results
 
     # Then
     assert len(physical_modes) == 3
@@ -50,9 +51,8 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    physical_modes, _ = physical_modes_apis.get_entity_by_id(
-        "tuz", "1", PhysicalModeRequest()
-    )
+    response = physical_modes_apis.get_entity_by_id("tuz", "1", PhysicalModeRequest())
+    physical_modes = response.results
 
     # Then
     assert len(physical_modes) == 3

@@ -1,9 +1,9 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.client.apis.public_transportation_apis.entity_apis import EntityApi
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response.line_and_route import Line
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 
 
 class LineApiClient(ApiBaseClient, EntityApi[Line]):
@@ -43,7 +43,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         self,
         region_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Line], Pagination]:
+    ) -> NavitiaResponse[Line]:
         """List lines for a given region.
 
         Args:
@@ -51,7 +51,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Line instances and pagination information.
+            List of Line instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
         return self._get_entity_results(
@@ -63,7 +63,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         region_id: str,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Line], Pagination]:
+    ) -> NavitiaResponse[Line]:
         """Get a line by its ID in a given region.
 
         Args:
@@ -72,7 +72,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Line instances and pagination information.
+            List of Line instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(
@@ -84,7 +84,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         lon: float,
         lat: float,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Line], Pagination]:
+    ) -> NavitiaResponse[Line]:
         """List lines for given geographic coordinates.
 
         Args:
@@ -93,7 +93,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Line instances and pagination information.
+            List of Line instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return self._get_entity_results(
@@ -106,7 +106,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         lat: float,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Line], Pagination]:
+    ) -> NavitiaResponse[Line]:
         """Get a line by its ID for given geographic coordinates.
 
         Args:
@@ -116,7 +116,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Line instances and pagination information.
+            List of Line instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(

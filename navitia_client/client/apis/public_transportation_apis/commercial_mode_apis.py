@@ -1,8 +1,8 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.client.apis.public_transportation_apis.entity_apis import EntityApi
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.physical_mode import CommercialMode
 
 
@@ -38,7 +38,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
         self,
         region_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[CommercialMode], Pagination]:
+    ) -> NavitiaResponse[CommercialMode]:
         """List commercial modes from a specified region.
 
         Args:
@@ -46,7 +46,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
             request: Request parameters for filtering.
 
         Returns:
-            A tuple containing a sequence of CommercialMode objects and Pagination object.
+            A NavitiaResponse of CommercialMode objects.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -56,7 +56,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
         region_id: str,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[CommercialMode], Pagination]:
+    ) -> NavitiaResponse[CommercialMode]:
         """Retrieve a specific commercial mode by its ID from a specified region.
 
         Args:
@@ -65,7 +65,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
             request: Request parameters for filtering.
 
         Returns:
-            A tuple containing a sequence of CommercialMode objects and Pagination object.
+            A NavitiaResponse of CommercialMode objects.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -75,7 +75,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
         lon: float,
         lat: float,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[CommercialMode], Pagination]:
+    ) -> NavitiaResponse[CommercialMode]:
         """List commercial modes from specified coordinates.
 
         Args:
@@ -84,7 +84,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
             request: Request parameters for filtering.
 
         Returns:
-            A tuple containing a sequence of CommercialMode objects and Pagination object.
+            A NavitiaResponse of CommercialMode objects.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -95,7 +95,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
         lat: float,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[CommercialMode], Pagination]:
+    ) -> NavitiaResponse[CommercialMode]:
         """Retrieve a specific commercial mode by its ID from specified coordinates.
 
         Args:
@@ -105,7 +105,7 @@ class CommercialModeApiClient(ApiBaseClient, EntityApi[CommercialMode]):
             request: Request parameters for filtering.
 
         Returns:
-            A tuple containing a sequence of CommercialMode objects and Pagination object.
+            A NavitiaResponse of CommercialMode objects.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
