@@ -38,17 +38,17 @@ Request object: `navitia_client.entities.request.journey.JourneyRequest`
         last_section_mode: Optional[Sequence[str]] = None,
         language: Optional[str] = None,  # sent only when set; Navitia default: fr-FR
         depth: int = 1,
-        max_duration_to_pt: int = 30 * 60,
-        walking_speed: float = 1.12,
-        bike_speed: float = 4.1,
-        bss_speed: float = 4.1,
-        car_speed: float = 16.8,
+        max_duration_to_pt: Optional[int] = None,  # sent only when set; Navitia default: per mode, from the coverage
+        walking_speed: Optional[float] = None,  # sent only when set; Navitia default: 1.12
+        bike_speed: Optional[float] = None,  # sent only when set; Navitia default: 4.1
+        bss_speed: Optional[float] = None,  # sent only when set; Navitia default: 4.1
+        car_speed: Optional[float] = None,  # sent only when set; Navitia default: 11.11
         min_nb_journeys: Optional[int] = None,  # sent only when set
         max_nb_journeys: Optional[int] = None,  # sent only when set
-        max_nb_transfers: int = 10,
+        max_nb_transfers: Optional[int] = None,  # sent only when set; Navitia default: 10
         min_nb_transfers: int = 0,
-        max_duration: int = 86400,
-        wheelchair: bool = False,
+        max_duration: Optional[int] = None,  # sent only when set; Navitia default: 86400
+        wheelchair: Optional[bool] = None,  # sent only when set
         direct_path: str = "indifferent",
         direct_path_mode: Optional[Sequence[str]] = None,
         add_poi_infos: Optional[Sequence[str]] = None,
@@ -69,6 +69,10 @@ Request object: `navitia_client.entities.request.journey.JourneyRequest`
         start_page: int = 0,
     )
 ```
+
+Parameters left unset are filled by Navitia from the coverage settings or
+the `traveler_type` profile (speeds in m/s, durations in seconds). With only
+one of `from_`/`to_`, the `max_duration` default is the isochrone one.
 
 Response notes
 

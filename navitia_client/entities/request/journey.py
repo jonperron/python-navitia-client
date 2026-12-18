@@ -40,28 +40,37 @@ class JourneyRequest(BaseEntityRequest):
         (default is None: not sent, Navitia uses "fr-FR").
     depth : int, optional
         The depth of the journey search (default is 1).
-    max_duration_to_pt : int, optional
-        Maximum duration to public transportation in seconds (default is 30 * 60).
-    walking_speed : float, optional
-        Walking speed in meters per second (default is 1.12).
-    bike_speed : float, optional
-        Bike speed in meters per second (default is 4.1).
-    bss_speed : float, optional
-        Bike-sharing speed in meters per second (default is 4.1).
-    car_speed : float, optional
-        Car speed in meters per second (default is 16.8).
+    max_duration_to_pt : Optional[int], optional
+        Maximum duration to public transportation in seconds, for every mode
+        (default is None: not sent, Navitia uses its per-mode coverage values).
+    walking_speed : Optional[float], optional
+        Walking speed in meters per second (default is None: not sent, Navitia
+        uses the traveler_type profile or the coverage value, 1.12 by default).
+    bike_speed : Optional[float], optional
+        Bike speed in meters per second (default is None: not sent, Navitia
+        uses the traveler_type profile or the coverage value, 4.1 by default).
+    bss_speed : Optional[float], optional
+        Bike-sharing speed in meters per second (default is None: not sent,
+        Navitia uses the traveler_type profile or the coverage value, 4.1 by default).
+    car_speed : Optional[float], optional
+        Car speed in meters per second (default is None: not sent, Navitia
+        uses the traveler_type profile or the coverage value, 11.11 by default).
     min_nb_journeys : Optional[int], optional
         Minimum number of journeys to be returned (default is None: not sent).
     max_nb_journeys : Optional[int], optional
         Maximum number of journeys to be returned (default is None: not sent).
-    max_nb_transfers : int, optional
-        Maximum number of transfers allowed in the journey (default is 10).
+    max_nb_transfers : Optional[int], optional
+        Maximum number of transfers allowed in the journey (default is None:
+        not sent, Navitia uses the coverage value, 10 by default).
     min_nb_transfers : int, optional
         Minimum number of transfers required in the journey (default is 0).
-    max_duration : int, optional
-        Maximum duration of the journey in seconds (default is 86400).
-    wheelchair : bool, optional
-        Whether the journey should be wheelchair accessible (default is False).
+    max_duration : Optional[int], optional
+        Maximum duration of the journey in seconds (default is None: not sent,
+        Navitia uses the coverage value, 86400 by default, or its isochrone
+        default when only from_ or to_ is given).
+    wheelchair : Optional[bool], optional
+        Whether the journey should be wheelchair accessible (default is None:
+        not sent, Navitia uses the traveler_type profile, False otherwise).
     direct_path : str, optional
         Whether to suggest direct paths (fallback modes only, no public transport):
         "indifferent", "none" (only journeys using public transport), "only"
@@ -112,17 +121,17 @@ class JourneyRequest(BaseEntityRequest):
     last_section_mode: Optional[Sequence[str]] = None
     language: Optional[str] = None
     depth: int = 1
-    max_duration_to_pt: int = 30 * 60
-    walking_speed: float = 1.12
-    bike_speed: float = 4.1
-    bss_speed: float = 4.1
-    car_speed: float = 16.8
+    max_duration_to_pt: Optional[int] = None
+    walking_speed: Optional[float] = None
+    bike_speed: Optional[float] = None
+    bss_speed: Optional[float] = None
+    car_speed: Optional[float] = None
     min_nb_journeys: Optional[int] = None
     max_nb_journeys: Optional[int] = None
-    max_nb_transfers: int = 10
+    max_nb_transfers: Optional[int] = None
     min_nb_transfers: int = 0
-    max_duration: int = 86400
-    wheelchair: bool = False
+    max_duration: Optional[int] = None
+    wheelchair: Optional[bool] = None
     direct_path: str = "indifferent"
     direct_path_mode: Optional[Sequence[str]] = None
     add_poi_infos: Optional[Sequence[str]] = None
@@ -157,15 +166,7 @@ class JourneyRequest(BaseEntityRequest):
             "datetime": self.datetime_.isoformat(),
             "datetime_represents": self.datetime_represents,
             "depth": self.depth,
-            "max_duration_to_pt": self.max_duration_to_pt,
-            "walking_speed": self.walking_speed,
-            "bike_speed": self.bike_speed,
-            "bss_speed": self.bss_speed,
-            "car_speed": self.car_speed,
-            "max_nb_transfers": self.max_nb_transfers,
             "min_nb_transfers": self.min_nb_transfers,
-            "max_duration": self.max_duration,
-            "wheelchair": self.wheelchair,
             "direct_path": self.direct_path,
             "debug": self.debug,
             "free_radius_from": self.free_radius_from,
@@ -175,7 +176,8 @@ class JourneyRequest(BaseEntityRequest):
             "park_mode": self.park_mode.value,
         }
 
-        # Sent only when set: Navitia applies its own documented defaults.
+        # Sent only when set: Navitia applies its own defaults, the coverage
+        # settings or the traveler_type profile, which only fills unset values.
         for key in (
             "traveler_type",
             "data_freshness",
@@ -183,6 +185,14 @@ class JourneyRequest(BaseEntityRequest):
             "min_nb_journeys",
             "max_nb_journeys",
             "count",
+            "max_duration_to_pt",
+            "walking_speed",
+            "bike_speed",
+            "bss_speed",
+            "car_speed",
+            "max_nb_transfers",
+            "max_duration",
+            "wheelchair",
         ):
             if (value := getattr(self, key)) is not None:
                 filters[key] = value
