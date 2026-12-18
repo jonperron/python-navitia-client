@@ -4,6 +4,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from navitia_client.entities.response.company import Company
+from navitia_client.entities.response.code import Code
 from navitia_client.entities.request.public_transportations import CompanyRequest
 from navitia_client.client.apis.public_transportation_apis import CompanyApiClient
 
@@ -65,3 +66,16 @@ def test_get_entity_by_id(
     # Then
     assert len(companies) == 1
     assert isinstance(companies[0], Company)
+
+
+def test_company_parses_codes() -> None:
+    # Given
+    with open("tests/test_data/company.json", encoding="utf-8") as file:
+        payload = json.load(file)["companies"][0]
+
+    # When
+    company = Company.from_payload(payload)
+
+    # Then
+    assert company.codes == [Code(type="source", value="12")]
+    assert company.geojson is None
