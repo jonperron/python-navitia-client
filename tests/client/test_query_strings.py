@@ -89,6 +89,19 @@ CASES = [
         "https://api.navitia.io/v1/coverage/sandbox/isochrones?datetime=2026-01-02T03%3A04%3A05&from=2.37%3B48.84",
     ),
     (
+        "isochrones",
+        "list_isochrones",
+        (),
+        lambda: request.IsochroneRequest(
+            to="2.37;48.84",
+            start_datetime=DT,
+            min_duration=600,
+            max_duration=3600,
+            forbidden_uris=FU,
+        ),
+        "https://api.navitia.io/v1/isochrones?datetime=2026-01-02T03%3A04%3A05&to=2.37%3B48.84&min_duration=600&max_duration=3600&forbidden_uris%5B%5D=line%3AA%26B",
+    ),
+    (
         "journeys",
         "list_journeys_with_region_id",
         ("sandbox",),
