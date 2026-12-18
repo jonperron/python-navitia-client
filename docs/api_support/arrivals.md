@@ -12,13 +12,13 @@ Methods
 
     list_arrivals_by_region_id_and_path(
         region_id: str, resource_path: str, request: ArrivalRequest
-    ) -> Tuple[Sequence[Arrival], Pagination]
+    ) -> NavitiaResponse[Arrival]
         Retrieves arrivals for a resource in a coverage (`/coverage/{region_id}/{resource_path}/arrivals`).
 
     list_arrivals_by_coordinates(
         region_lon: float, region_lat: float, lon: float, lat: float,
         request: ArrivalRequest
-    ) -> Tuple[Sequence[Arrival], Pagination]
+    ) -> NavitiaResponse[Arrival]
         Retrieves arrivals around coordinates (`/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/arrivals`).
 ```
 

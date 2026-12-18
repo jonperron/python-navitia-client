@@ -35,7 +35,7 @@ def test_list_objects_by_region_id_and_path(
     # When
     route_schedules = route_schedules_apis.list_route_schedules_by_region_id_and_path(
         region_id="bar", resource_path="foo:bar:fuzz", request=request
-    )
+    ).results
 
     # Then
     assert len(route_schedules) == 1
@@ -57,7 +57,7 @@ def test_list_objects_by_coordinates(
     # When
     route_schedules = route_schedules_apis.list_route_schedules_by_coordinates(
         region_lon=1.1, region_lat=1.2, lon=2.1, lat=2.2, request=request
-    )
+    ).results
 
     # Then
     assert len(route_schedules) == 1
@@ -77,7 +77,7 @@ def test_date_times_are_parsed(
     # When
     schedules = route_schedules_apis.list_route_schedules_by_region_id_and_path(
         region_id="sandbox", resource_path="lines/l:1", request=RouteScheduleRequest()
-    )
+    ).results
 
     # Then
     date_time = schedules[0].table.rows[0].date_times[0]

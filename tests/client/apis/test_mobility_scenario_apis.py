@@ -31,7 +31,7 @@ def test_list_mobility_scenarios(
     # When
     mobility_scenarios = mobility_scenario_apis.list_mobility_scenarios(
         "sandbox", MobilityScenarioRequest()
-    )
+    ).results
 
     # Then
     assert len(mobility_scenarios) == 1

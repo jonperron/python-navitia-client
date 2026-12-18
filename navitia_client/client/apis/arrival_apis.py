@@ -1,7 +1,7 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.arrival import ArrivalRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.arrival import Arrival
 
 
@@ -30,9 +30,7 @@ class ArrivalApiClient(ApiBaseClient):
 
         return arrivals
 
-    def _get_arrivals(
-        self, url: str, filters: dict
-    ) -> Tuple[Sequence[Arrival], Pagination]:
+    def _get_arrivals(self, url: str, filters: dict) -> NavitiaResponse[Arrival]:
         """Fetch arrivals based on a given URL and filters.
 
         Args:
@@ -40,19 +38,20 @@ class ArrivalApiClient(ApiBaseClient):
             filters: The filters to apply to the API request.
 
         Returns:
-            A tuple containing a list of Arrival objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Arrival objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
         raw_results = results.json()["arrivals"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return self._get_arrival_objects_from_response(raw_results), pagination
+        return self._build_response(
+            results.json(), self._get_arrival_objects_from_response(raw_results)
+        )
 
     def list_arrivals_by_region_id_and_path(
         self,
         region_id: str,
         resource_path: str,
         request: ArrivalRequest,
-    ) -> Tuple[Sequence[Arrival], Pagination]:
+    ) -> NavitiaResponse[Arrival]:
         """Retrieve a list of arrivals for a specific region and resource path.
 
         Args:
@@ -61,7 +60,7 @@ class ArrivalApiClient(ApiBaseClient):
             request: The ArrivalRequest containing filters and parameters for the query.
 
         Returns:
-            A tuple containing a list of Arrival objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Arrival objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/arrivals"
 
@@ -74,7 +73,7 @@ class ArrivalApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: ArrivalRequest,
-    ) -> Tuple[Sequence[Arrival], Pagination]:
+    ) -> NavitiaResponse[Arrival]:
         """Retrieve a list of arrivals for specific coordinates.
 
         Args:
@@ -85,7 +84,7 @@ class ArrivalApiClient(ApiBaseClient):
             request: The ArrivalRequest containing filters and parameters for the query.
 
         Returns:
-            A tuple containing a list of Arrival objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Arrival objects.
         """
         # List of objects near the resource, navitia guesses the region from coordinates
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/arrivals"

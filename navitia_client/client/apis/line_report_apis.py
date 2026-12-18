@@ -1,7 +1,7 @@
-from typing import Optional, Sequence, Tuple
+from typing import Optional
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.line_report import LineReportRequest
-from navitia_client.entities.response.disruption import Disruption
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.line_report import LineReport
 
 
@@ -11,9 +11,7 @@ class LineReportsApiClient(ApiBaseClient):
     See https://doc.navitia.io/#line-reports
     """
 
-    def _get_line_reports(
-        self, url: str, filters: dict
-    ) -> Tuple[Sequence[Disruption], Sequence[LineReport]]:
+    def _get_line_reports(self, url: str, filters: dict) -> NavitiaResponse[LineReport]:
         """Retrieve line reports from the specified URL with the provided filters.
 
         Args:
@@ -21,23 +19,21 @@ class LineReportsApiClient(ApiBaseClient):
             filters: Filters to apply to the API request.
 
         Returns:
-            A tuple containing sequences of Disruption and LineReport objects.
+            A NavitiaResponse of LineReport objects; the disruptions they
+            reference are in its disruptions.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
         line_reports = [
             LineReport.from_payload(data) for data in results.json()["line_reports"]
         ]
-        disruptions = [
-            Disruption.from_payload(data) for data in results.json()["disruptions"]
-        ]
-        return disruptions, line_reports
+        return self._build_response(results.json(), line_reports)
 
     def list_line_reports(
         self,
         request: LineReportRequest,
         region_id: Optional[str] = None,
         resource_path: Optional[str] = None,
-    ) -> Tuple[Sequence[Disruption], Sequence[LineReport]]:
+    ) -> NavitiaResponse[LineReport]:
         """List line reports based on specified criteria.
 
         Args:
@@ -46,7 +42,8 @@ class LineReportsApiClient(ApiBaseClient):
             resource_path: The resource path for line reports, by default None.
 
         Returns:
-            A tuple containing sequences of Disruption and LineReport objects.
+            A NavitiaResponse of LineReport objects; the disruptions they
+            reference are in its disruptions.
         """
         # shortcut: region_id None still sends /coverage/None as before; phase 5.
         if resource_path:

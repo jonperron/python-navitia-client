@@ -12,13 +12,13 @@ Methods
 
     list_stop_schedules_by_region_id_and_path(
         region_id: str, resource_path: str, request: StopScheduleRequest
-    ) -> Tuple[Sequence[StopSchedule], Pagination]
+    ) -> NavitiaResponse[StopSchedule]
         Retrieves stop schedules for a resource in a coverage (`/coverage/{region_id}/{resource_path}/stop_schedules`).
 
     list_stop_schedules_by_coordinates(
         region_lon: float, region_lat: float, lon: float, lat: float,
         request: StopScheduleRequest
-    ) -> Tuple[Sequence[StopSchedule], Pagination]
+    ) -> NavitiaResponse[StopSchedule]
         Retrieves stop schedules around coordinates (`/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/stop_schedules`).
 ```
 

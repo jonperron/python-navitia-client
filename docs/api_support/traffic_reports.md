@@ -14,10 +14,12 @@ Methods
         request: TrafficReportRequest,
         region_id: Optional[str] = None,
         resource_path: Optional[str] = None,
-    ) -> Tuple[Sequence[Disruption], Sequence[TrafficReport], Pagination]
+    ) -> NavitiaResponse[TrafficReport]
         Retrieves traffic reports for a region (`/coverage/{region_id}/traffic_reports`), or for a resource
         in it when `resource_path` is set (`/coverage/{region_id}/{resource_path}/traffic_reports`).
 ```
+
+`results` holds the reports; the disruptions they reference are in `.disruptions`.
 
 Request object: `navitia_client.entities.request.traffic_report.TrafficReportRequest`
 

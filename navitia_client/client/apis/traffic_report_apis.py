@@ -1,8 +1,7 @@
-from typing import Optional, Sequence, Tuple
+from typing import Optional
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.traffic_report import TrafficReportRequest
-from navitia_client.entities.response.disruption import Disruption
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.traffic_report import TrafficReport
 
 
@@ -14,7 +13,7 @@ class TrafficReportsApiClient(ApiBaseClient):
 
     def _get_traffic_reports(
         self, url: str, filters: dict
-    ) -> Tuple[Sequence[Disruption], Sequence[TrafficReport], Pagination]:
+    ) -> NavitiaResponse[TrafficReport]:
         """Retrieve traffic reports from the Navitia API based on provided URL and filters.
 
         Args:
@@ -22,25 +21,22 @@ class TrafficReportsApiClient(ApiBaseClient):
             filters: Filters to apply to the API request.
 
         Returns:
-            A tuple containing sequences of Disruption and TrafficReport objects, and Pagination object.
+            A NavitiaResponse of TrafficReport objects; the disruptions they
+            reference are in its disruptions.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        line_reports = [
+        traffic_reports = [
             TrafficReport.from_payload(data)
             for data in results.json()["traffic_reports"]
         ]
-        disruptions = [
-            Disruption.from_payload(data) for data in results.json()["disruptions"]
-        ]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return disruptions, line_reports, pagination
+        return self._build_response(results.json(), traffic_reports)
 
     def list_traffic_reports(
         self,
         request: TrafficReportRequest,
         region_id: Optional[str] = None,
         resource_path: Optional[str] = None,
-    ) -> Tuple[Sequence[Disruption], Sequence[TrafficReport], Pagination]:
+    ) -> NavitiaResponse[TrafficReport]:
         """Retrieve traffic reports for a specified region and resource path.
 
         Args:
@@ -49,7 +45,8 @@ class TrafficReportsApiClient(ApiBaseClient):
             resource_path: The resource path.
 
         Returns:
-            A tuple containing sequences of Disruption and TrafficReport objects, and Pagination object.
+            A NavitiaResponse of TrafficReport objects; the disruptions they
+            reference are in its disruptions.
         """
         # shortcut: region_id None still sends /coverage/None as before; phase 5.
         if resource_path:

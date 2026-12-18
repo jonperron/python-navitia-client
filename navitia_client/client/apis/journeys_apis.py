@@ -1,7 +1,6 @@
-from typing import Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.journey import JourneyRequest
-from navitia_client.entities.response import Journey
+from navitia_client.entities.response import Journey, NavitiaResponse
 
 
 class JourneyApiClient(ApiBaseClient):
@@ -10,7 +9,7 @@ class JourneyApiClient(ApiBaseClient):
     See https://doc.navitia.io/#journeys
     """
 
-    def _get_journeys(self, url: str, filters: dict) -> Sequence[Journey]:
+    def _get_journeys(self, url: str, filters: dict) -> NavitiaResponse[Journey]:
         """Internal method to fetch journey data based on the provided URL and filters.
 
         Args:
@@ -18,23 +17,23 @@ class JourneyApiClient(ApiBaseClient):
             filters: The query parameters for filtering the journey data.
 
         Returns:
-            A list of Journey objects created from the API response.
+            A NavitiaResponse of Journey objects created from the API response.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
         journeys = [Journey.from_payload(data) for data in results.json()["journeys"]]
-        return journeys
+        return self._build_response(results.json(), journeys)
 
     def list_journeys(
         self,
         request: JourneyRequest,
-    ) -> Sequence[Journey]:
+    ) -> NavitiaResponse[Journey]:
         """Fetch journey data based on various parameters.
 
         Args:
             request: Journey request containing all query parameters.
 
         Returns:
-            A list of Journey objects representing the journey results.
+            A NavitiaResponse of Journey objects representing the journey results.
         """
         request_url = f"{self.base_navitia_url}/journeys"
 
@@ -44,7 +43,7 @@ class JourneyApiClient(ApiBaseClient):
         self,
         region_id: str,
         request: JourneyRequest,
-    ) -> Sequence[Journey]:
+    ) -> NavitiaResponse[Journey]:
         """Fetch journey data for a specific region based on various parameters.
 
         Args:
@@ -52,7 +51,7 @@ class JourneyApiClient(ApiBaseClient):
             request: Journey request containing all query parameters.
 
         Returns:
-            A list of Journey objects representing the journey results for the specified region.
+            A NavitiaResponse of Journey objects representing the journey results for the specified region.
         """
         request_url = (
             f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/journeys"
@@ -64,7 +63,7 @@ class JourneyApiClient(ApiBaseClient):
         self,
         resource_path: str,
         request: JourneyRequest,
-    ) -> Sequence[Journey]:
+    ) -> NavitiaResponse[Journey]:
         """Fetch journey data for a specific resource path based on various parameters.
 
         Args:
@@ -72,7 +71,7 @@ class JourneyApiClient(ApiBaseClient):
             request: Journey request containing all query parameters.
 
         Returns:
-            A list of Journey objects representing the journey results for the specified resource path.
+            A NavitiaResponse of Journey objects representing the journey results for the specified resource path.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(*resource_path.split('/'))}/journeys"
 

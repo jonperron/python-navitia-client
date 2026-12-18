@@ -1,7 +1,7 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.departure import DepartureRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.departure import Departure
 
 
@@ -29,9 +29,7 @@ class DepartureApiClient(ApiBaseClient):
 
         return departures
 
-    def _get_departures(
-        self, url: str, filters: dict
-    ) -> Tuple[Sequence[Departure], Pagination]:
+    def _get_departures(self, url: str, filters: dict) -> NavitiaResponse[Departure]:
         """Fetch departures from the Navitia API based on the provided URL and filters.
 
         Args:
@@ -39,19 +37,20 @@ class DepartureApiClient(ApiBaseClient):
             filters: A dictionary of filters to apply to the query.
 
         Returns:
-            A tuple containing a list of Departure objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Departure objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
         raw_results = results.json()["departures"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return self._get_departure_objects_from_response(raw_results), pagination
+        return self._build_response(
+            results.json(), self._get_departure_objects_from_response(raw_results)
+        )
 
     def list_departures_by_region_id_and_path(
         self,
         region_id: str,
         resource_path: str,
         request: DepartureRequest,
-    ) -> Tuple[Sequence[Departure], Pagination]:
+    ) -> NavitiaResponse[Departure]:
         """Retrieve a list of departures for a specified region and resource path.
 
         Args:
@@ -60,7 +59,7 @@ class DepartureApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a list of Departure objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Departure objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/departures"
 
@@ -73,7 +72,7 @@ class DepartureApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: DepartureRequest,
-    ) -> Tuple[Sequence[Departure], Pagination]:
+    ) -> NavitiaResponse[Departure]:
         """Retrieve a list of departures for a specified region and coordinates.
 
         Args:
@@ -84,7 +83,7 @@ class DepartureApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a list of Departure objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Departure objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/departures"
 

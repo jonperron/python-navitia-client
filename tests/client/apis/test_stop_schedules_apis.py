@@ -32,9 +32,10 @@ def test_list_objects_by_region_id_and_path(
     request = StopScheduleRequest()
 
     # When
-    stop_schedules, _ = stop_schedules_apis.list_stop_schedules_by_region_id_and_path(
+    response = stop_schedules_apis.list_stop_schedules_by_region_id_and_path(
         region_id="bar", resource_path="foo:bar:fuzz", request=request
     )
+    stop_schedules = response.results
 
     # Then
     assert len(stop_schedules) == 1
@@ -54,9 +55,10 @@ def test_list_objects_by_coordinates(
     request = StopScheduleRequest()
 
     # When
-    stop_schedules, _ = stop_schedules_apis.list_stop_schedules_by_coordinates(
+    response = stop_schedules_apis.list_stop_schedules_by_coordinates(
         region_lon=1.1, region_lat=1.2, lon=2.1, lat=2.2, request=request
     )
+    stop_schedules = response.results
 
     # Then
     assert len(stop_schedules) == 1
@@ -74,11 +76,12 @@ def test_date_times_are_parsed(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    schedules, _ = stop_schedules_apis.list_stop_schedules_by_region_id_and_path(
+    response = stop_schedules_apis.list_stop_schedules_by_region_id_and_path(
         region_id="sandbox",
         resource_path="stop_areas/sa:1",
         request=StopScheduleRequest(),
     )
+    schedules = response.results
 
     # Then
     date_time = schedules[0].date_times[0]

@@ -109,7 +109,7 @@ request = JourneyRequest(
 )
 
 # Get journeys
-journeys = client.journeys.list_journeys(request=request)
+journeys = client.journeys.list_journeys(request=request).results
 ```
 
 Other examples:
@@ -130,25 +130,42 @@ places = client.places_nearby.list_objects_by_region_id_and_path(
 ).results
 ```
 
+#### Responses
+
+Every list method returns a `NavitiaResponse` (`navitia_client.entities.response.NavitiaResponse`):
+
+- `results`: the objects of the endpoint (journeys, lines, line reports...)
+- `pagination`: a `Pagination`, or `None` when the endpoint is not paginated
+- `context`: a `Context` (`timezone`, `current_datetime`, `car_direct_path`, and for journeys `mobility_scenarios`), or `None`
+- `disruptions`: the `Disruption` objects the results refer to (line reports, traffic reports, journeys...)
+- `links`: the top-level hypermedia links, as returned (`href`, `rel`, `type`, `templated`)
+
+```python
+from navitia_client.entities.request.line_report import LineReportRequest
+
+response = client.line_reports.list_line_reports(
+    request=LineReportRequest(), region_id="fr-idf"
+)
+for line_report in response.results:
+    ...
+disruptions = response.disruptions
+```
+
 ### Pagination
 
 Several APIs are paginated, particularly the public transportation APIs. You can navigate through results using the `start_page` and `count` parameters in Request objects:
 
 ```python
-from navitia_client.entities.request.journey import JourneyRequest
+from navitia_client.entities.request.public_transportations import LineRequest
 
-# Request with pagination
-request = JourneyRequest(
-    from_="stop_area:RAT:SA:GDLYO",
-    to_="stop_area:RAT:SA:CHDEG",
-    start_page=0,  # First page
-    count=10       # 10 results per page
+# First page, 10 results per page
+response = client.lines.list_entity_collection_from_region(
+    region_id="fr-idf", request=LineRequest(start_page=0, count=10)
 )
-
-journeys = client.journeys.list_journeys(request=request)
+lines, pagination = response.results, response.pagination
 ```
 
-A `Pagination` object is provided by paginated methods to help you navigate through results.
+Paginated methods fill `response.pagination` with a `Pagination` object to help you navigate through results.
 
 ### Tips
 

@@ -31,9 +31,10 @@ def test_list_objects_by_id_and_path(
 
     # When
     request = ArrivalRequest()
-    arrivals, _ = arrival_apis.list_arrivals_by_region_id_and_path(
+    response = arrival_apis.list_arrivals_by_region_id_and_path(
         region_id="bar", resource_path="foo:bar:fuzz", request=request
     )
+    arrivals = response.results
 
     # Then
     assert len(arrivals) == 10
@@ -53,9 +54,10 @@ def test_list_objects_by_coordinates(
 
     # When
     request = ArrivalRequest()
-    arrivals, _ = arrival_apis.list_arrivals_by_coordinates(
+    response = arrival_apis.list_arrivals_by_coordinates(
         region_lon=1.1, region_lat=2.2, lat=1.3, lon=2.3, request=request
     )
+    arrivals = response.results
 
     # Then
     assert len(arrivals) == 10

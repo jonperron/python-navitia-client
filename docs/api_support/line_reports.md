@@ -14,10 +14,12 @@ Methods
         request: LineReportRequest,
         region_id: Optional[str] = None,
         resource_path: Optional[str] = None,
-    ) -> Tuple[Sequence[Disruption], Sequence[LineReport]]
+    ) -> NavitiaResponse[LineReport]
         Retrieves line reports for a region (`/coverage/{region_id}/line_reports`), or for a resource
         in it when `resource_path` is set (`/coverage/{region_id}/{resource_path}/line_reports`).
 ```
+
+`results` holds the reports; the disruptions they reference are in `.disruptions`.
 
 Request object: `navitia_client.entities.request.line_report.LineReportRequest`
 
