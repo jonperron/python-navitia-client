@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Any, Callable, Generic, Sequence, Tuple, TypeVar
+from urllib.parse import quote
 
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response.company import Company
@@ -34,10 +35,12 @@ class EntityApi(Generic[TEntity], ABC):
 
     Attributes:
         entity_name: Name of the entity.
+        base_navitia_url: Base URL of the Navitia API.
         get_navitia_api: Method to get the Navitia API.
     """
 
     entity_name: str
+    base_navitia_url: str
     get_navitia_api: Any
     _generate_filter_query: Callable[[dict[str, Any]], str]
 
@@ -72,6 +75,54 @@ class EntityApi(Generic[TEntity], ABC):
         raw_results = results.json()[entity]
         pagination = Pagination.from_payload(results.json()["pagination"])
         return self._get_entity_from_response(raw_results), pagination
+
+    @staticmethod
+    def _entity_filters(request: BasePTEntityRequest) -> dict[str, Any]:
+        """Build the query filters sent for this collection.
+
+        Args:
+            request: Request parameters for filtering.
+
+        Returns:
+            Dictionary of filters.
+        """
+        return request.to_filters()
+
+    def list_entity_collection_from_parent(
+        self,
+        region_id: str,
+        parent_collection: str,
+        parent_id: str,
+        request: BasePTEntityRequest,
+    ) -> Tuple[Sequence[TEntity], Pagination]:
+        """List entities attached to a parent object in a given region.
+
+        Calls /coverage/{region_id}/{parent_collection}/{parent_id}/{collection},
+        e.g. the routes of a line or the lines of a stop area.
+
+        Args:
+            region_id: ID of the region.
+            parent_collection: Collection of the parent object (e.g. 'lines').
+            parent_id: ID of the parent object.
+            request: Request parameters for filtering.
+
+        Returns:
+            List of entities and pagination information.
+
+        Raises:
+            ValueError: If a path segment is empty, '.' or '..'.
+        """
+        parts = (region_id, parent_collection, parent_id)
+        # quote() leaves "." and ".." as is and requests would collapse them.
+        if any(part in ("", ".", "..") for part in parts):
+            raise ValueError("Path segments must not be empty, '.' or '..'")
+        # Keep ':' readable (Navitia ids such as line:RAT:M1); encode the rest,
+        # including '/', so a value cannot add or change path segments.
+        segments = "/".join(quote(part, safe=":") for part in parts)
+        url = f"{self.base_navitia_url}/coverage/{segments}/{self.entity_name}"
+        return self._get_entity_results(
+            url, self.entity_name, self._entity_filters(request)
+        )
 
     @abstractmethod
     def list_entity_collection_from_region(

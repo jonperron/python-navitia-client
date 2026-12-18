@@ -55,6 +55,51 @@ def test_get_entity_by_id(
     assert isinstance(routes[0], Route)
 
 
+@patch.object(RouteApiClient, "get_navitia_api")
+def test_list_entity_collection_from_parent(
+    mock_get_navitia_api: MagicMock, route_apis: RouteApiClient
+) -> None:
+    # Given
+    mock_response = MagicMock()
+    with open("tests/test_data/routes.json", encoding="utf-8") as file:
+        mock_response.json.return_value = json.load(file)
+
+    mock_get_navitia_api.return_value = mock_response
+
+    # When
+    routes, _ = route_apis.list_entity_collection_from_parent(
+        "tuz", "lines", "line:1", RouteRequest()
+    )
+
+    # Then
+    assert len(routes) == 2
+    assert isinstance(routes[0], Route)
+
+
+@pytest.mark.parametrize(
+    "region_id, parent_collection, parent_id",
+    [
+        ("..", "lines", "line:1"),
+        ("tuz", ".", "line:1"),
+        ("tuz", "lines", ""),
+        ("tuz", "lines", ".."),
+    ],
+)
+def test_list_entity_collection_from_parent_rejects_dot_or_empty_segments(
+    route_apis: RouteApiClient,
+    region_id: str,
+    parent_collection: str,
+    parent_id: str,
+) -> None:
+    # When / Then
+    with patch.object(RouteApiClient, "get_navitia_api") as mock_get_navitia_api:
+        with pytest.raises(ValueError):
+            route_apis.list_entity_collection_from_parent(
+                region_id, parent_collection, parent_id, RouteRequest()
+            )
+    mock_get_navitia_api.assert_not_called()
+
+
 def test_route_parses_codes_and_geojson() -> None:
     # Given
     with open("tests/test_data/routes.json", encoding="utf-8") as file:
