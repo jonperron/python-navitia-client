@@ -8,6 +8,7 @@ import inspect
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -172,7 +173,7 @@ CASES = [
         "list_journeys_with_region_id",
         ("sandbox",),
         lambda: request.JourneyRequest(from_="2.37;48.84", datetime_=DT),
-        "https://api.navitia.io/v1/coverage/sandbox/journeys?datetime=2026-01-02T03%3A04%3A05&datetime_represents=departure&traveler_type=standard&data_freshness=realtime&language=en-GB&depth=1&max_duration_to_pt=1800&walking_speed=1.12&bike_speed=4.1&bss_speed=4.1&car_speed=16.8&min_nb_journeys=1&max_nb_journeys=1&count=10&max_nb_transfers=10&min_nb_transfers=0&max_duration=86400&wheelchair=False&direct_path=indifferent&debug=False&free_radius_from=0&free_radius_to=0&timeframe_duration=0&is_journey_schedules=False&park_mode=none&from=2.37%3B48.84",
+        "https://api.navitia.io/v1/coverage/sandbox/journeys?datetime=2026-01-02T03%3A04%3A05&datetime_represents=departure&depth=1&max_duration_to_pt=1800&walking_speed=1.12&bike_speed=4.1&bss_speed=4.1&car_speed=16.8&max_nb_transfers=10&min_nb_transfers=0&max_duration=86400&wheelchair=False&direct_path=indifferent&debug=False&free_radius_from=0&free_radius_to=0&timeframe_duration=0&is_journey_schedules=False&park_mode=none&from=2.37%3B48.84",
     ),
     (
         "line_reports",
@@ -646,3 +647,58 @@ def test_navitia_client_timeout_reaches_session_get(
     # Then
     assert api_get.call_args.kwargs == {"timeout": timeout}
     assert raw_get.call_args.kwargs == {"timeout": timeout}
+
+
+JOURNEY_UNSET_BY_DEFAULT = (
+    "traveler_type",
+    "data_freshness",
+    "language",
+    "min_nb_journeys",
+    "max_nb_journeys",
+    "count",
+)
+
+
+def _journeys_query(journey_request: request.JourneyRequest) -> dict[str, list[str]]:
+    client = NavitiaClient(auth_token="foobar").journeys
+    with patch.object(
+        type(client), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            client.list_journeys_with_region_id("sandbox", journey_request)
+    url = mock_get_navitia_api.call_args.args[0]
+    return parse_qs(urlsplit(url).query, keep_blank_values=True)
+
+
+def test_journeys_default_request_leaves_navitia_defaults_unset() -> None:
+    # Given / When
+    query = _journeys_query(request.JourneyRequest(from_="a", datetime_=DT))
+
+    # Then
+    assert not set(JOURNEY_UNSET_BY_DEFAULT) & query.keys()
+
+
+def test_journeys_send_navitia_defaulted_fields_when_set() -> None:
+    # Given / When
+    query = _journeys_query(
+        request.JourneyRequest(
+            from_="a",
+            datetime_=DT,
+            traveler_type="slow_walker",
+            data_freshness="realtime",
+            language="en-GB",
+            min_nb_journeys=2,
+            max_nb_journeys=5,
+            count=3,
+        )
+    )
+
+    # Then
+    assert {key: query[key] for key in JOURNEY_UNSET_BY_DEFAULT} == {
+        "traveler_type": ["slow_walker"],
+        "data_freshness": ["realtime"],
+        "language": ["en-GB"],
+        "min_nb_journeys": ["2"],
+        "max_nb_journeys": ["5"],
+        "count": ["3"],
+    }

@@ -21,10 +21,12 @@ class JourneyRequest(BaseEntityRequest):
         The date and time for the journey calculation (default is datetime.now()).
     datetime_represents : str, optional
         Represents whether the datetime is for departure or arrival (default is "departure").
-    traveler_type : str, optional
-        The type of traveler (default is "standard").
-    data_freshness : str, optional
-        The freshness of the data, can be "realtime" or "base_schedule" (default is "realtime").
+    traveler_type : Optional[str], optional
+        The type of traveler: "standard", "slow_walker", "fast_walker", "luggage"
+        or "wheelchair" (default is None: not sent).
+    data_freshness : Optional[str], optional
+        The freshness of the data, can be "realtime" or "base_schedule"
+        (default is None: not sent, Navitia uses "base_schedule").
     forbidden_uris : Optional[Sequence[str]], optional
         A list of URIs that are forbidden in the journey calculation (default is None).
     allowed_id : Optional[Sequence[str]], optional
@@ -33,8 +35,9 @@ class JourneyRequest(BaseEntityRequest):
         Modes of transportation for the first section of the journey (default is None).
     last_section_mode : Optional[Sequence[str]], optional
         Modes of transportation for the last section of the journey (default is None).
-    language : str, optional
-        The language for the journey results (default is "en-GB").
+    language : Optional[str], optional
+        The language for path guidance in walking sections, e.g. "en-GB"
+        (default is None: not sent, Navitia uses "fr-FR").
     depth : int, optional
         The depth of the journey search (default is 1).
     max_duration_to_pt : int, optional
@@ -47,10 +50,10 @@ class JourneyRequest(BaseEntityRequest):
         Bike-sharing speed in meters per second (default is 4.1).
     car_speed : float, optional
         Car speed in meters per second (default is 16.8).
-    min_nb_journeys : int, optional
-        Minimum number of journeys to be returned (default is 1).
-    max_nb_journeys : int, optional
-        Maximum number of journeys to be returned (default is 1).
+    min_nb_journeys : Optional[int], optional
+        Minimum number of journeys to be returned (default is None: not sent).
+    max_nb_journeys : Optional[int], optional
+        Maximum number of journeys to be returned (default is None: not sent).
     max_nb_transfers : int, optional
         Maximum number of transfers allowed in the journey (default is 10).
     min_nb_transfers : int, optional
@@ -93,27 +96,29 @@ class JourneyRequest(BaseEntityRequest):
         Valhalla parameter: penalty applied to maneuvers when biking, in seconds (default is None).
     bike_use_living_streets : Optional[float], optional
         Valhalla parameter: preference for using living streets when biking, from 0 (avoid) to 1 (prefer) (default is None).
+    count : Optional[int], optional
+        Fixed number of journeys to return, keyword only (default is None: not sent).
     """
 
     from_: Optional[str] = None
     to_: Optional[str] = None
     datetime_: datetime = field(default_factory=datetime.now)
     datetime_represents: str = "departure"
-    traveler_type: str = "standard"
-    data_freshness: str = "realtime"
+    traveler_type: Optional[str] = None
+    data_freshness: Optional[str] = None
     forbidden_uris: Optional[Sequence[str]] = None
     allowed_id: Optional[Sequence[str]] = None
     first_section_mode: Optional[Sequence[str]] = None
     last_section_mode: Optional[Sequence[str]] = None
-    language: str = "en-GB"
+    language: Optional[str] = None
     depth: int = 1
     max_duration_to_pt: int = 30 * 60
     walking_speed: float = 1.12
     bike_speed: float = 4.1
     bss_speed: float = 4.1
     car_speed: float = 16.8
-    min_nb_journeys: int = 1
-    max_nb_journeys: int = 1
+    min_nb_journeys: Optional[int] = None
+    max_nb_journeys: Optional[int] = None
     max_nb_transfers: int = 10
     min_nb_transfers: int = 0
     max_duration: int = 86400
@@ -133,6 +138,11 @@ class JourneyRequest(BaseEntityRequest):
     walking_step_penalty: Optional[float] = None
     bike_maneuver_penalty: Optional[float] = None
     bike_use_living_streets: Optional[float] = None
+    # For journeys `count` is a fixed number of journeys with no Navitia default;
+    # nothing reads `count` through BaseEntityRequest, so widening it is safe.
+    count: Optional[int] = field(  # ty: ignore[incompatible-attribute-override]
+        default=None, kw_only=True
+    )
 
     def to_filters(self) -> Dict[str, Any]:
         """
@@ -143,21 +153,15 @@ class JourneyRequest(BaseEntityRequest):
         Dict[str, Any]
             A dictionary representation of the request filters.
         """
-        filters = {
+        filters: Dict[str, Any] = {
             "datetime": self.datetime_.isoformat(),
             "datetime_represents": self.datetime_represents,
-            "traveler_type": self.traveler_type,
-            "data_freshness": self.data_freshness,
-            "language": self.language,
             "depth": self.depth,
             "max_duration_to_pt": self.max_duration_to_pt,
             "walking_speed": self.walking_speed,
             "bike_speed": self.bike_speed,
             "bss_speed": self.bss_speed,
             "car_speed": self.car_speed,
-            "min_nb_journeys": self.min_nb_journeys,
-            "max_nb_journeys": self.max_nb_journeys,
-            "count": self.count,
             "max_nb_transfers": self.max_nb_transfers,
             "min_nb_transfers": self.min_nb_transfers,
             "max_duration": self.max_duration,
@@ -170,6 +174,18 @@ class JourneyRequest(BaseEntityRequest):
             "is_journey_schedules": self.is_journey_schedules,
             "park_mode": self.park_mode.value,
         }
+
+        # Sent only when set: Navitia applies its own documented defaults.
+        for key in (
+            "traveler_type",
+            "data_freshness",
+            "language",
+            "min_nb_journeys",
+            "max_nb_journeys",
+            "count",
+        ):
+            if (value := getattr(self, key)) is not None:
+                filters[key] = value
 
         if self.from_:
             filters["from"] = self.from_
