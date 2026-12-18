@@ -8,6 +8,7 @@ from .base_entity import BaseEntity
 from .code import Code
 from .context import Context
 from .coord import Coord
+from .direct_stop_points import DirectStopPoints
 from .display_information import DisplayInformation
 from .disruption import Disruption, DisruptionStatus
 from .equipment import EquipmentAvailability, EquipmentDetails, StopAreaEquipments

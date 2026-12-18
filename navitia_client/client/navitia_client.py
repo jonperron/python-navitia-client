@@ -6,6 +6,7 @@ from navitia_client.client.apis.contributors_apis import ContributorsApiClient
 from navitia_client.client.apis.coverage_apis import CoverageApiClient
 from navitia_client.client.apis.datasets_apis import DatasetsApiClient
 from navitia_client.client.apis.departure_apis import DepartureApiClient
+from navitia_client.client.apis.direct_stop_point_apis import DirectStopPointsApiClient
 from navitia_client.client.apis.equipment_report_apis import EquipmentReportsApiClient
 from navitia_client.client.apis.freefloatings_nearby_apis import (
     FreefloatingsNearbyApiClient,
@@ -114,6 +115,8 @@ class NavitiaClient:
         Get an instance of FreefloatingsNearbyApiClient for accessing freefloatings nearby-related endpoints.
     access_points -> AccessPointsApiClient:
         Get an instance of AccessPointsApiClient for accessing access points-related endpoints.
+    direct_stop_points -> DirectStopPointsApiClient:
+        Get an instance of DirectStopPointsApiClient for accessing direct stop points-related endpoints.
     journeys -> JourneyApiClient:
         Get an instance of JourneyApiClient for accessing journey-related endpoints.
     isochrones -> IsochronesApiClient:
@@ -309,6 +312,13 @@ class NavitiaClient:
     def access_points(self) -> AccessPointsApiClient:
         """Get an instance of AccessPointsApiClient for accessing access-points-related endpoints."""
         return AccessPointsApiClient(
+            auth_token=self.auth_token, base_navitia_url=self.base_navitia_url
+        )
+
+    @property
+    def direct_stop_points(self) -> DirectStopPointsApiClient:
+        """Get an instance of DirectStopPointsApiClient for accessing direct-stop-points-related endpoints."""
+        return DirectStopPointsApiClient(
             auth_token=self.auth_token, base_navitia_url=self.base_navitia_url
         )
 

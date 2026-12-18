@@ -5,6 +5,7 @@ from navitia_client.entities.request.contributor import ContributorRequest
 from navitia_client.entities.request.coverage import CoverageRequest
 from navitia_client.entities.request.dataset import DatasetRequest
 from navitia_client.entities.request.departure import DepartureRequest
+from navitia_client.entities.request.direct_stop_point import DirectStopPointRequest
 from navitia_client.entities.request.equipment_report import EquipmentReportRequest
 from navitia_client.entities.request.freefloatings_nearby import (
     FreefloatingsNearbyRequest,
@@ -31,6 +32,7 @@ __all__ = [
     "CoverageRequest",
     "DatasetRequest",
     "DepartureRequest",
+    "DirectStopPointRequest",
     "EquipmentReportRequest",
     "FreefloatingsNearbyRequest",
     "InvertedGeocodingRequest",
