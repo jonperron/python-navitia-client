@@ -53,7 +53,7 @@ class EquipmentReportsApiClient(ApiBaseClient):
             This feature requires a specific configuration from an equipment service provider.
             Therefore, this service is not available by default.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/equipment_reports"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/equipment_reports"
         return self._get_equipment_reports(request_url, request.to_filters())
 
     def list_equipment_reports_with_resource_path(
@@ -80,5 +80,5 @@ class EquipmentReportsApiClient(ApiBaseClient):
             This feature requires a specific configuration from an equipment service provider.
             Therefore, this service is not available by default.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/equipment_reports"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/equipment_reports"
         return self._get_equipment_reports(request_url, request.to_filters())

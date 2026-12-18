@@ -42,7 +42,7 @@ class ContributorsApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Contributor objects and a Pagination object for managing result pages.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/contributors"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/contributors"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
@@ -65,7 +65,7 @@ class ContributorsApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Contributor objects and a Pagination object for managing result pages.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/contributors/{dataset_id}"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/contributors/{self._encode_path(dataset_id)}"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )

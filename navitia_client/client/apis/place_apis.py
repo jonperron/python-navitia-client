@@ -40,7 +40,8 @@ class PlacesApiClient(ApiBaseClient):
             A list of Place objects matching the query.
         """
         return self._list_places(
-            f"{self.base_navitia_url}/coverage/{region_id}/places", request
+            f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/places",
+            request,
         )
 
     def list_global_places(self, request: PlaceRequest) -> Sequence[Place]:

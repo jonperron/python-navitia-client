@@ -4,9 +4,10 @@ Values carry reserved characters (``&``, ``#``, spaces, ``:``) and
 sequences, so a missing URL encoding or sequence expansion shows up here.
 """
 
+import inspect
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -393,7 +394,8 @@ def test_raw_client_sends_encoded_query(base_navitia_url: str) -> None:
 
     # Then
     mock_get.assert_called_once_with(
-        "https://api.navitia.io/v1/coverage/sandbox/places/?q=A%26B+%231&type%5B%5D=poi&type%5B%5D=address"
+        "https://api.navitia.io/v1/coverage/sandbox/places/?q=A%26B+%231&type%5B%5D=poi&type%5B%5D=address",
+        timeout=None,
     )
 
 
@@ -544,3 +546,80 @@ def test_pt_ref_nested_path_encodes_segments(client_name: str, collection: str) 
         f"sa:A%26B%2F..%2F%231%3Fx/{collection}?start_page=0&count=10&depth=1"
         f"&disable_geojson=False&distance=200{odt_level}"
     )
+
+
+def _path_methods() -> list[tuple[str, str]]:
+    """Every client method that puts a caller-supplied string in the URL path."""
+    names = ("region_id", "resource_path", "object_id", "parent_id", "id", "dataset_id")
+    client = NavitiaClient(auth_token="foobar")
+    return [
+        (client_name, method_name)
+        for client_name, prop in vars(NavitiaClient).items()
+        if isinstance(prop, property) and client_name != "raw"
+        for method_name, method in inspect.getmembers(
+            type(getattr(client, client_name)), inspect.isfunction
+        )
+        if not method_name.startswith("_")
+        and set(names) & set(inspect.signature(method).parameters)
+    ]
+
+
+PATH_VALUES = {
+    "region_id": "my region",
+    "resource_path": "stop_areas/sa:A#1",
+    "object_id": "sa:A#1",
+    "parent_id": "sa:A#1",
+    "id": "sa:A#1",
+    "dataset_id": "sa:A#1",
+    "parent_collection": "stop_areas",
+}
+
+
+@pytest.mark.parametrize("client_name, method_name", _path_methods())
+def test_client_encodes_path_segments(client_name: str, method_name: str) -> None:
+    # Given: path values with characters that must not reach the URL raw
+    client = getattr(NavitiaClient(auth_token="foobar"), client_name)
+    method = getattr(client, method_name)
+    kwargs: dict[str, Any] = {}
+    for name, param in inspect.signature(method).parameters.items():
+        if name in PATH_VALUES:
+            kwargs[name] = PATH_VALUES[name]
+        elif name == "request":
+            kwargs[name] = MagicMock(**{"to_filters.return_value": {}})
+        elif param.annotation is float:
+            kwargs[name] = 2.37
+
+    # When
+    with patch.object(
+        type(client), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            method(**kwargs)
+
+    # Then: '/' inside resource_path stays a separator, the rest is encoded
+    path = mock_get_navitia_api.call_args.args[0].split("?")[0]
+    assert " " not in path and "#" not in path
+    if "region_id" in kwargs:
+        assert "/coverage/my%20region/" in path + "/"
+    if {"resource_path", "object_id", "parent_id", "id", "dataset_id"} & set(kwargs):
+        assert "sa:A%231" in path
+
+
+@pytest.mark.parametrize("timeout", [None, 4.5])
+def test_navitia_client_timeout_reaches_session_get(timeout: float | None) -> None:
+    # Given
+    navitia_client = NavitiaClient("foobar", timeout=timeout)
+    coverage, raw = navitia_client.coverage, navitia_client.raw
+
+    # When
+    with (
+        patch.object(coverage.session, "get", side_effect=RuntimeError) as api_get,
+        patch.object(raw.session, "get") as raw_get,
+    ):
+        with pytest.raises(RuntimeError):
+            coverage.list_covered_areas(request.CoverageRequest())
+        raw.call_api("coverage", {})
+
+    # Then
+    assert api_get.call_args.kwargs == {"timeout": timeout}
+    assert raw_get.call_args.kwargs == {"timeout": timeout}

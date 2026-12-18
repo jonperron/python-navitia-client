@@ -50,7 +50,9 @@ class InvertedGeocodingApiClient(ApiBaseClient):
         Returns:
             A list of Place objects representing the address and region information.
         """
-        result = self.get_navitia_api(f"{self.base_navitia_url}/places/{id}")
+        result = self.get_navitia_api(
+            f"{self.base_navitia_url}/places/{self._encode_path(id)}"
+        )
         places = self._get_regions_from_response(result.json()["places"])
         return places
 
@@ -88,7 +90,7 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             A list of Place objects representing the address information.
         """
         result = self.get_navitia_api(
-            f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/places/{id}"
+            f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/places/{self._encode_path(id)}"
         )
         places = self._get_regions_from_response(result.json()["places"])
         return places
@@ -107,7 +109,7 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             A list of Place objects representing the address information.
         """
         result = self.get_navitia_api(
-            f"{self.base_navitia_url}/coverage/{region_id}/places/{lon};{lat}"
+            f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/places/{lon};{lat}"
         )
         places = self._get_regions_from_response(result.json()["places"])
         return places
@@ -125,7 +127,7 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             A list of Place objects representing the address information.
         """
         result = self.get_navitia_api(
-            f"{self.base_navitia_url}/coverage/{region_id}/places/{id}"
+            f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/places/{self._encode_path(id)}"
         )
         places = self._get_regions_from_response(result.json()["places"])
         return places

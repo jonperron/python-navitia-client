@@ -49,7 +49,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             List of VehicleJourney instances and pagination information.
         """
 
-        url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
 
     def get_entity_by_id(
@@ -68,7 +68,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
         Returns:
             List of VehicleJourney instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}/{object_id}"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
 
     def list_entity_collection_from_coordinates(
@@ -108,5 +108,5 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
         Returns:
             List of VehicleJourney instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{object_id}"
+        url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())

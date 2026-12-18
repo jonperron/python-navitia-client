@@ -1,8 +1,11 @@
 import pytest
 from requests import Response  # type: ignore
 from navitia_client.client.apis.api_base_client import ApiBaseClient
+from unittest.mock import patch
+
 from navitia_client.client.exceptions import (
     NavitiaAccessTokenMissingError,
+    NavitiaError,
     NavitiaForbiddenAccessError,
     NavitiaUnableToParseError,
     NavitiaUnknownObjectError,
@@ -63,6 +66,51 @@ def test_check_response_for_exception(api_base_client: ApiBaseClient) -> None:
     # When/Then
     with pytest.raises(NavitiaForbiddenAccessError):
         api_base_client._check_response_for_exception(response)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b'{"error": {"id": "bad_filter", "message": "Unknown filter"}}',
+        b'{"error": {"message": "No id"}}',
+        b'{"error": {"id": "bad_filter"}}',
+    ],
+)
+def test_check_response_for_exception_unknown_error(
+    api_base_client: ApiBaseClient, content: bytes
+) -> None:
+    # Given
+    response = Response()
+    response._content = content
+    # When/Then: an unmapped error is still an error, never a KeyError
+    with pytest.raises(NavitiaError):
+        api_base_client._check_response_for_exception(response)
+
+
+def test_mapped_errors_are_navitia_errors(api_base_client: ApiBaseClient) -> None:
+    # Given
+    response = Response()
+    response._content = b'{"error": {"id": "no_solution", "message": "None"}}'
+    # When/Then
+    with pytest.raises(NavitiaError):
+        api_base_client._check_response_for_exception(response)
+
+
+@pytest.mark.parametrize("timeout", [None, 4.5])
+def test_get_navitia_api_passes_timeout(timeout: float | None) -> None:
+    # Given
+    client = ApiBaseClient("foobar", "https://api.navitia.io/v1/", timeout=timeout)
+    response = Response()
+    response._content = b"{}"
+
+    # When
+    with patch.object(client.session, "get", return_value=response) as mock_get:
+        client.get_navitia_api("https://api.navitia.io/v1/coverage")
+
+    # Then
+    mock_get.assert_called_once_with(
+        "https://api.navitia.io/v1/coverage", timeout=timeout
+    )
 
 
 def test_generate_filter_query(api_base_client: ApiBaseClient) -> None:
@@ -152,3 +200,10 @@ def test_generate_filter_query_encodes_reserved_characters(
 
     # Then
     assert generated_filters_string == "?q=Rue+A%26B+%232&filter=line.id%3Dline%3A1"
+
+
+def test_encode_path_keeps_navitia_coordinates(api_base_client: ApiBaseClient) -> None:
+    # Navitia accepts /coverage/{lon;lat}: ';' is a valid path character
+    assert api_base_client._encode_path("2.37;48.84", "stop_area:A B") == (
+        "2.37;48.84/stop_area:A%20B"
+    )

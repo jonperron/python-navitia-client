@@ -4,6 +4,7 @@ from requests import Response, Session  # type: ignore
 
 from navitia_client.client.exceptions import (
     NavitiaAccessTokenMissingError,
+    NavitiaError,
     NavitiaForbiddenAccessError,
     NavitiaNotFoundError,
     NavitiaUnknownObjectError,
@@ -14,9 +15,19 @@ from navitia_client.client.exceptions import (
 class ApiBaseClient:
     """Common base client for API calls."""
 
-    def __init__(self, auth_token: str, base_navitia_url: str) -> None:
+    def __init__(
+        self, auth_token: str, base_navitia_url: str, timeout: float | None = None
+    ) -> None:
+        """
+        Args:
+            auth_token: The authorization token for API access.
+            base_navitia_url: The base URL for the Navitia API.
+            timeout: Seconds to wait for the server on each request; None waits
+                forever.
+        """
         # Endpoints are built as f"{base}/...": drop a trailing slash once here.
         self.base_navitia_url = base_navitia_url.rstrip("/")
+        self.timeout = timeout
         self.session = Session()
         self.session.headers.update({"Authorization": auth_token})
 
@@ -24,14 +35,17 @@ class ApiBaseClient:
     def _check_response_for_exception(response: Response) -> Response:
         json_payload = response.json()
         if "error" in json_payload:
-            error_message = json_payload["error"]["message"]
-            match json_payload["error"]["id"]:
+            error = json_payload["error"]
+            error_message = error.get("message", "")
+            match error.get("id"):
                 case "unable_to_parse":
                     raise NavitiaUnableToParseError(error_message)
                 case "unknown_object":
                     raise NavitiaUnknownObjectError(error_message)
                 case "no_solution":
                     raise NavitiaNotFoundError(error_message)
+                case error_id:
+                    raise NavitiaError(f"{error_id or 'unknown'}: {error_message}")
 
         if "message" in json_payload:
             error_message = json_payload["message"]
@@ -61,8 +75,11 @@ class ApiBaseClient:
         # quote() leaves "." and ".." as is and requests would collapse them.
         if any(segment in ("", ".", "..") for segment in segments):
             raise ValueError("Path segments must not be empty, '.' or '..'")
-        # Keep ':' readable (Navitia ids such as stop_point:SA:1); encode the rest.
-        return "/".join(quote(segment, safe=":") for segment in segments)
+        # Keep ':' (ids such as stop_point:SA:1) and ';' (lon;lat regions)
+        # readable; both are valid path characters. Encode the rest.
+        return "/".join(quote(segment, safe=":;") for segment in segments)
 
     def get_navitia_api(self, endpoint: str) -> Response:
-        return self._check_response_for_exception(self.session.get(endpoint))
+        return self._check_response_for_exception(
+            self.session.get(endpoint, timeout=self.timeout)
+        )
