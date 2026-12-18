@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from requests import Response
 from navitia_client.client.apis.api_base_client import ApiBaseClient
@@ -97,10 +99,15 @@ def test_mapped_errors_are_navitia_errors(api_base_client: ApiBaseClient) -> Non
         api_base_client._check_response_for_exception(response)
 
 
-@pytest.mark.parametrize("timeout", [None, 4.5])
-def test_get_navitia_api_passes_timeout(timeout: float | None) -> None:
+@pytest.mark.parametrize(
+    ("kwargs", "timeout"),
+    [({}, 30.0), ({"timeout": None}, None), ({"timeout": 4.5}, 4.5)],
+)
+def test_get_navitia_api_passes_timeout(
+    kwargs: dict[str, Any], timeout: float | None
+) -> None:
     # Given
-    client = ApiBaseClient("foobar", "https://api.navitia.io/v1/", timeout=timeout)
+    client = ApiBaseClient("foobar", "https://api.navitia.io/v1/", **kwargs)
     response = Response()
     response._content = b"{}"
 

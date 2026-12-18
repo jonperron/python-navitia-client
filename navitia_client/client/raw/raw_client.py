@@ -1,7 +1,7 @@
 from typing import Any
 from requests import Response, Session
 
-from navitia_client.client.apis.api_base_client import ApiBaseClient
+from navitia_client.client.apis.api_base_client import DEFAULT_TIMEOUT, ApiBaseClient
 
 
 class RawClient:
@@ -16,7 +16,10 @@ class RawClient:
     """
 
     def __init__(
-        self, auth_token: str, base_navitia_url: str, timeout: float | None = None
+        self,
+        auth_token: str,
+        base_navitia_url: str,
+        timeout: float | None = DEFAULT_TIMEOUT,
     ) -> None:
         """
         Initialize the RawClient with an authorization token and base URL.
@@ -25,7 +28,7 @@ class RawClient:
             auth_token (str): The authorization token for API access.
             base_navitia_url (str): The base URL for the Navitia API.
             timeout (float | None): Seconds to wait for the server on each
-                request; None waits forever.
+                request (default 30); None waits forever.
         """
         # Endpoints are built as f"{base}/...": drop a trailing slash once here.
         self.base_navitia_url = base_navitia_url.rstrip("/")

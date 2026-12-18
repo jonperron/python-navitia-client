@@ -11,19 +11,25 @@ from navitia_client.client.exceptions import (
     NavitiaUnableToParseError,
 )
 
+DEFAULT_TIMEOUT = 30.0
+"""Default HTTP timeout in seconds; pass timeout=None to wait forever."""
+
 
 class ApiBaseClient:
     """Common base client for API calls."""
 
     def __init__(
-        self, auth_token: str, base_navitia_url: str, timeout: float | None = None
+        self,
+        auth_token: str,
+        base_navitia_url: str,
+        timeout: float | None = DEFAULT_TIMEOUT,
     ) -> None:
         """
         Args:
             auth_token: The authorization token for API access.
             base_navitia_url: The base URL for the Navitia API.
-            timeout: Seconds to wait for the server on each request; None waits
-                forever.
+            timeout: Seconds to wait for the server on each request (default
+                30); None waits forever.
         """
         # Endpoints are built as f"{base}/...": drop a trailing slash once here.
         self.base_navitia_url = base_navitia_url.rstrip("/")
