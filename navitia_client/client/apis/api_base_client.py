@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Sequence, TypeVar
 from urllib.parse import quote, urlencode
 from requests import Response, Session
 
@@ -10,6 +10,14 @@ from navitia_client.client.exceptions import (
     NavitiaUnknownObjectError,
     NavitiaUnableToParseError,
 )
+from navitia_client.entities.response import (
+    Context,
+    Disruption,
+    NavitiaResponse,
+    Pagination,
+)
+
+T = TypeVar("T")
 
 DEFAULT_TIMEOUT = 30.0
 """Default HTTP timeout in seconds; pass timeout=None to wait forever."""
@@ -65,6 +73,22 @@ class ApiBaseClient:
         return response
 
     @staticmethod
+    def _build_response(
+        payload: dict[str, Any], results: Sequence[T]
+    ) -> NavitiaResponse[T]:
+        """Wrap results with the optional top-level pagination, context,
+        disruptions and links of the payload."""
+        pagination = payload.get("pagination")
+        context = payload.get("context")
+        return NavitiaResponse(
+            results=results,
+            pagination=Pagination.from_payload(pagination) if pagination else None,
+            context=Context.from_payload(context) if context is not None else None,
+            disruptions=_parse_disruptions(payload.get("disruptions") or []),
+            links=payload.get("links") or [],
+        )
+
+    @staticmethod
     def _generate_filter_query(filters: dict[str, Any]) -> str:
         """Generate an URL-encoded query string from the provided filters.
 
@@ -91,3 +115,16 @@ class ApiBaseClient:
         return self._check_response_for_exception(
             self.session.get(endpoint, timeout=self.timeout)
         )
+
+
+def _parse_disruptions(raw: Sequence[dict[str, Any]]) -> list[Disruption]:
+    """Parse the envelope disruptions, skipping any one that does not parse."""
+    # Every list endpoint now reads them (journeys, departures...): one
+    # real-time disruption of an unexpected shape must not fail the call.
+    disruptions = []
+    for data in raw:
+        try:
+            disruptions.append(Disruption.from_payload(data))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+    return disruptions
