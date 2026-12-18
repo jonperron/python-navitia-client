@@ -28,5 +28,8 @@ Request object: `navitia_client.entities.request.place.PlaceRequest`
         depth: int = 1,                                # depth
         from_lon_lat: Optional[Tuple[float, float]] = None,  # from=lon;lat
         poi_types: Optional[Sequence[str]] = None,     # poi_types[]
+        *,
+        count: int = 10,                               # count
+        start_page: int = 0,                           # not sent: the endpoint is not paginated
     )
 ```

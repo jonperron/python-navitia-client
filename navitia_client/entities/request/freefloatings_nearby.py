@@ -32,6 +32,7 @@ class FreefloatingsNearbyRequest(BaseEntityRequest):
         filters: Dict[str, Any] = {
             "distance": self.distance,
             "count": self.count,
+            "start_page": self.start_page,
         }
 
         if self.type:

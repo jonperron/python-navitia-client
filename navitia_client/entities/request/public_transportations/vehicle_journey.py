@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
 
 
@@ -28,7 +28,7 @@ class VehicleJourneyRequest(BasePTEntityRequest):
       since/until (Navitia default is base_schedule)
     """
 
-    data_freshness: Optional[str] = None
+    data_freshness: Optional[str] = field(default=None, kw_only=True)
 
     def to_filters(self) -> Dict[str, Any]:
         filters = super().to_filters()
