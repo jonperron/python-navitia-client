@@ -12,27 +12,27 @@ Methods:
 
     list_entity_collection_from_region(
         region_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[StopArea], Pagination]
+    ) -> NavitiaResponse[StopArea]
         Lists stop areas in a coverage (`/coverage/{region_id}/stop_areas`).
 
     get_entity_by_id(
         region_id: str, object_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[StopArea], Pagination]
+    ) -> NavitiaResponse[StopArea]
         Retrieves a stop area by its ID in a coverage (`/coverage/{region_id}/stop_areas/{object_id}`).
 
     list_entity_collection_from_coordinates(
         lon: float, lat: float, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[StopArea], Pagination]
+    ) -> NavitiaResponse[StopArea]
         Lists stop areas around coordinates (`/coverage/{lon};{lat}/stop_areas`).
 
     get_entity_by_id_and_coordinates(
         lon: float, lat: float, object_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[StopArea], Pagination]
+    ) -> NavitiaResponse[StopArea]
         Retrieves a stop area by its ID around coordinates (`/coverage/{lon};{lat}/stop_areas/{object_id}`).
 
     list_entity_collection_from_parent(
         region_id: str, parent_collection: str, parent_id: str, request: BasePTEntityRequest
-    ) -> Tuple[Sequence[StopArea], Pagination]
+    ) -> NavitiaResponse[StopArea]
         Lists stop areas attached to a parent object (`/coverage/{region_id}/{parent_collection}/{parent_id}/stop_areas`),
         e.g. `parent_collection="lines"`, `parent_id="line:RAT:M1"`. Segments are percent-encoded (':' kept);
         raises ValueError if one is empty, '.' or '..'.

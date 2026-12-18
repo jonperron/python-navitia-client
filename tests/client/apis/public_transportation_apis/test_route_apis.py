@@ -28,7 +28,8 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    routes, _ = route_apis.list_entity_collection_from_region("tuz", RouteRequest())
+    response = route_apis.list_entity_collection_from_region("tuz", RouteRequest())
+    routes = response.results
 
     # Then
     assert len(routes) == 2
@@ -48,7 +49,8 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    routes, _ = route_apis.get_entity_by_id("tuz", "1", RouteRequest())
+    response = route_apis.get_entity_by_id("tuz", "1", RouteRequest())
+    routes = response.results
 
     # Then
     assert len(routes) == 2
@@ -67,9 +69,10 @@ def test_list_entity_collection_from_parent(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    routes, _ = route_apis.list_entity_collection_from_parent(
+    response = route_apis.list_entity_collection_from_parent(
         "tuz", "lines", "line:1", RouteRequest()
     )
+    routes = response.results
 
     # Then
     assert len(routes) == 2

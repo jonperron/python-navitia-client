@@ -28,9 +28,8 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    networks, _ = network_apis.list_entity_collection_from_region(
-        "tuz", NetworkRequest()
-    )
+    response = network_apis.list_entity_collection_from_region("tuz", NetworkRequest())
+    networks = response.results
 
     # Then
     assert len(networks) == 2
@@ -49,7 +48,8 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    networks, _ = network_apis.get_entity_by_id("tuz", "1", NetworkRequest())
+    response = network_apis.get_entity_by_id("tuz", "1", NetworkRequest())
+    networks = response.results
 
     # Then
     assert len(networks) == 2

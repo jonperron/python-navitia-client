@@ -28,9 +28,8 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    companies, _ = company_apis.list_entity_collection_from_region(
-        "tuz", CompanyRequest()
-    )
+    response = company_apis.list_entity_collection_from_region("tuz", CompanyRequest())
+    companies = response.results
 
     # Then
     assert len(companies) == 1
@@ -61,7 +60,8 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    companies, _ = company_apis.get_entity_by_id("tuz", "1", CompanyRequest())
+    response = company_apis.get_entity_by_id("tuz", "1", CompanyRequest())
+    companies = response.results
 
     # Then
     assert len(companies) == 1

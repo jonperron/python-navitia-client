@@ -1,13 +1,14 @@
 from abc import ABC, abstractmethod
-from typing import Any, Generic, Sequence, Tuple, TypeVar
+from typing import Any, Generic, Sequence, TypeVar
 from urllib.parse import quote
 
+from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response.company import Company
 from navitia_client.entities.response.disruption import Disruption
 from navitia_client.entities.response.line_and_route import Line, Route
 from navitia_client.entities.response.network import Network
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.physical_mode import CommercialMode, PhysicalMode
 from navitia_client.entities.response.stop_area import StopArea, StopPoint
 from navitia_client.entities.response.vehicle_journey import VehicleJourney
@@ -64,7 +65,7 @@ class EntityApi(Generic[TEntity], ABC):
 
     def _get_entity_results(
         self, url: str, entity: str, filters: dict[str, Any]
-    ) -> Tuple[Sequence[TEntity], Pagination]:
+    ) -> NavitiaResponse[TEntity]:
         """Fetch entity results from the API.
 
         Args:
@@ -73,13 +74,15 @@ class EntityApi(Generic[TEntity], ABC):
             filters: Dictionary of filters.
 
         Returns:
-            List of entity instances and pagination information.
+            List of entity instances, in a NavitiaResponse.
         """
         query_string = self._generate_filter_query(filters)
-        results = self.get_navitia_api(url + query_string)
-        raw_results = results.json()[entity]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return self._get_entity_from_response(raw_results), pagination
+        payload = self.get_navitia_api(url + query_string).json()
+        # The result key is not envelope: /disruptions would fill both.
+        envelope = {key: value for key, value in payload.items() if key != entity}
+        return ApiBaseClient._build_response(
+            envelope, self._get_entity_from_response(payload[entity])
+        )
 
     @staticmethod
     def _entity_filters(request: BasePTEntityRequest) -> dict[str, Any]:
@@ -99,7 +102,7 @@ class EntityApi(Generic[TEntity], ABC):
         parent_collection: str,
         parent_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[TEntity], Pagination]:
+    ) -> NavitiaResponse[TEntity]:
         """List entities attached to a parent object in a given region.
 
         Calls /coverage/{region_id}/{parent_collection}/{parent_id}/{collection},
@@ -112,7 +115,7 @@ class EntityApi(Generic[TEntity], ABC):
             request: Request parameters for filtering.
 
         Returns:
-            List of entities and pagination information.
+            List of entities, in a NavitiaResponse.
 
         Raises:
             ValueError: If a path segment is empty, '.' or '..'.
@@ -134,7 +137,7 @@ class EntityApi(Generic[TEntity], ABC):
         self,
         region_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[TEntity], Pagination]:
+    ) -> NavitiaResponse[TEntity]:
         """List entities for a given region.
 
         Args:
@@ -142,7 +145,7 @@ class EntityApi(Generic[TEntity], ABC):
             request: Request parameters for filtering.
 
         Returns:
-            List of entities and pagination information.
+            List of entities, in a NavitiaResponse.
         """
         raise NotImplementedError
 
@@ -152,7 +155,7 @@ class EntityApi(Generic[TEntity], ABC):
         region_id: str,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[TEntity], Pagination]:
+    ) -> NavitiaResponse[TEntity]:
         """Get an entity by its ID in a given region.
 
         Args:
@@ -161,7 +164,7 @@ class EntityApi(Generic[TEntity], ABC):
             request: Request parameters for filtering.
 
         Returns:
-            List of entities and pagination information.
+            List of entities, in a NavitiaResponse.
         """
         raise NotImplementedError
 
@@ -171,7 +174,7 @@ class EntityApi(Generic[TEntity], ABC):
         lon: float,
         lat: float,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[TEntity], Pagination]:
+    ) -> NavitiaResponse[TEntity]:
         """List entities for given geographic coordinates.
 
         Args:
@@ -180,7 +183,7 @@ class EntityApi(Generic[TEntity], ABC):
             request: Request parameters for filtering.
 
         Returns:
-            List of entities and pagination information.
+            List of entities, in a NavitiaResponse.
         """
         raise NotImplementedError
 
@@ -191,7 +194,7 @@ class EntityApi(Generic[TEntity], ABC):
         lat: float,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[TEntity], Pagination]:
+    ) -> NavitiaResponse[TEntity]:
         """Get an entity by its ID for given geographic coordinates.
 
         Args:
@@ -201,6 +204,6 @@ class EntityApi(Generic[TEntity], ABC):
             request: Request parameters for filtering.
 
         Returns:
-            List of entities and pagination information.
+            List of entities, in a NavitiaResponse.
         """
         raise NotImplementedError

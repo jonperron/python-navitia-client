@@ -1,8 +1,8 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.client.apis.public_transportation_apis.entity_apis import EntityApi
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.vehicle_journey import VehicleJourney
 
 
@@ -38,7 +38,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
         self,
         region_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]:
+    ) -> NavitiaResponse[VehicleJourney]:
         """List vehicle journeys for a given region.
 
         Args:
@@ -46,7 +46,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             request: Request parameters for filtering.
 
         Returns:
-            List of VehicleJourney instances and pagination information.
+            List of VehicleJourney instances, in a NavitiaResponse.
         """
 
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
@@ -57,7 +57,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
         region_id: str,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]:
+    ) -> NavitiaResponse[VehicleJourney]:
         """Get a vehicle journey by its ID in a given region.
 
         Args:
@@ -66,7 +66,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             request: Request parameters for filtering.
 
         Returns:
-            List of VehicleJourney instances and pagination information.
+            List of VehicleJourney instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -76,7 +76,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
         lon: float,
         lat: float,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]:
+    ) -> NavitiaResponse[VehicleJourney]:
         """List vehicle journeys for given geographic coordinates.
 
         Args:
@@ -85,7 +85,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             request: Request parameters for filtering.
 
         Returns:
-            List of VehicleJourney instances and pagination information.
+            List of VehicleJourney instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -96,7 +96,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
         lat: float,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[VehicleJourney], Pagination]:
+    ) -> NavitiaResponse[VehicleJourney]:
         """Get a vehicle journey by its ID for given geographic coordinates.
 
         Args:
@@ -106,7 +106,7 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             request: Request parameters for filtering.
 
         Returns:
-            List of VehicleJourney instances and pagination information.
+            List of VehicleJourney instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())

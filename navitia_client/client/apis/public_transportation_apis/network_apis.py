@@ -1,9 +1,9 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.client.apis.public_transportation_apis.entity_apis import EntityApi
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response import Network
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 
 
 class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
@@ -38,7 +38,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
         self,
         region_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Network], Pagination]:
+    ) -> NavitiaResponse[Network]:
         """List networks for a given region.
 
         Args:
@@ -46,7 +46,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Network instances and pagination information.
+            List of Network instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -56,7 +56,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
         region_id: str,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Network], Pagination]:
+    ) -> NavitiaResponse[Network]:
         """Get a network by its ID in a given region.
 
         Args:
@@ -65,7 +65,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Network instances and pagination information.
+            List of Network instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -75,7 +75,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
         lon: float,
         lat: float,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Network], Pagination]:
+    ) -> NavitiaResponse[Network]:
         """List networks for given geographic coordinates.
 
         Args:
@@ -84,7 +84,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Network instances and pagination information.
+            List of Network instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -95,7 +95,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
         lat: float,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Network], Pagination]:
+    ) -> NavitiaResponse[Network]:
         """Get a network by its ID for given geographic coordinates.
 
         Args:
@@ -105,7 +105,7 @@ class NetworkApiClient(ApiBaseClient, EntityApi[Network]):
             request: Request parameters for filtering.
 
         Returns:
-            List of Network instances and pagination information.
+            List of Network instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())

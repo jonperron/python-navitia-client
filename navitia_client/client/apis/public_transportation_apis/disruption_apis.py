@@ -1,11 +1,11 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.client.apis.public_transportation_apis.entity_apis import EntityApi
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response.disruption import (
     Disruption,
 )
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 
 
 class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
@@ -40,7 +40,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
         self,
         region_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Disruption], Pagination]:
+    ) -> NavitiaResponse[Disruption]:
         """List disruptions for a given region.
 
         Args:
@@ -48,7 +48,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
             request: Request parameters for filtering.
 
         Returns:
-            List of disruptions and pagination information.
+            List of disruptions, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -58,7 +58,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
         region_id: str,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Disruption], Pagination]:
+    ) -> NavitiaResponse[Disruption]:
         """Get a disruption by its ID in a given region.
 
         Args:
@@ -67,7 +67,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
             request: Request parameters for filtering.
 
         Returns:
-            List of disruptions and pagination information.
+            List of disruptions, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -77,7 +77,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
         lon: float,
         lat: float,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Disruption], Pagination]:
+    ) -> NavitiaResponse[Disruption]:
         """List disruptions for given geographic coordinates.
 
         Args:
@@ -86,7 +86,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
             request: Request parameters for filtering.
 
         Returns:
-            List of disruptions and pagination information.
+            List of disruptions, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())
@@ -97,7 +97,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
         lat: float,
         object_id: str,
         request: BasePTEntityRequest,
-    ) -> Tuple[Sequence[Disruption], Pagination]:
+    ) -> NavitiaResponse[Disruption]:
         """Get a disruption by its ID for given geographic coordinates.
 
         Args:
@@ -107,7 +107,7 @@ class DisruptionApiClient(ApiBaseClient, EntityApi[Disruption]):
             request: Request parameters for filtering.
 
         Returns:
-            List of disruptions and pagination information.
+            List of disruptions, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(url, self.entity_name, request.to_filters())

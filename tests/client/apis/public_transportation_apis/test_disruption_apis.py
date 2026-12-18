@@ -27,13 +27,16 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    disruptions, _ = disruption_apis.list_entity_collection_from_region(
+    response = disruption_apis.list_entity_collection_from_region(
         "tuz", DisruptionRequest()
     )
+    disruptions = response.results
 
     # Then
     assert len(disruptions) == 3
     assert isinstance(disruptions[0], Disruption)
+    # the endpoint's own result key is not also read as envelope disruptions
+    assert response.disruptions == []
 
 
 @patch.object(DisruptionApiClient, "get_navitia_api")
@@ -48,7 +51,8 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    disruptions, _ = disruption_apis.get_entity_by_id("tuz", "1", DisruptionRequest())
+    response = disruption_apis.get_entity_by_id("tuz", "1", DisruptionRequest())
+    disruptions = response.results
 
     # Then
     assert len(disruptions) == 3

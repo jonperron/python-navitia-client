@@ -29,9 +29,10 @@ def test_list_entity_collection_from_region(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    commercial_modes, _ = commercial_modes_apis.list_entity_collection_from_region(
+    response = commercial_modes_apis.list_entity_collection_from_region(
         "tuz", CommercialModeRequest()
     )
+    commercial_modes = response.results
 
     # Then
     assert len(commercial_modes) == 2
@@ -50,9 +51,10 @@ def test_get_entity_by_id(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    commercial_modes, _ = commercial_modes_apis.get_entity_by_id(
+    response = commercial_modes_apis.get_entity_by_id(
         "tuz", "1", CommercialModeRequest()
     )
+    commercial_modes = response.results
 
     # Then
     assert len(commercial_modes) == 2
