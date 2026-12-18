@@ -1,4 +1,4 @@
-from typing import Any, Optional, Sequence, Type
+from typing import Any, Optional, Sequence
 
 from navitia_client.entities.response.line_and_route import Line, Route
 from navitia_client.entities.response.network import Network
@@ -16,7 +16,7 @@ class Link:
 
     @staticmethod
     def _build_entity_list_from_payload(
-        entity_class: Type, payload: list[dict[str, Any]]
+        entity_class: type[Any], payload: list[dict[str, Any]]
     ) -> Sequence[Any]:
         return [entity_class.from_payload(item) for item in payload]
 

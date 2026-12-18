@@ -8,7 +8,6 @@ from navitia_client.entities.response.pt_datetime import PTDatetime
 from navitia_client.entities.response.stop_area import StopPoint
 
 
-@dataclass
 class AdditionalInformationEnum(Enum):
     DATE_OUT_OF_BOUNDS = "date_out_of_bounds"
     NO_DEPARTURE_THIS_DAY = "no_departure_this_day"
