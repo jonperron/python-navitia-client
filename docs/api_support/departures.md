@@ -12,13 +12,13 @@ Methods
 
     list_departures_by_region_id_and_path(
         region_id: str, resource_path: str, request: DepartureRequest
-    ) -> Tuple[Sequence[Departure], Pagination]
+    ) -> NavitiaResponse[Departure]
         Retrieves departures for a resource in a coverage (`/coverage/{region_id}/{resource_path}/departures`).
 
     list_departures_by_coordinates(
         region_lon: float, region_lat: float, lon: float, lat: float,
         request: DepartureRequest
-    ) -> Tuple[Sequence[Departure], Pagination]
+    ) -> NavitiaResponse[Departure]
         Retrieves departures around coordinates (`/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/departures`).
 ```
 

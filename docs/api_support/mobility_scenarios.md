@@ -12,7 +12,7 @@ Methods:
 
     list_mobility_scenarios(
         region_id: str, request: MobilityScenarioRequest
-    ) -> Sequence[MobilityScenario]
+    ) -> NavitiaResponse[MobilityScenario]
         Lists the mobility scenarios of a coverage (`/coverage/{region_id}/mobility_scenarios`).
 
 ```

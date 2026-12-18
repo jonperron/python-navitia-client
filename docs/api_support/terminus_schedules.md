@@ -12,13 +12,13 @@ Methods
 
     list_terminus_schedules_by_region_id_and_path(
         region_id: str, resource_path: str, request: TerminusScheduleRequest
-    ) -> Tuple[Sequence[TerminusSchedule], Pagination]
+    ) -> NavitiaResponse[TerminusSchedule]
         Retrieves terminus schedules for a resource in a coverage (`/coverage/{region_id}/{resource_path}/terminus_schedules`).
 
     list_terminus_schedules_by_coordinates(
         region_lon: float, region_lat: float, lon: float, lat: float,
         request: TerminusScheduleRequest
-    ) -> Tuple[Sequence[TerminusSchedule], Pagination]
+    ) -> NavitiaResponse[TerminusSchedule]
         Retrieves terminus schedules around coordinates (`/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/terminus_schedules`).
 ```
 

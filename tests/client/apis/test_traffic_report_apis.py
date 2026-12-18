@@ -30,9 +30,11 @@ def test_list_covered_areas(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    disruptions, traffic_report, _ = traffic_reports_apis.list_traffic_reports(
+    response = traffic_reports_apis.list_traffic_reports(
         request=TrafficReportRequest(), region_id="bar", resource_path="foo"
     )
+    disruptions = response.disruptions
+    traffic_report = response.results
 
     # Then
     assert len(disruptions) == 1

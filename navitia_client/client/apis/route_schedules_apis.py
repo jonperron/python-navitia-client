@@ -1,6 +1,7 @@
 from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.route_schedule import RouteScheduleRequest
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.route_schedule import RouteSchedule
 
 
@@ -28,7 +29,9 @@ class RouteSchedulesApiClient(ApiBaseClient):
 
         return route_schedules
 
-    def _get_routes_nearby(self, url: str, filters: dict) -> Sequence[RouteSchedule]:
+    def _get_routes_nearby(
+        self, url: str, filters: dict
+    ) -> NavitiaResponse[RouteSchedule]:
         """Retrieve route schedules from the Navitia API based on provided URL and filters.
 
         Args:
@@ -36,18 +39,21 @@ class RouteSchedulesApiClient(ApiBaseClient):
             filters: Filters to apply to the API request.
 
         Returns:
-            A sequence of RouteSchedule objects.
+            A NavitiaResponse of RouteSchedule objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["route_schedules"]
-        return self._get_route_schedule_object_from_response(raw_results)
+        payload = results.json()
+        raw_results = payload["route_schedules"]
+        return self._build_response(
+            payload, self._get_route_schedule_object_from_response(raw_results)
+        )
 
     def list_route_schedules_by_region_id_and_path(
         self,
         region_id: str,
         resource_path: str,
         request: RouteScheduleRequest,
-    ) -> Sequence[RouteSchedule]:
+    ) -> NavitiaResponse[RouteSchedule]:
         """Retrieve route schedules for a specified region and resource path.
 
         Args:
@@ -56,7 +62,7 @@ class RouteSchedulesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A sequence of RouteSchedule objects.
+            A NavitiaResponse of RouteSchedule objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/route_schedules"
 
@@ -69,7 +75,7 @@ class RouteSchedulesApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: RouteScheduleRequest,
-    ) -> Sequence[RouteSchedule]:
+    ) -> NavitiaResponse[RouteSchedule]:
         """Retrieve route schedules for a specified set of coordinates.
 
         Args:
@@ -80,7 +86,7 @@ class RouteSchedulesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A sequence of RouteSchedule objects.
+            A NavitiaResponse of RouteSchedule objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/route_schedules"
 

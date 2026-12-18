@@ -10,13 +10,13 @@ Methods
 
 ```python
 
-    list_journeys(request: JourneyRequest) -> Sequence[Journey]
+    list_journeys(request: JourneyRequest) -> NavitiaResponse[Journey]
         Fetches journeys without a coverage (`/journeys`).
 
-    list_journeys_with_region_id(region_id: str, request: JourneyRequest) -> Sequence[Journey]
+    list_journeys_with_region_id(region_id: str, request: JourneyRequest) -> NavitiaResponse[Journey]
         Fetches journeys within a coverage (`/coverage/{region_id}/journeys`).
 
-    list_journeys_with_resource_path(resource_path: str, request: JourneyRequest) -> Sequence[Journey]
+    list_journeys_with_resource_path(resource_path: str, request: JourneyRequest) -> NavitiaResponse[Journey]
         Fetches journeys for a resource path (`/coverage/{resource_path}/journeys`).
 ```
 
@@ -72,6 +72,9 @@ Request object: `navitia_client.entities.request.journey.JourneyRequest`
 
 Response notes
 
+- The `NavitiaResponse` carries the journeys in `results`, the referenced
+  disruptions in `disruptions`, and a `context` whose `mobility_scenarios`
+  lists the mobility scenarios applied to the request, if any.
 - `Journey.links`, `type` and `status` default to `[]`, `""` and `""` when absent.
 - `Section` has optional `stop_date_times` (`Sequence[StopDateTime]`),
   `base_departure_date_time`, `base_arrival_date_time` and

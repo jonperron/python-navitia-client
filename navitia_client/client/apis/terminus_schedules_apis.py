@@ -1,7 +1,7 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.terminus_schedule import TerminusScheduleRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.stop_schedule import TerminusSchedule
 
 
@@ -33,7 +33,7 @@ class TerminusSchedulesApiClient(ApiBaseClient):
 
     def _get_stop_schedules(
         self, url: str, filters: dict
-    ) -> Tuple[Sequence[TerminusSchedule], Pagination]:
+    ) -> NavitiaResponse[TerminusSchedule]:
         """Retrieve terminus schedules from the Navitia API based on provided URL and filters.
 
         Args:
@@ -41,21 +41,22 @@ class TerminusSchedulesApiClient(ApiBaseClient):
             filters: Filters to apply to the API request.
 
         Returns:
-            A tuple containing a sequence of TerminusSchedule objects and Pagination object.
+            A NavitiaResponse of TerminusSchedule objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["terminus_schedules"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return self._get_terminus_schedule_objects_from_response(
-            raw_results
-        ), pagination
+        payload = results.json()
+        raw_results = payload["terminus_schedules"]
+        return self._build_response(
+            payload,
+            self._get_terminus_schedule_objects_from_response(raw_results),
+        )
 
     def list_terminus_schedules_by_region_id_and_path(
         self,
         region_id: str,
         resource_path: str,
         request: TerminusScheduleRequest,
-    ) -> Tuple[Sequence[TerminusSchedule], Pagination]:
+    ) -> NavitiaResponse[TerminusSchedule]:
         """Retrieve terminus schedules for a specified region and resource path.
 
         Args:
@@ -64,7 +65,7 @@ class TerminusSchedulesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a sequence of TerminusSchedule objects and Pagination object.
+            A NavitiaResponse of TerminusSchedule objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/terminus_schedules"
 
@@ -77,7 +78,7 @@ class TerminusSchedulesApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: TerminusScheduleRequest,
-    ) -> Tuple[Sequence[TerminusSchedule], Pagination]:
+    ) -> NavitiaResponse[TerminusSchedule]:
         """Retrieve terminus schedules for a specified set of coordinates.
 
         Args:
@@ -88,7 +89,7 @@ class TerminusSchedulesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a sequence of TerminusSchedule objects and Pagination object.
+            A NavitiaResponse of TerminusSchedule objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/terminus_schedules"
 

@@ -1,7 +1,7 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.stop_schedule import StopScheduleRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.stop_schedule import StopSchedule
 
 
@@ -31,7 +31,7 @@ class StopSchedulesApiClient(ApiBaseClient):
 
     def _get_stop_schedules(
         self, url: str, filters: dict
-    ) -> Tuple[Sequence[StopSchedule], Pagination]:
+    ) -> NavitiaResponse[StopSchedule]:
         """Retrieve stop schedules from the Navitia API based on provided URL and filters.
 
         Args:
@@ -39,12 +39,14 @@ class StopSchedulesApiClient(ApiBaseClient):
             filters: Filters to apply to the API request.
 
         Returns:
-            A tuple containing a sequence of StopSchedule objects and Pagination object.
+            A NavitiaResponse of StopSchedule objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["stop_schedules"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return self._get_stop_schedule_objects_from_response(raw_results), pagination
+        payload = results.json()
+        raw_results = payload["stop_schedules"]
+        return self._build_response(
+            payload, self._get_stop_schedule_objects_from_response(raw_results)
+        )
 
     def list_stop_schedules_by_coordinates(
         self,
@@ -53,7 +55,7 @@ class StopSchedulesApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: StopScheduleRequest,
-    ) -> Tuple[Sequence[StopSchedule], Pagination]:
+    ) -> NavitiaResponse[StopSchedule]:
         """Retrieve stop schedules for a specified set of coordinates.
 
         Args:
@@ -64,7 +66,7 @@ class StopSchedulesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a sequence of StopSchedule objects and Pagination object.
+            A NavitiaResponse of StopSchedule objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/stop_schedules"
 
@@ -75,7 +77,7 @@ class StopSchedulesApiClient(ApiBaseClient):
         region_id: str,
         resource_path: str,
         request: StopScheduleRequest,
-    ) -> Tuple[Sequence[StopSchedule], Pagination]:
+    ) -> NavitiaResponse[StopSchedule]:
         """Retrieve stop schedules for a specified region and resource path.
 
         Args:
@@ -84,7 +86,7 @@ class StopSchedulesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a sequence of StopSchedule objects and Pagination object.
+            A NavitiaResponse of StopSchedule objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/stop_schedules"
 

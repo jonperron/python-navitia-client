@@ -1,7 +1,6 @@
-from typing import Sequence
-
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.mobility_scenario import MobilityScenarioRequest
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.mobility_scenario import MobilityScenario
 
 
@@ -17,7 +16,7 @@ class MobilityScenariosApiClient(ApiBaseClient):
 
     def list_mobility_scenarios(
         self, region_id: str, request: MobilityScenarioRequest
-    ) -> Sequence[MobilityScenario]:
+    ) -> NavitiaResponse[MobilityScenario]:
         """List the mobility scenarios of a region
         (/coverage/{region_id}/mobility_scenarios).
 
@@ -26,7 +25,8 @@ class MobilityScenariosApiClient(ApiBaseClient):
             request: The request object; the endpoint takes no parameter.
 
         Returns:
-            A sequence of MobilityScenario objects, in the order Navitia returns them.
+            A NavitiaResponse of MobilityScenario objects, in the order Navitia
+            returns them.
 
         Raises:
             ValueError: If region_id is empty, '.' or '..'.
@@ -35,7 +35,10 @@ class MobilityScenariosApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        return [
-            MobilityScenario.from_payload(scenario_id, payload)
-            for scenario_id, payload in results.json().items()
-        ]
+        # The payload is keyed by scenario id, with no envelope around it.
+        return NavitiaResponse(
+            results=[
+                MobilityScenario.from_payload(scenario_id, payload)
+                for scenario_id, payload in results.json().items()
+            ]
+        )

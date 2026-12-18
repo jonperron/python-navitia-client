@@ -34,9 +34,10 @@ def test_list_covered_areas_with_region_id(
     # When
     journeys = journeys_apis.list_journeys_with_region_id(
         region_id="bar", request=JourneyRequest()
-    )
+    ).results
 
     # Then
+    mock_response.json.assert_called_once()
     assert len(journeys) == 1
     assert isinstance(journeys[0], Journey)
 
@@ -55,7 +56,7 @@ def test_list_covered_areas_with_resource_path(
     # When
     journeys = journeys_apis.list_journeys_with_resource_path(
         resource_path="bar", request=JourneyRequest()
-    )
+    ).results
 
     # Then
     assert len(journeys) == 1
@@ -75,7 +76,7 @@ def test_list_covered_areas(
 
     # When
     request = JourneyRequest(from_="foo")
-    journeys = journeys_apis.list_journeys(request=request)
+    journeys = journeys_apis.list_journeys(request=request).results
 
     # Then
     assert len(journeys) == 1
@@ -231,3 +232,52 @@ def test_journey_without_links_type_status() -> None:
     assert journey.links == []
     assert journey.type == ""
     assert journey.status == ""
+
+
+@patch.object(JourneyApiClient, "get_navitia_api")
+def test_list_journeys_returns_context_and_disruptions(
+    mock_get_navitia_api: MagicMock, journeys_apis: JourneyApiClient
+) -> None:
+    with open("tests/test_data/journeys.json", encoding="utf-8") as file:
+        payload = json.load(file)
+    with open("tests/test_data/mobility_scenarios.json", encoding="utf-8") as file:
+        payload["context"]["mobility_scenarios"] = json.load(file)
+    with open("tests/test_data/disruption.json", encoding="utf-8") as file:
+        payload["disruptions"] = json.load(file)["disruptions"]
+    mock_get_navitia_api.return_value.json.return_value = payload
+
+    response = journeys_apis.list_journeys(JourneyRequest(from_="foo"))
+
+    assert response.pagination is None
+    assert [d.id for d in response.disruptions] == [
+        d["id"] for d in payload["disruptions"]
+    ]
+    assert response.disruptions
+    assert response.context is not None
+    assert response.context.timezone == "Europe/Paris"
+    assert response.context.current_datetime == datetime(2024, 5, 22, 18, 19, 35)
+    assert response.context.car_direct_path == payload["context"]["car_direct_path"]
+    assert response.context.mobility_scenarios is not None
+    assert [s.id for s in response.context.mobility_scenarios] == ["id:shape_name"]
+
+
+@pytest.mark.parametrize(
+    "mobility_scenarios",
+    [[{"name": "Stade de France"}], {"id:1": {"name": "no shape"}}, "foo"],
+)
+@patch.object(JourneyApiClient, "get_navitia_api")
+def test_unexpected_mobility_scenarios_shape_gives_none(
+    mock_get_navitia_api: MagicMock,
+    mobility_scenarios: object,
+    journeys_apis: JourneyApiClient,
+) -> None:
+    with open("tests/test_data/journeys.json", encoding="utf-8") as file:
+        payload = json.load(file)
+    payload["context"]["mobility_scenarios"] = mobility_scenarios
+    mock_get_navitia_api.return_value.json.return_value = payload
+
+    response = journeys_apis.list_journeys(JourneyRequest(from_="foo"))
+
+    assert response.context is not None
+    assert response.context.timezone == "Europe/Paris"
+    assert response.context.mobility_scenarios is None
