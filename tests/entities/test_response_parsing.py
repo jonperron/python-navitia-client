@@ -84,13 +84,17 @@ def test_address_access_point_and_free_floating_tolerate_null_coord() -> None:
     assert FreeFloating.from_payload(free_floating).coord is None
 
 
-def test_stop_date_time_without_base_times() -> None:
-    # Given: a realtime-added stop has no base_* date times
-    payload = {
+@pytest.mark.parametrize("base", ["missing", None])
+def test_stop_date_time_without_base_times(base: Any) -> None:
+    # Given: a realtime-added stop has no (or null) base_* date times
+    payload: dict[str, Any] = {
         "arrival_date_time": "20241201T101000",
         "departure_date_time": "20241201T101100",
         "data_freshness": "realtime",
     }
+    if base is None:
+        payload["base_arrival_date_time"] = None
+        payload["base_departure_date_time"] = None
 
     # When
     stop_date_time = StopDateTime.from_payload(payload)

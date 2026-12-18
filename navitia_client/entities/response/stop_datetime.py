@@ -28,13 +28,13 @@ class StopDateTime:
             base_arrival_date_time=datetime.strptime(
                 payload["base_arrival_date_time"], "%Y%m%dT%H%M%S"
             )
-            if "base_arrival_date_time" in payload
+            if payload.get("base_arrival_date_time")
             else None,
             # absent on stops added by realtime
             base_departure_date_time=datetime.strptime(
                 payload["base_departure_date_time"], "%Y%m%dT%H%M%S"
             )
-            if "base_departure_date_time" in payload
+            if payload.get("base_departure_date_time")
             else None,
             data_freshness=payload.get("data_freshness"),
             departure_date_time=datetime.strptime(
