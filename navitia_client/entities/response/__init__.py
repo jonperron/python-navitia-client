@@ -17,6 +17,7 @@ from .line_and_route import Line, Route
 from .network import Network
 from .note import Note
 from .pagination import Pagination
+from .pathway import Pathway
 from .physical_mode import CommercialMode, PhysicalMode, PhysicalModeId
 from .place import Place, PlaceEmbeddedType
 from .poi import POI, POIType
