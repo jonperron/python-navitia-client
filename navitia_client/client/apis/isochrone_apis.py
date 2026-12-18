@@ -23,10 +23,9 @@ class IsochronesApiClient(ApiBaseClient):
             A NavitiaResponse of Isochrone objects created from the API response.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        isochrones = [
-            Isochrone.from_payload(data) for data in results.json()["isochrones"]
-        ]
-        return self._build_response(results.json(), isochrones)
+        payload = results.json()
+        isochrones = [Isochrone.from_payload(data) for data in payload["isochrones"]]
+        return self._build_response(payload, isochrones)
 
     def list_isochrones_with_region_id(
         self,

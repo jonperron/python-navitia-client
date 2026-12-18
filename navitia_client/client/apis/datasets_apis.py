@@ -42,9 +42,10 @@ class DatasetsApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        raw_results = results.json()["datasets"]
+        payload = results.json()
+        raw_results = payload["datasets"]
         return self._build_response(
-            results.json(), DatasetsApiClient._get_datasets_from_response(raw_results)
+            payload, DatasetsApiClient._get_datasets_from_response(raw_results)
         )
 
     def get_dataset_by_id(
@@ -64,7 +65,8 @@ class DatasetsApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        raw_results = results.json()["datasets"]
+        payload = results.json()
+        raw_results = payload["datasets"]
         return self._build_response(
-            results.json(), DatasetsApiClient._get_datasets_from_response(raw_results)
+            payload, DatasetsApiClient._get_datasets_from_response(raw_results)
         )

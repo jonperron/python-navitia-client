@@ -33,10 +33,11 @@ class AccessPointsApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
+        payload = results.json()
         access_points = [
-            AccessPoint.from_payload(data) for data in results.json()["access_points"]
+            AccessPoint.from_payload(data) for data in payload["access_points"]
         ]
-        return self._build_response(results.json(), access_points)
+        return self._build_response(payload, access_points)
 
     def list_access_points(
         self, region_id: str, request: AccessPointRequest

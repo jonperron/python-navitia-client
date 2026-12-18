@@ -25,10 +25,11 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             A NavitiaResponse of FreeFloating objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
+        payload = results.json()
         free_floatings = [
-            FreeFloating.from_payload(data) for data in results.json()["free_floatings"]
+            FreeFloating.from_payload(data) for data in payload["free_floatings"]
         ]
-        return self._build_response(results.json(), free_floatings)
+        return self._build_response(payload, free_floatings)
 
     def list_freefloatings_nearby(
         self,

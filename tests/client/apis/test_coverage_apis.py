@@ -36,6 +36,7 @@ def test_list_covered_areas(
     assert pagination is not None
 
     # Then
+    mock_response.json.assert_called_once()
     assert len(regions) == 1
     assert isinstance(regions[0], Region)
     assert regions[0].id == "region1"

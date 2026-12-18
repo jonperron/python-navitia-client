@@ -62,7 +62,8 @@ class PlacesApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             request_url + self._generate_filter_query(request.to_filters())
         )
-        raw_results = results.json()["places"]
+        payload = results.json()
+        raw_results = payload["places"]
         return self._build_response(
-            results.json(), self._get_pt_objects_from_response(raw_results)
+            payload, self._get_pt_objects_from_response(raw_results)
         )

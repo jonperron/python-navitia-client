@@ -23,11 +23,11 @@ class EquipmentReportsApiClient(ApiBaseClient):
             A NavitiaResponse of EquipmentReports objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
+        payload = results.json()
         equipment_reports = [
-            EquipmentReports.from_payload(data)
-            for data in results.json()["equipment_reports"]
+            EquipmentReports.from_payload(data) for data in payload["equipment_reports"]
         ]
-        return self._build_response(results.json(), equipment_reports)
+        return self._build_response(payload, equipment_reports)
 
     def list_equipment_reports(
         self,

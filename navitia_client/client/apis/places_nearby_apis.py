@@ -38,9 +38,10 @@ class PlacesNearbyApiClient(ApiBaseClient):
             A NavitiaResponse of nearby Place objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["places_nearby"]
+        payload = results.json()
+        raw_results = payload["places_nearby"]
         return self._build_response(
-            results.json(), self._get_pt_objects_from_response(raw_results)
+            payload, self._get_pt_objects_from_response(raw_results)
         )
 
     def list_objects_by_region_id_and_path(

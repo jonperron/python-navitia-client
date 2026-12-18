@@ -40,9 +40,10 @@ class CoverageApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        result_regions = results.json()["regions"]
+        payload = results.json()
+        result_regions = payload["regions"]
         regions = CoverageApiClient._get_regions_from_response(result_regions)
-        return self._build_response(results.json(), regions)
+        return self._build_response(payload, regions)
 
     def get_coverage_by_region_id(
         self, region_id: str, request: CoverageRequest
@@ -60,9 +61,10 @@ class CoverageApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        result_regions = results.json()["regions"]
+        payload = results.json()
+        result_regions = payload["regions"]
         regions = CoverageApiClient._get_regions_from_response(result_regions)
-        return self._build_response(results.json(), regions)
+        return self._build_response(payload, regions)
 
     def get_coverage_by_region_coordinates_and_coordinates(
         self, lon: float, lat: float, request: CoverageRequest
@@ -81,6 +83,7 @@ class CoverageApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        result_regions = results.json()["regions"]
+        payload = results.json()
+        result_regions = payload["regions"]
         regions = CoverageApiClient._get_regions_from_response(result_regions)
-        return self._build_response(results.json(), regions)
+        return self._build_response(payload, regions)

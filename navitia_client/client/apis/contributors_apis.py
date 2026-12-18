@@ -46,9 +46,10 @@ class ContributorsApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        raw_results = results.json()["contributors"]
+        payload = results.json()
+        raw_results = payload["contributors"]
         return self._build_response(
-            results.json(),
+            payload,
             ContributorsApiClient._get_contributors_from_response(raw_results),
         )
 
@@ -69,8 +70,9 @@ class ContributorsApiClient(ApiBaseClient):
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        raw_results = results.json()["contributors"]
+        payload = results.json()
+        raw_results = payload["contributors"]
         return self._build_response(
-            results.json(),
+            payload,
             ContributorsApiClient._get_contributors_from_response(raw_results),
         )
