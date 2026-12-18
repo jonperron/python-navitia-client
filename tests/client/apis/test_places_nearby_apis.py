@@ -27,11 +27,12 @@ def test_list_objects(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    places, _ = places_nearby_apis.list_objects_by_region_id_and_path(
+    response = places_nearby_apis.list_objects_by_region_id_and_path(
         region_id="bar",
         resource_path="stop_area/foo:bar",
         request=PlacesNearbyRequest(),
     )
+    places = response.results
 
     # Then
     assert len(places) == 2

@@ -10,10 +10,10 @@ Methods:
 
 ```python
 
-    list_contributors(region_id: str, request: ContributorRequest) -> Tuple[Sequence[Contributor], Pagination]
+    list_contributors(region_id: str, request: ContributorRequest) -> NavitiaResponse[Contributor]
         Retrieves a list of contributors for a specified region from the Navitia API.
 
-    get_contributor_on_dataset(region_id: str, dataset_id: str, request: ContributorRequest) -> Tuple[Sequence[Contributor], Pagination]
+    get_contributor_on_dataset(region_id: str, dataset_id: str, request: ContributorRequest) -> NavitiaResponse[Contributor]
         Retrieves a list of contributors for a specified dataset in a region from the Navitia API.
 ```
 

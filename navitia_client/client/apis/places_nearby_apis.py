@@ -1,7 +1,7 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.places_nearby import PlacesNearbyRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.place import Place
 
 
@@ -27,9 +27,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
 
         return entities
 
-    def _get_places_nearby(
-        self, url: str, filters: dict
-    ) -> Tuple[Sequence[Place], Pagination]:
+    def _get_places_nearby(self, url: str, filters: dict) -> NavitiaResponse[Place]:
         """Fetch nearby places based on the provided URL and filters.
 
         Args:
@@ -37,19 +35,20 @@ class PlacesNearbyApiClient(ApiBaseClient):
             filters: Filters to be applied to the API request.
 
         Returns:
-            A tuple containing a list of nearby Place objects and pagination information.
+            A NavitiaResponse of nearby Place objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
         raw_results = results.json()["places_nearby"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return self._get_pt_objects_from_response(raw_results), pagination
+        return self._build_response(
+            results.json(), self._get_pt_objects_from_response(raw_results)
+        )
 
     def list_objects_by_region_id_and_path(
         self,
         region_id: str,
         resource_path: str,
         request: PlacesNearbyRequest,
-    ) -> Tuple[Sequence[Place], Pagination]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve a list of places nearby based on region ID and resource path.
 
         Args:
@@ -58,7 +57,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
             request: The PlacesNearbyRequest containing filters and parameters for the query.
 
         Returns:
-            A tuple containing a list of nearby Place objects and pagination information.
+            A NavitiaResponse of nearby Place objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/places_nearby"
 
@@ -70,7 +69,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: PlacesNearbyRequest,
-    ) -> Tuple[Sequence[Place], Pagination]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve a list of places nearby based on region ID and coordinates.
 
         Args:
@@ -80,7 +79,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
             request: The PlacesNearbyRequest containing filters and parameters for the query.
 
         Returns:
-            A tuple containing a list of nearby Place objects and pagination information.
+            A NavitiaResponse of nearby Place objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/coords/{lon};{lat}/places_nearby"
 
@@ -93,7 +92,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: PlacesNearbyRequest,
-    ) -> Tuple[Sequence[Place], Pagination]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve a list of places nearby based on the provided coordinates.
 
         Args:
@@ -104,7 +103,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
             request: The PlacesNearbyRequest containing filters and parameters for the query.
 
         Returns:
-            A tuple containing a list of nearby Place objects and pagination information.
+            A NavitiaResponse of nearby Place objects.
         """
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/places_nearby"
 
@@ -115,7 +114,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: PlacesNearbyRequest,
-    ) -> Tuple[Sequence[Place], Pagination]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve a list of places nearby based on the provided coordinates.
 
         Args:
@@ -124,7 +123,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
             request: The PlacesNearbyRequest containing filters and parameters for the query.
 
         Returns:
-            A tuple containing a list of nearby Place objects and pagination information.
+            A NavitiaResponse of nearby Place objects.
         """
         request_url = f"{self.base_navitia_url}/coord/{lon};{lat}/places_nearby"
 

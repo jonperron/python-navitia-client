@@ -1,9 +1,9 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.dataset import DatasetRequest
 from navitia_client.entities.response.dataset import Dataset
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 
 
 class DatasetsApiClient(ApiBaseClient):
@@ -26,7 +26,7 @@ class DatasetsApiClient(ApiBaseClient):
 
     def list_datasets(
         self, region_id: str, request: DatasetRequest
-    ) -> Tuple[Sequence[Dataset], Pagination]:
+    ) -> NavitiaResponse[Dataset]:
         """Retrieve a list of datasets for a specified region from the Navitia API.
 
         Args:
@@ -34,7 +34,7 @@ class DatasetsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a list of Dataset objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Dataset objects.
         """
         url = (
             f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/datasets"
@@ -43,12 +43,13 @@ class DatasetsApiClient(ApiBaseClient):
             url + self._generate_filter_query(request.to_filters())
         )
         raw_results = results.json()["datasets"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return DatasetsApiClient._get_datasets_from_response(raw_results), pagination
+        return self._build_response(
+            results.json(), DatasetsApiClient._get_datasets_from_response(raw_results)
+        )
 
     def get_dataset_by_id(
         self, region_id: str, dataset_id: str, request: DatasetRequest
-    ) -> Tuple[Sequence[Dataset], Pagination]:
+    ) -> NavitiaResponse[Dataset]:
         """Retrieve information about a specific dataset by its ID within a region.
 
         Args:
@@ -57,12 +58,13 @@ class DatasetsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a list of Dataset objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Dataset objects.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/datasets/{self._encode_path(dataset_id)}"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
         raw_results = results.json()["datasets"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return DatasetsApiClient._get_datasets_from_response(raw_results), pagination
+        return self._build_response(
+            results.json(), DatasetsApiClient._get_datasets_from_response(raw_results)
+        )

@@ -83,12 +83,13 @@ from navitia_client.entities.request.coverage import CoverageRequest
 from navitia_client.entities.request.dataset import DatasetRequest
 
 # Get coverage information
-regions, pagination = client.coverage.list_covered_areas(request=CoverageRequest())
+response = client.coverage.list_covered_areas(request=CoverageRequest())
+regions, pagination = response.results, response.pagination
 
 # Get datasets for a region
-datasets, pagination = client.datasets.list_datasets(
+datasets = client.datasets.list_datasets(
     region_id="fr-idf", request=DatasetRequest()
-)
+).results
 ```
 
 #### APIs with Request Objects (Journeys, Places, Schedules, etc.)
@@ -122,11 +123,11 @@ request = PlacesNearbyRequest(
     type=["stop_area", "stop_point"],
     count=20
 )
-places, pagination = client.places_nearby.list_objects_by_region_id_and_path(
+places = client.places_nearby.list_objects_by_region_id_and_path(
     region_id="fr-idf",
     resource_path="lines/line:RAT:M1",
     request=request
-)
+).results
 ```
 
 ### Pagination

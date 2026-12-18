@@ -9,10 +9,10 @@ Property: `NavitiaClient.datasets`
 Methods:
 
 ```python
-    list_datasets(region_id: str, request: DatasetRequest) -> Tuple[Sequence[Dataset], Pagination]
+    list_datasets(region_id: str, request: DatasetRequest) -> NavitiaResponse[Dataset]
         Retrieves a list of datasets for a specified region from the Navitia API.
 
-    get_dataset_by_id(region_id: str, dataset_id: str, request: DatasetRequest) -> Tuple[Sequence[Dataset], Pagination]
+    get_dataset_by_id(region_id: str, dataset_id: str, request: DatasetRequest) -> NavitiaResponse[Dataset]
         Retrieves information about a specific dataset by its ID within a region.
 ```
 

@@ -1,6 +1,7 @@
 from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.place import PlaceRequest
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.place import Place
 
 
@@ -29,7 +30,7 @@ class PlacesApiClient(ApiBaseClient):
         self,
         region_id: str,
         request: PlaceRequest,
-    ) -> Sequence[Place]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve a list of places based on the provided query and region ID.
 
         Args:
@@ -37,27 +38,31 @@ class PlacesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A list of Place objects matching the query.
+            A NavitiaResponse of Place objects matching the query.
         """
         return self._list_places(
             f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/places",
             request,
         )
 
-    def list_global_places(self, request: PlaceRequest) -> Sequence[Place]:
+    def list_global_places(self, request: PlaceRequest) -> NavitiaResponse[Place]:
         """Retrieve a list of places without a coverage (beta ``/places``).
 
         Args:
             request: The request object containing query parameters.
 
         Returns:
-            A list of Place objects matching the query.
+            A NavitiaResponse of Place objects matching the query.
         """
         return self._list_places(f"{self.base_navitia_url}/places", request)
 
-    def _list_places(self, request_url: str, request: PlaceRequest) -> Sequence[Place]:
+    def _list_places(
+        self, request_url: str, request: PlaceRequest
+    ) -> NavitiaResponse[Place]:
         results = self.get_navitia_api(
             request_url + self._generate_filter_query(request.to_filters())
         )
         raw_results = results.json()["places"]
-        return self._get_pt_objects_from_response(raw_results)
+        return self._build_response(
+            results.json(), self._get_pt_objects_from_response(raw_results)
+        )

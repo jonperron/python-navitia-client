@@ -31,7 +31,7 @@ def test_list_covered_areas_with_region_id(
     request = IsochroneRequest(from_="foo")
     isocrhones = isochrones_apis.list_isochrones_with_region_id(
         region_id="bar", request=request
-    )
+    ).results
 
     # Then
     assert len(isocrhones) == 1
@@ -51,7 +51,7 @@ def test_list_covered_areas(
 
     # When
     request = IsochroneRequest(from_="foo")
-    isocrhones = isochrones_apis.list_isochrones(request=request)
+    isocrhones = isochrones_apis.list_isochrones(request=request).results
 
     # Then
     assert len(isocrhones) == 1

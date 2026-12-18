@@ -31,7 +31,7 @@ def test_list_objects(
     # When
     places = inverted_geocoding_apis.get_address_from_region_id_and_id(
         region_id="foo", id="bar"
-    )
+    ).results
 
     # Then
     assert len(places) == 2

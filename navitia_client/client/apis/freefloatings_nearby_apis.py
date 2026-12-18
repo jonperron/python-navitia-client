@@ -1,11 +1,9 @@
-from typing import Sequence, Tuple
-
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.freefloatings_nearby import (
     FreefloatingsNearbyRequest,
 )
 from navitia_client.entities.response.free_floating import FreeFloating
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 
 
 class FreefloatingsNearbyApiClient(ApiBaseClient):
@@ -16,7 +14,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
 
     def _get_freefloatings_nearby(
         self, url: str, filters: dict
-    ) -> Tuple[Sequence[FreeFloating], Pagination]:
+    ) -> NavitiaResponse[FreeFloating]:
         """Retrieve free-floating vehicles from the Navitia API based on provided URL and filters.
 
         Args:
@@ -24,14 +22,13 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             filters: Filters to apply to the API request.
 
         Returns:
-            A tuple containing sequences of FreeFloating objects and Pagination object.
+            A NavitiaResponse of FreeFloating objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
         free_floatings = [
             FreeFloating.from_payload(data) for data in results.json()["free_floatings"]
         ]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return free_floatings, pagination
+        return self._build_response(results.json(), free_floatings)
 
     def list_freefloatings_nearby(
         self,
@@ -39,7 +36,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: FreefloatingsNearbyRequest,
-    ) -> Tuple[Sequence[FreeFloating], Pagination]:
+    ) -> NavitiaResponse[FreeFloating]:
         """Retrieve free-floating vehicles near coordinates in a specific region.
 
         This service provides access to nearby shared mobility options (such as bikes,
@@ -52,7 +49,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of FreeFloating objects and Pagination object.
+            A NavitiaResponse of FreeFloating objects.
 
         Note:
             This feature requires a specific configuration from a freefloating data service provider.
@@ -66,7 +63,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
         region_id: str,
         resource_path: str,
         request: FreefloatingsNearbyRequest,
-    ) -> Tuple[Sequence[FreeFloating], Pagination]:
+    ) -> NavitiaResponse[FreeFloating]:
         """Retrieve free-floating vehicles near a specific resource path in a region.
 
         This service provides access to nearby shared mobility options (such as bikes,
@@ -78,7 +75,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of FreeFloating objects and Pagination object.
+            A NavitiaResponse of FreeFloating objects.
 
         Note:
             This feature requires a specific configuration from a freefloating data service provider.
@@ -94,7 +91,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: FreefloatingsNearbyRequest = FreefloatingsNearbyRequest(),
-    ) -> Tuple[Sequence[FreeFloating], Pagination]:
+    ) -> NavitiaResponse[FreeFloating]:
         """Retrieve free-floating vehicles near coordinates, navitia guesses the region from coordinates.
 
         This service provides access to nearby shared mobility options (such as bikes,
@@ -109,7 +106,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of FreeFloating objects and Pagination object.
+            A NavitiaResponse of FreeFloating objects.
 
         Note:
             This feature requires a specific configuration from a freefloating data service provider.
@@ -123,7 +120,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
         lon: float,
         lat: float,
         request: FreefloatingsNearbyRequest = FreefloatingsNearbyRequest(),
-    ) -> Tuple[Sequence[FreeFloating], Pagination]:
+    ) -> NavitiaResponse[FreeFloating]:
         """Retrieve free-floating vehicles near coordinates without any region id.
 
         This service provides access to nearby shared mobility options (such as bikes,
@@ -136,7 +133,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of FreeFloating objects and Pagination object.
+            A NavitiaResponse of FreeFloating objects.
 
         Note:
             This feature requires a specific configuration from a freefloating data service provider.

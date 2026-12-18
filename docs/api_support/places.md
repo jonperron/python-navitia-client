@@ -10,10 +10,10 @@ Methods
 
 ```python
 
-    list_places(region_id: str, request: PlaceRequest) -> Sequence[Place]
+    list_places(region_id: str, request: PlaceRequest) -> NavitiaResponse[Place]
         Retrieves places matching the request within a coverage (`/coverage/{region_id}/places`).
 
-    list_global_places(request: PlaceRequest) -> Sequence[Place]
+    list_global_places(request: PlaceRequest) -> NavitiaResponse[Place]
         Retrieves places matching the request without a coverage (beta `/places`).
 ```
 
