@@ -78,4 +78,8 @@ def test_list_direct_stop_points_sends_no_paging(
 
 def test_request_has_no_paging_fields() -> None:
     with pytest.raises(TypeError):
-        DirectStopPointRequest("stop_point:1", "line:1", count=5)  # ty: ignore[unknown-argument]
+        DirectStopPointRequest(
+            "stop_point:1",
+            "line:1",
+            count=5,  # ty: ignore[unknown-argument]
+        )
