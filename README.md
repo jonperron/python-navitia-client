@@ -48,6 +48,7 @@ The library supports the following [APIs](https://doc.navitia.io/#api-catalog):
 | Traffic reports                           | ✅           |                                              |
 | Equipment reports                         | ✅           | Not available to all providers               |
 | Freefloating nearby                       | ✅           | Not available to all providers               |
+| Access points                             | ✅           |                                              |
 
 ## Usage
 
