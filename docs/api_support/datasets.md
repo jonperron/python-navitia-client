@@ -20,5 +20,5 @@ Request object: `navitia_client.entities.request.dataset.DatasetRequest` (keywor
 
 ```python
 
-    DatasetRequest(count: int = 10, start_page: int = 0)
+    DatasetRequest(*, count: int = 10, start_page: int = 0)
 ```

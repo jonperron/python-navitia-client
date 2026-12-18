@@ -21,5 +21,5 @@ Request object: `navitia_client.entities.request.contributor.ContributorRequest`
 
 ```python
 
-    ContributorRequest(count: int = 10, start_page: int = 0)
+    ContributorRequest(*, count: int = 10, start_page: int = 0)
 ```

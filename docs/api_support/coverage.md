@@ -24,5 +24,5 @@ Request object: `navitia_client.entities.request.coverage.CoverageRequest` (keyw
 
 ```python
 
-    CoverageRequest(count: int = 10, start_page: int = 0)
+    CoverageRequest(*, count: int = 10, start_page: int = 0)
 ```
