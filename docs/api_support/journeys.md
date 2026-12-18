@@ -73,8 +73,9 @@ Request object: `navitia_client.entities.request.journey.JourneyRequest`
 Response notes
 
 - The `NavitiaResponse` carries the journeys in `results`, the referenced
-  disruptions in `disruptions`, and a `context` whose `mobility_scenarios`
-  lists the mobility scenarios applied to the request, if any.
+  disruptions in `disruptions`, and a `context`. `context.mobility_scenarios`
+  is always `None` today: Navitia does not send it in journeys responses (the
+  field is kept for when it does).
 - `Journey.links`, `type` and `status` default to `[]`, `""` and `""` when absent.
 - `Section` has optional `stop_date_times` (`Sequence[StopDateTime]`),
   `base_departure_date_time` and `base_arrival_date_time`, and optional

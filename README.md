@@ -136,7 +136,7 @@ Every list method returns a `NavitiaResponse` (`navitia_client.entities.response
 
 - `results`: the objects of the endpoint (journeys, lines, line reports...)
 - `pagination`: a `Pagination`, or `None` when the endpoint is not paginated
-- `context`: a `Context` (`timezone`, `current_datetime`, `car_direct_path`, and for journeys `mobility_scenarios`), or `None`
+- `context`: a `Context` (`timezone`, `current_datetime`, `car_direct_path`, and `mobility_scenarios`, which Navitia does not send today, so it is `None`), or `None`
 - `disruptions`: the `Disruption` objects the results refer to (line reports, traffic reports, journeys...)
 - `links`: the top-level hypermedia links, as returned (`href`, `rel`, `type`, `templated`)
 
