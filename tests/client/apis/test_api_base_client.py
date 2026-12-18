@@ -1,5 +1,5 @@
 import pytest
-from requests import Response  # type: ignore
+from requests import Response
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from unittest.mock import patch
 
@@ -133,7 +133,7 @@ def test_generate_filter_query(api_base_client: ApiBaseClient) -> None:
 
 def test_generate_filter_query_no_filters(api_base_client: ApiBaseClient) -> None:
     # Given
-    filters = {}  # type: ignore
+    filters = {}
 
     expected_filters_string = ""
 

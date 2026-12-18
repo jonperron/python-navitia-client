@@ -429,7 +429,7 @@ def test_place_and_freefloatings_requests_paging_sent() -> None:
 
 def test_vehicle_journey_request_positional_arg_raises_type_error() -> None:
     with pytest.raises(TypeError):
-        VehicleJourneyRequest(10)  # type: ignore[misc]
+        VehicleJourneyRequest(10)  # type: ignore
 
 
 def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:

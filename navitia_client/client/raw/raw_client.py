@@ -1,5 +1,5 @@
 from typing import Any
-from requests import Response, Session  # type: ignore
+from requests import Response, Session
 
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 

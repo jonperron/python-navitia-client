@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Callable, Generic, Sequence, Tuple, TypeVar
+from typing import Any, Generic, Sequence, Tuple, TypeVar
 from urllib.parse import quote
 
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
@@ -42,7 +42,12 @@ class EntityApi(Generic[TEntity], ABC):
     entity_name: str
     base_navitia_url: str
     get_navitia_api: Any
-    _generate_filter_query: Callable[[dict[str, Any]], str]
+
+    @staticmethod
+    @abstractmethod
+    def _generate_filter_query(filters: dict[str, Any]) -> str:
+        """Generate the query string for the given filters (provided by ApiBaseClient)."""
+        raise NotImplementedError
 
     @staticmethod
     @abstractmethod

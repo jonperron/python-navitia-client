@@ -1,6 +1,6 @@
 from typing import Any
 from urllib.parse import quote, urlencode
-from requests import Response, Session  # type: ignore
+from requests import Response, Session
 
 from navitia_client.client.exceptions import (
     NavitiaAccessTokenMissingError,

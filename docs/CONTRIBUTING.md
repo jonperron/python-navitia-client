@@ -22,7 +22,7 @@ To contribute to this repository, you will need to install the dependancies loca
 pip install dev-requirements.txt
 ```
 
-We are relying on a few tools (mypy, ruff) to ensure code quality, which are run at commit time. Make sure that [pre-commit](https://pre-commit.com/) has been installed properly
+We are relying on a few tools (ty, ruff) to ensure code quality, which are run at commit time. Make sure that [pre-commit](https://pre-commit.com/) has been installed properly
 
 ```bash
 pre-commit init
