@@ -396,7 +396,7 @@ def test_raw_client_sends_encoded_query(base_navitia_url: str, endpoint: str) ->
     # Then
     mock_get.assert_called_once_with(
         "https://api.navitia.io/v1/coverage/sandbox/places/?q=A%26B+%231&type%5B%5D=poi&type%5B%5D=address",
-        timeout=None,
+        timeout=30.0,
     )
 
 
@@ -623,10 +623,15 @@ def test_client_encodes_path_segments(client_name: str, method_name: str) -> Non
         assert "/stop_areas/sa:A%231" in path
 
 
-@pytest.mark.parametrize("timeout", [None, 4.5])
-def test_navitia_client_timeout_reaches_session_get(timeout: float | None) -> None:
+@pytest.mark.parametrize(
+    ("kwargs", "timeout"),
+    [({}, 30.0), ({"timeout": None}, None), ({"timeout": 4.5}, 4.5)],
+)
+def test_navitia_client_timeout_reaches_session_get(
+    kwargs: dict[str, Any], timeout: float | None
+) -> None:
     # Given
-    navitia_client = NavitiaClient("foobar", timeout=timeout)
+    navitia_client = NavitiaClient("foobar", **kwargs)
     coverage, raw = navitia_client.coverage, navitia_client.raw
 
     # When

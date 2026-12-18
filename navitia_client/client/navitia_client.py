@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from navitia_client.client.apis.access_point_apis import AccessPointsApiClient
+from navitia_client.client.apis.api_base_client import DEFAULT_TIMEOUT
 from navitia_client.client.apis.arrival_apis import ArrivalApiClient
 from navitia_client.client.apis.contributors_apis import ContributorsApiClient
 from navitia_client.client.apis.coverage_apis import CoverageApiClient
@@ -62,8 +63,8 @@ class NavitiaClient:
     base_navitia_url : str
         Base URL of the Navitia API.
     timeout : float | None
-        Seconds to wait for the server on each request; None (default) waits
-        forever.
+        Seconds to wait for the server on each request (default 30); None
+        waits forever.
 
     Methods
     -------
@@ -133,7 +134,7 @@ class NavitiaClient:
 
     auth_token: str
     base_navitia_url: str = BASE_NAVITIA_URL
-    timeout: float | None = None
+    timeout: float | None = DEFAULT_TIMEOUT
 
     @property
     def coverage(self) -> CoverageApiClient:
