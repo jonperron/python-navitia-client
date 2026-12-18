@@ -646,7 +646,7 @@ RESOURCE_PATH_METHODS = [
 @pytest.mark.parametrize("client_name, method_name", RESOURCE_PATH_METHODS)
 @pytest.mark.parametrize(
     "resource_path",
-    ["/stop_areas/sa:A#1", "stop_areas/sa:A#1/", "//stop_areas/sa:A#1//"],
+    ["/lines/l:B", "lines/l:B/", "//lines/l:B//"],
 )
 def test_resource_path_leading_and_trailing_slashes_are_stripped(
     client_name: str, method_name: str, resource_path: str
@@ -659,8 +659,9 @@ def test_resource_path_leading_and_trailing_slashes_are_stripped(
     # When
     path = _sent_path(method, _path_kwargs(method, resource_path=resource_path))
 
-    # Then: same URL as without the slashes
-    assert path == _sent_path(method, _path_kwargs(method))
+    # Then: same URL as without the slashes, and the path really was used
+    assert path == _sent_path(method, _path_kwargs(method, resource_path="lines/l:B"))
+    assert "/lines/l:B/" in path
 
 
 @pytest.mark.parametrize("client_name, method_name", RESOURCE_PATH_METHODS)
