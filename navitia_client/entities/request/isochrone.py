@@ -58,6 +58,7 @@ class IsochroneRequest(BaseEntityRequest):
         Dict[str, Any]
             A dictionary representation of the request filters.
         """
+        self.__post_init__()  # fields are mutable: recheck before sending
         filters: Dict[str, Any] = {
             "datetime": self.start_datetime.isoformat(),
             "boundary_duration[]": self.boundary_duration,

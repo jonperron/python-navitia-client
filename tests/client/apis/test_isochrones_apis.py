@@ -104,3 +104,15 @@ def test_isochrone_parses_full_fixture() -> None:
     assert isochrone.max_duration == 120
     assert isochrone.min_duration == 0
     assert isochrone.max_date_time == datetime(2024, 5, 23, 9, 43, 55)
+
+
+def test_isochrone_request_rechecks_from_or_to_when_building_filters() -> None:
+    request = IsochroneRequest(from_="foo")
+    request.from_ = None
+    with pytest.raises(ValueError, match="needs 'from_' or 'to'"):
+        request.to_filters()
+
+
+def test_isochrone_payload_without_geojson_raises() -> None:
+    with pytest.raises(KeyError, match="geojson"):
+        Isochrone.from_payload({"max_duration": 60})

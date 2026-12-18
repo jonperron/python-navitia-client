@@ -17,8 +17,8 @@ def _parse_place(value: Optional[dict[str, Any]]) -> Optional[Place]:
 class Isochrone:
     """One isochrone step: a multi-polygon reachable within a duration.
 
-    Only `geojson` is always present; `from_` is set for a "departure after"
-    isochrone and `to` for an "arrival before" one.
+    Only `geojson` is always present (KeyError if missing); `from_` is set
+    for a "departure after" isochrone and `to` for an "arrival before" one.
     """
 
     from_: Optional[Place] = None
@@ -34,7 +34,7 @@ class Isochrone:
     def from_payload(cls, payload: dict[str, Any]) -> "Isochrone":
         return cls(
             from_=_parse_place(payload.get("from")),
-            geojson=payload.get("geojson"),
+            geojson=payload["geojson"],  # the one key the doc always shows
             max_date_time=_parse_datetime(payload.get("max_date_time")),
             max_duration=payload.get("max_duration"),
             min_date_time=_parse_datetime(payload.get("min_date_time")),
