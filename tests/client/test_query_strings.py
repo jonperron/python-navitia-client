@@ -8,6 +8,7 @@ import inspect
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -658,28 +659,28 @@ JOURNEY_UNSET_BY_DEFAULT = (
 )
 
 
-def _journeys_url(journey_request: request.JourneyRequest) -> str:
+def _journeys_query(journey_request: request.JourneyRequest) -> dict[str, list[str]]:
     client = NavitiaClient(auth_token="foobar").journeys
     with patch.object(
         type(client), "get_navitia_api", side_effect=RuntimeError
     ) as mock_get_navitia_api:
         with pytest.raises(RuntimeError):
             client.list_journeys_with_region_id("sandbox", journey_request)
-    return mock_get_navitia_api.call_args.args[0]
+    url = mock_get_navitia_api.call_args.args[0]
+    return parse_qs(urlsplit(url).query, keep_blank_values=True)
 
 
 def test_journeys_default_request_leaves_navitia_defaults_unset() -> None:
     # Given / When
-    url = _journeys_url(request.JourneyRequest(from_="a", datetime_=DT))
+    query = _journeys_query(request.JourneyRequest(from_="a", datetime_=DT))
 
     # Then
-    for key in JOURNEY_UNSET_BY_DEFAULT:
-        assert f"{key}=" not in url
+    assert not set(JOURNEY_UNSET_BY_DEFAULT) & query.keys()
 
 
 def test_journeys_send_navitia_defaulted_fields_when_set() -> None:
     # Given / When
-    url = _journeys_url(
+    query = _journeys_query(
         request.JourneyRequest(
             from_="a",
             datetime_=DT,
@@ -693,7 +694,11 @@ def test_journeys_send_navitia_defaulted_fields_when_set() -> None:
     )
 
     # Then
-    assert (
-        "&traveler_type=slow_walker&data_freshness=realtime&language=en-GB"
-        "&min_nb_journeys=2&max_nb_journeys=5&count=3&from=a" in url
-    )
+    assert {key: query[key] for key in JOURNEY_UNSET_BY_DEFAULT} == {
+        "traveler_type": ["slow_walker"],
+        "data_freshness": ["realtime"],
+        "language": ["en-GB"],
+        "min_nb_journeys": ["2"],
+        "max_nb_journeys": ["5"],
+        "count": ["3"],
+    }
