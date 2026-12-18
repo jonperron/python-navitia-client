@@ -1,6 +1,6 @@
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.direct_stop_point import DirectStopPointRequest
-from navitia_client.entities.response.direct_stop_points import DirectStopPoints
+from navitia_client.entities.response import DirectStopPoints, NavitiaResponse
 
 
 class DirectStopPointsApiClient(ApiBaseClient):
@@ -15,7 +15,7 @@ class DirectStopPointsApiClient(ApiBaseClient):
 
     def list_direct_stop_points(
         self, region_id: str, request: DirectStopPointRequest
-    ) -> DirectStopPoints:
+    ) -> NavitiaResponse[DirectStopPoints]:
         """List the stop points directly accessible from an origin stop point
         (/coverage/{region_id}/direct_stop_points).
 
@@ -24,13 +24,15 @@ class DirectStopPointsApiClient(ApiBaseClient):
             request: The request object with the origin stop point and the line.
 
         Returns:
-            A DirectStopPoints object.
+            A NavitiaResponse holding one DirectStopPoints object.
 
         Raises:
             ValueError: If region_id is empty, '.' or '..'.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/direct_stop_points"
-        results = self.get_navitia_api(
+        payload = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
+        ).json()
+        return self._build_response(
+            payload, [DirectStopPoints.from_payload(payload["direct_stop_points"])]
         )
-        return DirectStopPoints.from_payload(results.json()["direct_stop_points"])
