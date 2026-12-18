@@ -92,7 +92,7 @@ class AccessPointsApiClient(ApiBaseClient):
         Raises:
             ValueError: If a path segment is empty, '.' or '..'.
         """
-        path = self._encode_path(region_id, *resource_path.split("/"))
+        path = self._encode_path(region_id, *self._split_resource_path(resource_path))
         url = f"{self.base_navitia_url}/coverage/{path}/access_points"
         return self._get_access_points(url, request)
 
@@ -118,7 +118,7 @@ class AccessPointsApiClient(ApiBaseClient):
         Raises:
             ValueError: If a path segment is empty, '.' or '..'.
         """
-        path = self._encode_path(*resource_path.split("/"))
+        path = self._encode_path(*self._split_resource_path(resource_path))
         url = f"{self.base_navitia_url}/coverage/{_coords(region_lon, region_lat)}/{path}/access_points"
         return self._get_access_points(url, request)
 

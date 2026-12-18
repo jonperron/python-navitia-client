@@ -111,6 +111,15 @@ class ApiBaseClient:
         # readable; both are valid path characters. Encode the rest.
         return "/".join(quote(segment, safe=":;") for segment in segments)
 
+    @staticmethod
+    def _split_resource_path(resource_path: str) -> list[str]:
+        """Split a resource path into segments for _encode_path.
+
+        Leading and trailing '/' are dropped ('/lines/l1/' is 'lines/l1'). An
+        empty, '.' or '..' segment left inside makes _encode_path raise.
+        """
+        return resource_path.strip("/").split("/")
+
     def get_navitia_api(self, endpoint: str) -> Response:
         return self._check_response_for_exception(
             self.session.get(endpoint, timeout=self.timeout)

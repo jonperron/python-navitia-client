@@ -88,6 +88,6 @@ class StopSchedulesApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of StopSchedule objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/stop_schedules"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/stop_schedules"
 
         return self._get_stop_schedules(request_url, request.to_filters())

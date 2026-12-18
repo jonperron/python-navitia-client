@@ -60,7 +60,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of nearby Place objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/places_nearby"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/places_nearby"
 
         return self._get_places_nearby(request_url, request.to_filters())
 

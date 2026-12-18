@@ -48,7 +48,7 @@ class LineReportsApiClient(ApiBaseClient):
         """
         # shortcut: region_id None still sends /coverage/None as before; phase 5.
         if resource_path:
-            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(str(region_id), *resource_path.split('/'))}/line_reports"
+            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(str(region_id), *self._split_resource_path(resource_path))}/line_reports"
         else:
             request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(str(region_id))}/line_reports"
 

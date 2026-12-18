@@ -592,29 +592,38 @@ PATH_VALUES = {
 }
 
 
+def _path_kwargs(method: Callable[..., Any], **overrides: str) -> dict[str, Any]:
+    kwargs: dict[str, Any] = {}
+    for name, param in inspect.signature(method).parameters.items():
+        if name in PATH_VALUES:
+            kwargs[name] = overrides.get(name, PATH_VALUES[name])
+        elif name == "request":
+            kwargs[name] = MagicMock(**{"to_filters.return_value": {}})
+        elif param.annotation is float:
+            kwargs[name] = 2.37
+    return kwargs
+
+
+def _sent_path(method: Callable[..., Any], kwargs: dict[str, Any]) -> str:
+    with patch.object(
+        type(getattr(method, "__self__")), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            method(**kwargs)
+    return mock_get_navitia_api.call_args.args[0].split("?")[0]
+
+
 @pytest.mark.parametrize("client_name, method_name", _path_methods())
 def test_client_encodes_path_segments(client_name: str, method_name: str) -> None:
     # Given: path values with characters that must not reach the URL raw
     client = getattr(NavitiaClient(auth_token="foobar"), client_name)
     method = getattr(client, method_name)
-    kwargs: dict[str, Any] = {}
-    for name, param in inspect.signature(method).parameters.items():
-        if name in PATH_VALUES:
-            kwargs[name] = PATH_VALUES[name]
-        elif name == "request":
-            kwargs[name] = MagicMock(**{"to_filters.return_value": {}})
-        elif param.annotation is float:
-            kwargs[name] = 2.37
+    kwargs = _path_kwargs(method)
 
     # When
-    with patch.object(
-        type(client), "get_navitia_api", side_effect=RuntimeError
-    ) as mock_get_navitia_api:
-        with pytest.raises(RuntimeError):
-            method(**kwargs)
+    path = _sent_path(method, kwargs)
 
     # Then: '/' inside resource_path stays a separator, the rest is encoded
-    path = mock_get_navitia_api.call_args.args[0].split("?")[0]
     assert " " not in path and "#" not in path
     if "region_id" in kwargs:
         assert "/coverage/my%20region/" in path + "/"
@@ -622,6 +631,57 @@ def test_client_encodes_path_segments(client_name: str, method_name: str) -> Non
         assert "sa:A%231" in path
     if "resource_path" in kwargs:
         assert "/stop_areas/sa:A%231" in path
+
+
+RESOURCE_PATH_METHODS = [
+    (client_name, method_name)
+    for client_name, method_name in _path_methods()
+    if "resource_path"
+    in inspect.signature(
+        getattr(getattr(NavitiaClient(auth_token="foobar"), client_name), method_name)
+    ).parameters
+]
+
+
+@pytest.mark.parametrize("client_name, method_name", RESOURCE_PATH_METHODS)
+@pytest.mark.parametrize(
+    "resource_path",
+    ["/lines/l:B", "lines/l:B/", "//lines/l:B//"],
+)
+def test_resource_path_leading_and_trailing_slashes_are_stripped(
+    client_name: str, method_name: str, resource_path: str
+) -> None:
+    # Given
+    method = getattr(
+        getattr(NavitiaClient(auth_token="foobar"), client_name), method_name
+    )
+
+    # When
+    path = _sent_path(method, _path_kwargs(method, resource_path=resource_path))
+
+    # Then: same URL as without the slashes, and the path really was used
+    assert path == _sent_path(method, _path_kwargs(method, resource_path="lines/l:B"))
+    assert "/lines/l:B/" in path
+
+
+@pytest.mark.parametrize("client_name, method_name", RESOURCE_PATH_METHODS)
+@pytest.mark.parametrize(
+    "resource_path", ["/", "//", "lines//l1", "lines/../x", "lines/./x", "/../x/"]
+)
+def test_resource_path_with_bad_inner_segment_raises(
+    client_name: str, method_name: str, resource_path: str
+) -> None:
+    # Given
+    method = getattr(
+        getattr(NavitiaClient(auth_token="foobar"), client_name), method_name
+    )
+    kwargs = _path_kwargs(method, resource_path=resource_path)
+
+    # When / Then
+    with patch.object(type(getattr(method, "__self__")), "get_navitia_api") as mock:
+        with pytest.raises(ValueError):
+            method(**kwargs)
+    mock.assert_not_called()
 
 
 @pytest.mark.parametrize(

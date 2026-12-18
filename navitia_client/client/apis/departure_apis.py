@@ -62,7 +62,7 @@ class DepartureApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of Departure objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/departures"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/departures"
 
         return self._get_departures(request_url, request.to_filters())
 
