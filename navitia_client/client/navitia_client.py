@@ -17,6 +17,9 @@ from navitia_client.client.apis.inverted_geocoding_apis import (
 from navitia_client.client.apis.isochrone_apis import IsochronesApiClient
 from navitia_client.client.apis.journeys_apis import JourneyApiClient
 from navitia_client.client.apis.line_report_apis import LineReportsApiClient
+from navitia_client.client.apis.mobility_scenario_apis import (
+    MobilityScenariosApiClient,
+)
 from navitia_client.client.apis.place_apis import PlacesApiClient
 from navitia_client.client.apis.places_nearby_apis import PlacesNearbyApiClient
 from navitia_client.client.apis.public_transport_objects_apis import (
@@ -117,6 +120,8 @@ class NavitiaClient:
         Get an instance of AccessPointsApiClient for accessing access points-related endpoints.
     direct_stop_points -> DirectStopPointsApiClient:
         Get an instance of DirectStopPointsApiClient for accessing direct stop points-related endpoints.
+    mobility_scenarios -> MobilityScenariosApiClient:
+        Get an instance of MobilityScenariosApiClient for accessing mobility scenarios-related endpoints.
     journeys -> JourneyApiClient:
         Get an instance of JourneyApiClient for accessing journey-related endpoints.
     isochrones -> IsochronesApiClient:
@@ -319,6 +324,13 @@ class NavitiaClient:
     def direct_stop_points(self) -> DirectStopPointsApiClient:
         """Get an instance of DirectStopPointsApiClient for accessing direct-stop-points-related endpoints."""
         return DirectStopPointsApiClient(
+            auth_token=self.auth_token, base_navitia_url=self.base_navitia_url
+        )
+
+    @property
+    def mobility_scenarios(self) -> MobilityScenariosApiClient:
+        """Get an instance of MobilityScenariosApiClient for accessing mobility-scenarios-related endpoints."""
+        return MobilityScenariosApiClient(
             auth_token=self.auth_token, base_navitia_url=self.base_navitia_url
         )
 

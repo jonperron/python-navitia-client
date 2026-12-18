@@ -14,6 +14,7 @@ from navitia_client.entities.request.inverted_geocoding import InvertedGeocoding
 from navitia_client.entities.request.isochrone import IsochroneRequest
 from navitia_client.entities.request.journey import JourneyRequest
 from navitia_client.entities.request.line_report import LineReportRequest
+from navitia_client.entities.request.mobility_scenario import MobilityScenarioRequest
 from navitia_client.entities.request.place import PlaceRequest
 from navitia_client.entities.request.places_nearby import PlacesNearbyRequest
 from navitia_client.entities.request.public_transport_object import (
@@ -39,6 +40,7 @@ __all__ = [
     "IsochroneRequest",
     "JourneyRequest",
     "LineReportRequest",
+    "MobilityScenarioRequest",
     "PlaceRequest",
     "PlacesNearbyRequest",
     "PublicTransportObjectRequest",

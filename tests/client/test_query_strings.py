@@ -126,6 +126,20 @@ CASES = [
         "https://api.navitia.io/v1/coverage/a%2Fb/direct_stop_points?stop_point_id=stop_point%3A1&line_id=line%3A1",
     ),
     (
+        "mobility_scenarios",
+        "list_mobility_scenarios",
+        ("sandbox",),
+        lambda: request.MobilityScenarioRequest(),
+        "https://api.navitia.io/v1/coverage/sandbox/mobility_scenarios",
+    ),
+    (
+        "mobility_scenarios",
+        "list_mobility_scenarios",
+        ("a/b #1",),
+        lambda: request.MobilityScenarioRequest(),
+        "https://api.navitia.io/v1/coverage/a%2Fb%20%231/mobility_scenarios",
+    ),
+    (
         "freefloatings_nearby",
         "list_freefloatings_nearby",
         ("sandbox", 2.37, 48.84),
