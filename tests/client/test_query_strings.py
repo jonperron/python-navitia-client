@@ -110,6 +110,22 @@ CASES = [
         "https://api.navitia.io/v1/coord/2.37;48.84/access_points?count=10&depth=1&start_page=0",
     ),
     (
+        "direct_stop_points",
+        "list_direct_stop_points",
+        ("sandbox",),
+        lambda: request.DirectStopPointRequest(
+            stop_point_id="stop_point:A&B #1", line_id="line:A B"
+        ),
+        "https://api.navitia.io/v1/coverage/sandbox/direct_stop_points?stop_point_id=stop_point%3AA%26B+%231&line_id=line%3AA+B",
+    ),
+    (
+        "direct_stop_points",
+        "list_direct_stop_points",
+        ("a/b",),
+        lambda: request.DirectStopPointRequest("stop_point:1", "line:1"),
+        "https://api.navitia.io/v1/coverage/a%2Fb/direct_stop_points?stop_point_id=stop_point%3A1&line_id=line%3A1",
+    ),
+    (
         "freefloatings_nearby",
         "list_freefloatings_nearby",
         ("sandbox", 2.37, 48.84),
