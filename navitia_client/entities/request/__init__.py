@@ -10,7 +10,6 @@ from navitia_client.entities.request.equipment_report import EquipmentReportRequ
 from navitia_client.entities.request.freefloatings_nearby import (
     FreefloatingsNearbyRequest,
 )
-from navitia_client.entities.request.inverted_geocoding import InvertedGeocodingRequest
 from navitia_client.entities.request.isochrone import IsochroneRequest
 from navitia_client.entities.request.journey import JourneyRequest
 from navitia_client.entities.request.line_report import LineReportRequest
@@ -36,7 +35,6 @@ __all__ = [
     "DirectStopPointRequest",
     "EquipmentReportRequest",
     "FreefloatingsNearbyRequest",
-    "InvertedGeocodingRequest",
     "IsochroneRequest",
     "JourneyRequest",
     "LineReportRequest",
