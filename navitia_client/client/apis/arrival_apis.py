@@ -63,7 +63,7 @@ class ArrivalApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of Arrival objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/arrivals"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/arrivals"
 
         return self._get_arrivals(request_url, request.to_filters())
 

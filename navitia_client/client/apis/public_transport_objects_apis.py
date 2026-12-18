@@ -62,7 +62,7 @@ class PublicTransportObjectsApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of PtObject objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/pt_objects"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/pt_objects"
         return self._list_pt_objects(request_url, request)
 
     def _list_pt_objects(

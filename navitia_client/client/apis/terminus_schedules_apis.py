@@ -67,7 +67,7 @@ class TerminusSchedulesApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of TerminusSchedule objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/terminus_schedules"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/terminus_schedules"
 
         return self._get_stop_schedules(request_url, request.to_filters())
 

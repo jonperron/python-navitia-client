@@ -74,6 +74,6 @@ class JourneyApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of Journey objects representing the journey results for the specified resource path.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(*resource_path.split('/'))}/journeys"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(*self._split_resource_path(resource_path))}/journeys"
 
         return self._get_journeys(request_url, request.to_filters())

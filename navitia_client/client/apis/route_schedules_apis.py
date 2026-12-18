@@ -64,7 +64,7 @@ class RouteSchedulesApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of RouteSchedule objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/route_schedules"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/route_schedules"
 
         return self._get_routes_nearby(request_url, request.to_filters())
 
