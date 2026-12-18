@@ -23,6 +23,6 @@ class Arrival:
             display_informations=DisplayInformation.from_payload(
                 payload["display_informations"]
             )
-            if "display_informations" in payload
+            if payload.get("display_informations") is not None
             else None,
         )

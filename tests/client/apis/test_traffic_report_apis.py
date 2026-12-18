@@ -6,6 +6,8 @@ import pytest
 from navitia_client.client.apis.traffic_report_apis import TrafficReportsApiClient
 from navitia_client.entities.request.traffic_report import TrafficReportRequest
 from navitia_client.entities.response.disruption import Disruption
+from navitia_client.entities.response.line_and_route import Line
+from navitia_client.entities.response.stop_area import StopArea
 from navitia_client.entities.response.traffic_report import TrafficReport
 
 
@@ -51,6 +53,9 @@ def test_traffic_report_parses_lines_and_stop_areas() -> None:
     assert parsed.lines is None
     assert parsed.stop_areas is None
     assert parsed.vehicle_journeys is not None
+    assert [vj.id for vj in parsed.vehicle_journeys] == [
+        vj["id"] for vj in report["vehicle_journeys"]
+    ]
 
     del report["vehicle_journeys"]
     report["lines"] = [line]
@@ -59,8 +64,10 @@ def test_traffic_report_parses_lines_and_stop_areas() -> None:
 
     assert parsed.vehicle_journeys is None
     assert parsed.lines is not None and parsed.lines[0].id == line["id"]
+    assert isinstance(parsed.lines[0], Line)
     assert parsed.stop_areas is not None
     assert parsed.stop_areas[0].id == stop_area["id"]
+    assert isinstance(parsed.stop_areas[0], StopArea)
 
 
 @patch.object(TrafficReportsApiClient, "get_navitia_api")

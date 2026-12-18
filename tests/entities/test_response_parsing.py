@@ -5,6 +5,11 @@ from typing import Any
 import pytest
 
 from navitia_client.entities.response import AccessPoint, Coord, StopPoint
+from navitia_client.entities.response.arrival import Arrival
+from navitia_client.entities.response.departure import Departure
+from navitia_client.entities.response.poi import POI, POIType
+from navitia_client.entities.response.pt_datetime import PTDatetime
+from navitia_client.entities.response.traffic_report import TrafficReport
 from navitia_client.entities.response.address import Address
 from navitia_client.entities.response.free_floating import FreeFloating
 from navitia_client.entities.response.journey import (
@@ -145,3 +150,82 @@ def test_stop_schedule_additional_informations(
 
     # Then
     assert parsed.additional_informations == expected
+
+
+@pytest.mark.parametrize("entity", [Arrival, Departure])
+def test_arrival_and_departure_tolerate_null_optional_fields(entity: Any) -> None:
+    # Given: optional keys present with an explicit JSON null
+    payload = copy.deepcopy(_load("arrivals")["arrivals"][0])
+    payload["display_informations"] = None
+    payload["stop_date_time"]["links"] = None
+    payload["stop_date_time"]["stop_point"] = None
+
+    # When
+    parsed = entity.from_payload(payload)
+
+    # Then
+    assert parsed.display_informations is None
+    assert parsed.stop_date_time.links is None
+    assert parsed.stop_date_time.stop_point is None
+
+
+def test_traffic_report_tolerates_null_collections() -> None:
+    # Given
+    payload = copy.deepcopy(_load("traffic_reports")["traffic_reports"][0])
+    payload.update(vehicle_journeys=None, lines=None, stop_areas=None)
+
+    # When
+    parsed = TrafficReport.from_payload(payload)
+
+    # Then
+    assert parsed.vehicle_journeys is None
+    assert parsed.lines is None
+    assert parsed.stop_areas is None
+
+
+def test_pt_datetime_maps_date_time_and_base_date_time() -> None:
+    # Given: a delayed stop, so the realtime and base times differ
+    payload = {
+        "additional_informations": [],
+        "links": [],
+        "date_time": "20240510T122500",
+        "base_date_time": "20240510T122200",
+        "data_freshness": "realtime",
+    }
+
+    # When
+    parsed = PTDatetime.from_payload(payload)
+
+    # Then
+    assert parsed.date_time is not None and parsed.date_time.minute == 25
+    assert parsed.base_date_time is not None and parsed.base_date_time.minute == 22
+    assert parsed.data_freshness == "realtime"
+
+
+def test_poi_parses_coord_and_administrative_regions() -> None:
+    # Given
+    payload = next(
+        p["poi"] for p in _load("places")["places"] if p["embedded_type"] == "poi"
+    )
+
+    # When
+    poi = POI.from_payload(payload)
+
+    # Then
+    assert poi.coord == Coord.from_payload(payload["coord"])
+    assert poi.administrative_regions is not None
+    assert [r.id for r in poi.administrative_regions] == [
+        r["id"] for r in payload["administrative_regions"]
+    ]
+
+
+def test_poi_defaults_optional_fields_to_none() -> None:
+    # When
+    poi = POI(
+        id="poi:1", name="Mairie", label="Mairie", poi_type=POIType(id="t", name="t")
+    )
+
+    # Then
+    assert poi.stands is None
+    assert poi.coord is None
+    assert poi.administrative_regions is None

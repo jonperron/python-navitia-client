@@ -47,7 +47,7 @@ class RawClient:
             requests.Response: The response from the API call.
         """
         request_url = (
-            f"{self.base_navitia_url}/{endpoint}/"
+            f"{self.base_navitia_url}/{endpoint.lstrip('/')}/"
             + self._generate_filter_query(filters)
         )
         response = self.session.get(request_url, timeout=self.timeout)

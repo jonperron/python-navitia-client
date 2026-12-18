@@ -47,6 +47,7 @@ class PlaceRequest(BaseEntityRequest):
             "q": self.query,
             "type[]": self.type,
             "depth": self.depth,
+            "count": self.count,
         }
 
         if self.disable_geojson:

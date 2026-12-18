@@ -145,7 +145,7 @@ CASES = [
         "list_freefloatings_nearby",
         ("sandbox", 2.37, 48.84),
         lambda: request.FreefloatingsNearbyRequest(type=("bike", "scooter")),
-        "https://api.navitia.io/v1/coverage/sandbox/coords/2.37;48.84/freefloatings_nearby?distance=500&count=10&type%5B%5D=bike&type%5B%5D=scooter",
+        "https://api.navitia.io/v1/coverage/sandbox/coords/2.37;48.84/freefloatings_nearby?distance=500&count=10&start_page=0&type%5B%5D=bike&type%5B%5D=scooter",
     ),
     (
         "isochrones",
@@ -193,7 +193,7 @@ CASES = [
         "list_places",
         ("sandbox",),
         lambda: request.PlaceRequest(query="Rue A&B #2"),
-        "https://api.navitia.io/v1/coverage/sandbox/places?q=Rue+A%26B+%232&type%5B%5D=stop_area&type%5B%5D=address&type%5B%5D=poi&type%5B%5D=administrative_region&depth=1",
+        "https://api.navitia.io/v1/coverage/sandbox/places?q=Rue+A%26B+%232&type%5B%5D=stop_area&type%5B%5D=address&type%5B%5D=poi&type%5B%5D=administrative_region&depth=1&count=10",
     ),
     (
         "places",
@@ -205,14 +205,14 @@ CASES = [
             poi_types=["poi_type:amenity:bicycle_rental"],
             from_lon_lat=(2.37, 48.84),
         ),
-        "https://api.navitia.io/v1/coverage/sandbox/places?q=velib&type%5B%5D=poi&depth=1&poi_types%5B%5D=poi_type%3Aamenity%3Abicycle_rental&from=2.37%3B48.84",
+        "https://api.navitia.io/v1/coverage/sandbox/places?q=velib&type%5B%5D=poi&depth=1&count=10&poi_types%5B%5D=poi_type%3Aamenity%3Abicycle_rental&from=2.37%3B48.84",
     ),
     (
         "places",
         "list_global_places",
         (),
         lambda: request.PlaceRequest(query="Rue A&B #2"),
-        "https://api.navitia.io/v1/places?q=Rue+A%26B+%232&type%5B%5D=stop_area&type%5B%5D=address&type%5B%5D=poi&type%5B%5D=administrative_region&depth=1",
+        "https://api.navitia.io/v1/places?q=Rue+A%26B+%232&type%5B%5D=stop_area&type%5B%5D=address&type%5B%5D=poi&type%5B%5D=administrative_region&depth=1&count=10",
     ),
     (
         "places_nearby",
@@ -382,15 +382,16 @@ def test_client_sends_encoded_query(
 @pytest.mark.parametrize(
     "base_navitia_url", ["https://api.navitia.io/v1", "https://api.navitia.io/v1/"]
 )
-def test_raw_client_sends_encoded_query(base_navitia_url: str) -> None:
+@pytest.mark.parametrize(
+    "endpoint", ["coverage/sandbox/places", "/coverage/sandbox/places"]
+)
+def test_raw_client_sends_encoded_query(base_navitia_url: str, endpoint: str) -> None:
     # Given
     raw_client = RawClient("foobar", base_navitia_url)
 
     # When
     with patch.object(raw_client.session, "get") as mock_get:
-        raw_client.call_api(
-            "coverage/sandbox/places", {"q": "A&B #1", "type[]": ("poi", "address")}
-        )
+        raw_client.call_api(endpoint, {"q": "A&B #1", "type[]": ("poi", "address")})
 
     # Then
     mock_get.assert_called_once_with(
@@ -414,6 +415,21 @@ def test_from_datetime_keeps_utc_offset(request_cls: Any) -> None:
     assert request_cls(from_datetime=aware).to_filters()["from_datetime"] == (
         "20260102T030405+0100"
     )
+
+
+def test_place_and_freefloatings_requests_paging_sent() -> None:
+    # Given
+    place_request = request.PlaceRequest(query="gare", count=3)
+    freefloatings_request = request.FreefloatingsNearbyRequest(count=3, start_page=2)
+
+    # When / Then
+    assert place_request.to_filters()["count"] == 3
+    assert freefloatings_request.to_filters()["start_page"] == 2
+
+
+def test_vehicle_journey_request_positional_arg_raises_type_error() -> None:
+    with pytest.raises(TypeError):
+        VehicleJourneyRequest(10)  # type: ignore[misc]
 
 
 def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:

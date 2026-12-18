@@ -1,7 +1,9 @@
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
+from .administrative_region import AdministrativeRegion
 from .base_entity import BaseEntity
+from .coord import Coord
 from .stand import Stands, StandStatus
 
 
@@ -14,7 +16,9 @@ class POIType(BaseEntity):
 class POI(BaseEntity):
     label: str
     poi_type: POIType
-    stands: Optional[Stands]
+    stands: Optional[Stands] = None
+    coord: Optional[Coord] = None
+    administrative_regions: Optional[Sequence[AdministrativeRegion]] = None
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "POI":
@@ -34,5 +38,14 @@ class POI(BaseEntity):
                 status=StandStatus(stands["status"]),
             )
             if stands
+            else None,
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
+            administrative_regions=[
+                AdministrativeRegion.from_payload(region)
+                for region in payload["administrative_regions"]
+            ]
+            if payload.get("administrative_regions") is not None
             else None,
         )

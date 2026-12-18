@@ -43,4 +43,4 @@ Request object: `navitia_client.entities.request.stop_schedule.StopScheduleReque
 
 `items_per_schedule=None` omits the parameter, so Navitia applies its own default.
 
-Each schedule `date_times` entry (`PTDatetime`) exposes `date_time` and `base_date_time` (`datetime`, `None` when Navitia sends an empty value) and `data_freshness` (`str`).
+Each schedule `date_times` entry (`PTDatetime`) exposes `date_time` and `base_date_time` (`Optional[datetime]`, `None` when the key is absent or Navitia sends an empty value) and `data_freshness` (`Optional[str]`, `None` when the key is absent).

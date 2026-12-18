@@ -41,9 +41,9 @@ class StopDateTime:
                 payload["departure_date_time"], "%Y%m%dT%H%M%S"
             ),
             links=[Link.from_payload(link) for link in payload["links"]]
-            if "links" in payload
+            if payload.get("links") is not None
             else None,
             stop_point=StopPoint.from_payload(payload["stop_point"])
-            if "stop_point" in payload
+            if payload.get("stop_point") is not None
             else None,
         )

@@ -22,12 +22,12 @@ class TrafficReport:
                 VehicleJourney.from_payload(data)
                 for data in payload["vehicle_journeys"]
             ]
-            if "vehicle_journeys" in payload
+            if payload.get("vehicle_journeys") is not None
             else None,
             lines=[Line.from_payload(data) for data in payload["lines"]]
-            if "lines" in payload
+            if payload.get("lines") is not None
             else None,
             stop_areas=[StopArea.from_payload(data) for data in payload["stop_areas"]]
-            if "stop_areas" in payload
+            if payload.get("stop_areas") is not None
             else None,
         )
