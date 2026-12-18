@@ -36,6 +36,8 @@ class ApiBaseClient:
         json_payload = response.json()
         if "error" in json_payload:
             error = json_payload["error"]
+            if not isinstance(error, dict):
+                raise NavitiaError(str(error))
             error_message = error.get("message", "")
             match error.get("id"):
                 case "unable_to_parse":

@@ -603,6 +603,8 @@ def test_client_encodes_path_segments(client_name: str, method_name: str) -> Non
         assert "/coverage/my%20region/" in path + "/"
     if {"resource_path", "object_id", "parent_id", "id", "dataset_id"} & set(kwargs):
         assert "sa:A%231" in path
+    if "resource_path" in kwargs:
+        assert "/stop_areas/sa:A%231" in path
 
 
 @pytest.mark.parametrize("timeout", [None, 4.5])

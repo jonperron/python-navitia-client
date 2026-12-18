@@ -74,6 +74,7 @@ def test_check_response_for_exception(api_base_client: ApiBaseClient) -> None:
         b'{"error": {"id": "bad_filter", "message": "Unknown filter"}}',
         b'{"error": {"message": "No id"}}',
         b'{"error": {"id": "bad_filter"}}',
+        b'{"error": "Unknown filter"}',
     ],
 )
 def test_check_response_for_exception_unknown_error(
