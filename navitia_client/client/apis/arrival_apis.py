@@ -63,9 +63,7 @@ class ArrivalApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Arrival objects and a Pagination object for managing result pages.
         """
-        request_url = (
-            f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/arrivals"
-        )
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/arrivals"
 
         return self._get_arrivals(request_url, request.to_filters())
 

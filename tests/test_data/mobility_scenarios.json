@@ -1,0 +1,63 @@
+
+{
+"id:shape_name": {
+    "name": "Stade de France",
+    "shape": {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Drancy"
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        [
+                            [2.4350, 48.9200],
+                            [2.4350, 48.9600],
+                            [2.4750, 48.9600],
+                            [2.4750, 48.9200],
+                            [2.4350, 48.9200]
+                        ]
+                    ]
+                }
+            }
+        ]
+    },
+    "scenarios": {
+        "Default_departure": {
+            "journey_parameters": {
+                "max_walking_duration_to_pt": 1800,
+                "min_nb_journeys": 2,
+                "max_nb_journeys": 4,
+                "forbidden_uris": [
+                    "stop_point:IDFM:463150",
+                    "stop_point:IDFM:22085",
+                    "line:IDFM:C01099"
+                ]
+            }
+        },
+        "Default_arrival": {
+            "journey_parameters": {
+                "max_walking_duration_to_pt": 1800,
+                "min_nb_journeys": 2,
+                "max_nb_journeys": 4,
+                "forbidden_uris": [
+                    "stop_point:IDFM:463150",
+                    "stop_point:IDFM:22085",
+                    "line:IDFM:C01099"
+                ]
+            }
+        }
+    },
+    "events": [
+        {
+            "departure_scenario": "Default_departure",
+            "arrival_scenario": "Default_arrival",
+            "from_datetime": "20250712T050000",
+            "to_datetime": "20250714T020000"
+        }
+    ]
+}
+}

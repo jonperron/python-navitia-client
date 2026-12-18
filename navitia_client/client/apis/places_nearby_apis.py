@@ -60,7 +60,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of nearby Place objects and pagination information.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/places_nearby"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/places_nearby"
 
         return self._get_places_nearby(request_url, request.to_filters())
 
@@ -82,9 +82,7 @@ class PlacesNearbyApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of nearby Place objects and pagination information.
         """
-        request_url = (
-            f"{self.base_navitia_url}/coverage/{region_id}/{lon};{lat}/places_nearby"
-        )
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/coords/{lon};{lat}/places_nearby"
 
         return self._get_places_nearby(request_url, request.to_filters())
 
@@ -128,6 +126,6 @@ class PlacesNearbyApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of nearby Place objects and pagination information.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{lon};{lat}/places_nearby"
+        request_url = f"{self.base_navitia_url}/coord/{lon};{lat}/places_nearby"
 
         return self._get_places_nearby(request_url, request.to_filters())

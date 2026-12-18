@@ -1,0 +1,9 @@
+{
+    "direct_stop_points": {
+        "from_stop_point_id": "stop_point:xxx",
+        "accessible_stop_points": [
+            {"id": "stop_point:yyy"},
+            {"id": "stop_point:zzz"}
+        ]
+    }
+}

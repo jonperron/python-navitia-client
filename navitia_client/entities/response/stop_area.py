@@ -5,14 +5,18 @@ from typing import Any, Optional, Sequence
 from .base_entity import BaseEntity
 from .coord import Coord
 from .administrative_region import AdministrativeRegion
+from .code import Code
+from .pathway import Pathway
 
 
 @dataclass
 class StopArea(BaseEntity):
     label: str
-    coord: Coord
+    coord: Optional[Coord]
     administrative_regions: Optional[Sequence[AdministrativeRegion]]
     stop_points: Optional[Sequence["StopPoint"]]
+    codes: Optional[Sequence[Code]] = None
+    geojson: Optional[dict[str, Any]] = None
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "StopArea":
@@ -38,19 +42,26 @@ class StopArea(BaseEntity):
             id=payload["id"],
             name=payload["name"],
             label=payload["label"],
-            coord=Coord.from_payload(payload["coord"]),
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             administrative_regions=administrative_regions,
             stop_points=stop_points,
+            codes=Code.list_from_payload(payload),
+            geojson=payload.get("geojson"),
         )
 
 
 @dataclass
 class StopPoint(BaseEntity):
     label: str
-    coord: Coord
+    coord: Optional[Coord]
     administrative_regions: Optional[Sequence[AdministrativeRegion]]
     equipments: Sequence[str]
     stop_area: Optional[StopArea]
+    codes: Optional[Sequence[Code]] = None
+    geojson: Optional[dict[str, Any]] = None
+    access_points: Optional[Sequence[Pathway]] = None
 
     @classmethod
     def from_payload(
@@ -75,8 +86,17 @@ class StopPoint(BaseEntity):
             id=payload["id"],
             name=payload["name"],
             label=payload["label"],
-            coord=Coord.from_payload(payload["coord"]),
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             administrative_regions=administrative_regions,
             equipments=payload["equipments"],
             stop_area=stop_area,
+            codes=Code.list_from_payload(payload),
+            geojson=payload.get("geojson"),
+            access_points=[
+                Pathway.from_payload(data) for data in payload["access_points"]
+            ]
+            if "access_points" in payload
+            else None,
         )

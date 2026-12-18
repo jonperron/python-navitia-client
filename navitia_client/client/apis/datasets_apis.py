@@ -22,15 +22,7 @@ class DatasetsApiClient(ApiBaseClient):
         Returns:
             A list of Dataset objects created from the raw response data.
         """
-        datasets = []
-        for dataset in raw_datasets_response:
-            dataset_contributor = dataset.get("contributor")
-            if not dataset_contributor:
-                continue
-
-            datasets.append(Dataset.from_payload(dataset))
-
-        return datasets
+        return [Dataset.from_payload(dataset) for dataset in raw_datasets_response]
 
     def list_datasets(
         self, region_id: str, request: DatasetRequest
@@ -44,7 +36,9 @@ class DatasetsApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Dataset objects and a Pagination object for managing result pages.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/datasets"
+        url = (
+            f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/datasets"
+        )
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
@@ -65,7 +59,7 @@ class DatasetsApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Dataset objects and a Pagination object for managing result pages.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/datasets/{dataset_id}"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/datasets/{self._encode_path(dataset_id)}"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )

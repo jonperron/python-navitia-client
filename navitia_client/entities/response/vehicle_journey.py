@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Any, Optional, Sequence
 
 from navitia_client.entities.response.base_entity import BaseEntity
+from navitia_client.entities.response.code import Code
 from navitia_client.entities.response.disruption import Disruption
 from navitia_client.entities.response.stop_area import StopPoint
 from navitia_client.entities.response.trip import Trip
@@ -56,19 +57,6 @@ class Calendar:
                 ActivePeriod.from_payload(data) for data in payload["active_periods"]
             ],
             week_pattern=WeekPattern.from_payload(payload["week_pattern"]),
-        )
-
-
-@dataclass
-class Code:
-    type: str
-    value: str
-
-    @classmethod
-    def from_payload(cls, payload: dict[str, Any]) -> "Code":
-        return cls(
-            type=payload["type"],
-            value=payload["value"],
         )
 
 

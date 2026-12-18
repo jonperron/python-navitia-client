@@ -6,7 +6,9 @@ from typing import Any, Optional, Sequence
 from navitia_client.entities.response.display_information import DisplayInformation
 from navitia_client.entities.response.link import Link
 from navitia_client.entities.response.path import Path
+from navitia_client.entities.response.pathway import Pathway
 from navitia_client.entities.response.place import Place
+from navitia_client.entities.response.stop_datetime import StopDateTime
 from navitia_client.entities.response.ticket import Fare
 
 
@@ -23,13 +25,13 @@ class SectionType(Enum):
     STAY_IN = "stay_in"
     TRANSFER = "transfer"
     CROW_FLY = "crow_fly"
-    ON_DEMAND_TRANSPORT = "on_demand_demand_transport"
+    ON_DEMAND_TRANSPORT = "on_demand_transport"
     BSS_RENT = "bss_rent"
     BSS_PUT_BACK = "bss_put_back"
     BOARDING = "boarding"
     ALIGHTING = "alighting"
     PARK = "park"
-    RIDESHARING = "ride_sharing"
+    RIDESHARING = "ridesharing"
 
 
 class SectionAdditionalInformation(Enum):
@@ -61,9 +63,28 @@ class Section:
     transfer_type: Optional[SectionTransferType]
     departure_date_time: datetime
     arrival_date_time: datetime
+    stop_date_times: Optional[Sequence[StopDateTime]] = None
+    base_departure_date_time: Optional[datetime] = None
+    base_arrival_date_time: Optional[datetime] = None
+    # every value; `additional_informations` keeps only the first one
+    additional_informations_list: Optional[Sequence[SectionAdditionalInformation]] = (
+        None
+    )
+    # pathways walked to reach or leave the platform (walking sections)
+    vias: Optional[Sequence[Pathway]] = None
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "Section":
+        additional_informations = (
+            [
+                SectionAdditionalInformation(value)
+                for value in payload["additional_informations"]
+                # skip values newer than this enum
+                if value in SectionAdditionalInformation
+            ]
+            if "additional_informations" in payload
+            else None
+        )
         return cls(
             type=SectionType(payload["type"]),
             id=payload["id"],
@@ -77,10 +98,8 @@ class Section:
             )
             if "display_informations" in payload
             else None,
-            additional_informations=SectionAdditionalInformation(
-                payload["additional_informations"][0]
-            )
-            if "additional_informations" in payload
+            additional_informations=additional_informations[0]
+            if additional_informations
             else None,
             geojson=payload.get("geojson"),
             path=[Path.from_payload(data) for data in payload["path"]]
@@ -95,6 +114,25 @@ class Section:
             arrival_date_time=datetime.strptime(
                 payload["arrival_date_time"], "%Y%m%dT%H%M%S"
             ),
+            stop_date_times=[
+                StopDateTime.from_payload(data) for data in payload["stop_date_times"]
+            ]
+            if "stop_date_times" in payload
+            else None,
+            base_departure_date_time=datetime.strptime(
+                payload["base_departure_date_time"], "%Y%m%dT%H%M%S"
+            )
+            if "base_departure_date_time" in payload
+            else None,
+            base_arrival_date_time=datetime.strptime(
+                payload["base_arrival_date_time"], "%Y%m%dT%H%M%S"
+            )
+            if "base_arrival_date_time" in payload
+            else None,
+            additional_informations_list=additional_informations,
+            vias=[Pathway.from_payload(data) for data in payload["vias"]]
+            if "vias" in payload
+            else None,
         )
 
 
@@ -110,7 +148,7 @@ class Journey:
     to_: Optional[Place]
     links: Sequence[Link]
     type: str
-    fare: Fare
+    fare: Optional[Fare]
     tags: Sequence[str]
     status: str
 
@@ -128,12 +166,15 @@ class Journey:
             arrival_date_time=datetime.strptime(
                 payload["arrival_date_time"], "%Y%m%dT%H%M%S"
             ),
-            sections=[Section.from_payload(data) for data in payload["sections"]],
+            # isochrone journeys (only `from` or `to` set) have no sections
+            sections=[
+                Section.from_payload(data) for data in payload.get("sections", [])
+            ],
             from_=Place.from_payload(payload["from"]) if "from" in payload else None,
             to_=Place.from_payload(payload["to"]) if "to" in payload else None,
-            links=[Link.from_payload(data) for data in payload["links"]],
-            type=payload["type"],
-            fare=Fare.from_payload(payload["fare"]),
-            tags=[data for data in payload["tags"]],
-            status=payload["status"],
+            links=[Link.from_payload(data) for data in payload.get("links", [])],
+            type=payload.get("type", ""),
+            fare=Fare.from_payload(payload["fare"]) if "fare" in payload else None,
+            tags=list(payload.get("tags", [])),
+            status=payload.get("status", ""),
         )

@@ -18,7 +18,8 @@ class Region(BaseEntity):
     def from_payload(cls, payload: dict[str, Any]) -> "Region":
         return cls(
             id=payload["id"],
-            name=payload["name"],
+            # name is absent from some regions (doc.navitia.io /coverage/sandbox)
+            name=payload.get("name", ""),
             dataset_created_at=datetime.fromisoformat(payload["dataset_created_at"])
             if "dataset_created_at" in payload
             else None,
@@ -30,20 +31,20 @@ class Region(BaseEntity):
             last_load_at=datetime.fromisoformat(payload["last_load_at"])
             if "last_load_at" in payload
             else None,
-            shape=payload["shape"],
+            shape=payload.get("shape"),
             start_production_date=datetime.strptime(
                 payload["start_production_date"], "%Y%m%d"
             )
-            if "end_production_date" in payload
+            if "start_production_date" in payload
             else None,
-            status=payload["status"],
+            status=payload.get("status"),
         )
 
 
 @dataclass
 class AdministrativeRegion(BaseEntity):
     label: str
-    coord: Coord
+    coord: Optional[Coord]
     level: int
     zip_code: str
 
@@ -53,7 +54,9 @@ class AdministrativeRegion(BaseEntity):
             id=payload["id"],
             name=payload["name"],
             label=payload["label"],
-            coord=Coord.from_payload(payload["coord"]),
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             level=payload["level"],
             zip_code=payload["zip_code"],
         )

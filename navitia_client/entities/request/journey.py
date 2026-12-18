@@ -60,7 +60,11 @@ class JourneyRequest(BaseEntityRequest):
     wheelchair : bool, optional
         Whether the journey should be wheelchair accessible (default is False).
     direct_path : str, optional
-        Preference for direct paths, can be "indifferent", "requested", or "forbidden" (default is "indifferent").
+        Whether to suggest direct paths (fallback modes only, no public transport):
+        "indifferent", "none" (only journeys using public transport), "only"
+        (only journeys without public transport) or "only_with_alternatives"
+        (several journey alternatives without public transport)
+        (default is "indifferent").
     direct_path_mode : Optional[Sequence[str]], optional
         Modes of transportation for direct paths (default is None).
     add_poi_infos : Optional[Sequence[str]], optional

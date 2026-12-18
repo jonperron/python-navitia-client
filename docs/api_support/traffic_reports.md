@@ -11,15 +11,26 @@ Methods
 ```python
 
     list_traffic_reports(
+        request: TrafficReportRequest,
         region_id: Optional[str] = None,
         resource_path: Optional[str] = None,
+    ) -> Tuple[Sequence[Disruption], Sequence[TrafficReport], Pagination]
+        Retrieves traffic reports for a region (`/coverage/{region_id}/traffic_reports`), or for a resource
+        in it when `resource_path` is set (`/coverage/{region_id}/{resource_path}/traffic_reports`).
+```
+
+Request object: `navitia_client.entities.request.traffic_report.TrafficReportRequest`
+
+```python
+
+    TrafficReportRequest(
         since: Optional[datetime] = None,
         until: Optional[datetime] = None,
-        count: int = 25,
         depth: int = 1,
         forbidden_uris: Optional[Sequence[str]] = None,
         disable_geojson: bool = False,
-    ) -> Tuple[Sequence[Disruption], Sequence[TrafficReport], Pagination]:
-        Retrieves traffic reports for a specified region and resource path from the Navitia API.
-
+        *,
+        count: int = 10,
+        start_page: int = 0,  # start_page sent only when set
+    )
 ```

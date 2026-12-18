@@ -7,6 +7,7 @@ from navitia_client.entities.response.network import Network
 
 from navitia_client.entities.response.base_entity import BaseEntity
 from navitia_client.entities.response.physical_mode import CommercialMode, PhysicalMode
+from navitia_client.entities.response.code import Code
 
 
 @dataclass
@@ -20,6 +21,8 @@ class Line(BaseEntity):
     physical_modes: Sequence[PhysicalMode]
     text_color: Optional[str]
     network: Network
+    codes: Optional[Sequence[Code]] = None
+    geojson: Optional[dict[str, Any]] = None
 
     @classmethod
     def from_payload(
@@ -49,6 +52,8 @@ class Line(BaseEntity):
             physical_modes=physical_modes,
             text_color=payload["text_color"],
             network=Network.from_payload(payload["network"]),
+            codes=Code.list_from_payload(payload),
+            geojson=payload.get("geojson"),
         )
 
 
@@ -58,6 +63,8 @@ class Route(BaseEntity):
     line: Optional[Line]
     direction: Direction
     direction_type: str
+    codes: Optional[Sequence[Code]] = None
+    geojson: Optional[dict[str, Any]] = None
 
     @classmethod
     def from_payload(
@@ -73,4 +80,6 @@ class Route(BaseEntity):
             direction_type=payload["direction_type"],
             direction=Direction.from_payload(payload["direction"]),
             line=line,
+            codes=Code.list_from_payload(payload),
+            geojson=payload.get("geojson"),
         )

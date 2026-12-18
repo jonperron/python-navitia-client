@@ -34,6 +34,11 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
             entities.append(Line.from_payload(entity))
         return entities
 
+    @staticmethod
+    def _entity_filters(request: BasePTEntityRequest) -> dict[str, Any]:
+        # odt_level only applies to /lines (Navitia doc, PT referential).
+        return {**request.to_filters(), "odt_level": request.odt}
+
     def list_entity_collection_from_region(
         self,
         region_id: str,
@@ -48,8 +53,10 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         Returns:
             List of Line instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
+        return self._get_entity_results(
+            url, self.entity_name, self._entity_filters(request)
+        )
 
     def get_entity_by_id(
         self,
@@ -67,8 +74,10 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         Returns:
             List of Line instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}/{object_id}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
+        return self._get_entity_results(
+            url, self.entity_name, self._entity_filters(request)
+        )
 
     def list_entity_collection_from_coordinates(
         self,
@@ -87,7 +96,9 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
             List of Line instances and pagination information.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        return self._get_entity_results(
+            url, self.entity_name, self._entity_filters(request)
+        )
 
     def get_entity_by_id_and_coordinates(
         self,
@@ -107,5 +118,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         Returns:
             List of Line instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{object_id}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
+        return self._get_entity_results(
+            url, self.entity_name, self._entity_filters(request)
+        )

@@ -22,7 +22,7 @@ class PtObjectEmbeddedType:
 
 @dataclass
 class PtObject(BaseEntity):
-    quality: int
+    quality: Optional[int]
     embedded_type: str
     stop_area: Optional[StopArea]
     stop_point: Optional[StopPoint]
@@ -37,7 +37,7 @@ class PtObject(BaseEntity):
         return cls(
             id=payload["id"],
             name=payload["name"],
-            quality=payload["quality"],
+            quality=payload.get("quality"),
             embedded_type=payload["embedded_type"],
             stop_area=StopArea.from_payload(payload["stop_area"])
             if "stop_area" in payload

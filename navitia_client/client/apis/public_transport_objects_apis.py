@@ -42,7 +42,31 @@ class PublicTransportObjectsApiClient(ApiBaseClient):
         Returns:
             A sequence of PtObject objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/pt_objects"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/pt_objects"
+        return self._list_pt_objects(request_url, request)
+
+    def list_public_transport_objects_by_resource_path(
+        self,
+        region_id: str,
+        resource_path: str,
+        request: PublicTransportObjectRequest,
+    ) -> Sequence[PtObject]:
+        """Retrieve the public transport objects under a resource path of a region.
+
+        Args:
+            region_id: The region ID.
+            resource_path: The resource path, e.g. ``networks/network:RAT:1``.
+            request: The request object containing query parameters.
+
+        Returns:
+            A sequence of PtObject objects.
+        """
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/pt_objects"
+        return self._list_pt_objects(request_url, request)
+
+    def _list_pt_objects(
+        self, request_url: str, request: PublicTransportObjectRequest
+    ) -> Sequence[PtObject]:
         results = self.get_navitia_api(
             request_url + self._generate_filter_query(request.to_filters())
         )

@@ -17,7 +17,7 @@ def datasets_apis():
 
 
 @patch.object(DatasetsApiClient, "get_navitia_api")
-def test_list_covered_areas(
+def test_list_datasets(
     mock_get_navitia_api: MagicMock, datasets_apis: DatasetsApiClient
 ) -> None:
     # Given
@@ -41,6 +41,7 @@ def test_list_covered_areas(
     assert datasets[0].realtime_level == "base_schedule"
     assert datasets[0].system == ""
     contributor = datasets[0].contributor
+    assert contributor is not None
     assert contributor.name == "foo Production"
     assert contributor.id == "foo:foo-piv"
     assert contributor.license == "Private"
@@ -48,7 +49,7 @@ def test_list_covered_areas(
 
 
 @patch.object(DatasetsApiClient, "get_navitia_api")
-def test_get_region_by_id(
+def test_get_dataset_by_id(
     mock_get_navitia_api: MagicMock, datasets_apis: DatasetsApiClient
 ) -> None:
     # Given
@@ -70,7 +71,7 @@ def test_get_region_by_id(
 
 
 @patch.object(DatasetsApiClient, "get_navitia_api")
-def test_get_region_by_id_missing_contributor(
+def test_get_dataset_by_id_missing_contributor(
     mock_get_navitia_api: MagicMock, datasets_apis: DatasetsApiClient
 ) -> None:
     # Given
@@ -88,5 +89,46 @@ def test_get_region_by_id_missing_contributor(
         region_id="bar", dataset_id="foo:foo-piv", request=request
     )
 
+    # Then: the dataset is kept, without a contributor
+    assert len(datasets) == 1
+    assert datasets[0].id == "foo:xxx"
+    assert datasets[0].contributor is None
+
+
+@patch.object(DatasetsApiClient, "get_navitia_api")
+def test_list_datasets_without_optional_keys(
+    mock_get_navitia_api: MagicMock, datasets_apis: DatasetsApiClient
+) -> None:
+    # Given: description, system and the contributor's website/license absent
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "datasets": [
+            {
+                "contributor": {"id": "sandbox:contrib", "name": "Sandbox"},
+                "end_validation_date": "20240428T020000",
+                "id": "sandbox:ds",
+                "realtime_level": "base_schedule",
+                "start_validation_date": "20240405T020000",
+            }
+        ],
+        "pagination": {
+            "items_on_page": 1,
+            "items_per_page": 25,
+            "start_page": 0,
+            "total_result": 1,
+        },
+    }
+    mock_get_navitia_api.return_value = mock_response
+
+    # When
+    datasets, _ = datasets_apis.list_datasets(
+        region_id="sandbox", request=DatasetRequest()
+    )
+
     # Then
-    assert len(datasets) == 0
+    assert datasets[0].id == "sandbox:ds"
+    assert datasets[0].description is None
+    assert datasets[0].system is None
+    assert datasets[0].contributor is not None
+    assert datasets[0].contributor.website is None
+    assert datasets[0].contributor.license is None

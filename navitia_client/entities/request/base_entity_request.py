@@ -1,7 +1,11 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
 
+# kw_only: keeps subclass positional arguments unchanged and allows their
+# non-default fields after these defaults.
+@dataclass(kw_only=True)
 class BaseEntityRequest(ABC):
     """
     Base class for entity requests.
@@ -21,6 +25,7 @@ class BaseEntityRequest(ABC):
         pass
 
 
+@dataclass(kw_only=True)
 class BasePTEntityRequest(BaseEntityRequest):
     """
     Base class for public transport entity requests.
@@ -30,7 +35,8 @@ class BasePTEntityRequest(BaseEntityRequest):
         disable_geojson : bool, optional
             Whether to disable GeoJSON in the response (default is False).
         odt : str, optional
-            ODT type filter (default is "all").
+            ODT level filter (default is "all"): all, scheduled, with_stops or
+            zonal. Sent as "odt_level", and only by the lines client.
         distance : int, optional
             Maximum search distance (default is 200).
         headsign : Optional[str], optional
@@ -39,6 +45,8 @@ class BasePTEntityRequest(BaseEntityRequest):
             To be used only on "vehicle_journeys" and "disruptions" collection, to filter on a period.
         until : Optional[str], optional
            To be used only on "vehicle_journeys" and "disruptions" collection, to filter on a period.
+        filter : Optional[str], optional
+            Navitia filter on the returned collection, e.g. "line.code=1".
 
     """
 
@@ -50,6 +58,7 @@ class BasePTEntityRequest(BaseEntityRequest):
     until: Optional[str] = None
     disable_geojson: bool = False
     disable_disruption: bool = False
+    filter: Optional[str] = None
 
     def to_filters(self) -> Dict[str, Any]:
         """
@@ -63,7 +72,6 @@ class BasePTEntityRequest(BaseEntityRequest):
             "count": self.count,
             "depth": self.depth,
             "disable_geojson": self.disable_geojson,
-            "odt": self.odt,
             "distance": self.distance,
         }
 
@@ -78,5 +86,8 @@ class BasePTEntityRequest(BaseEntityRequest):
 
         if self.disable_disruption:
             filters["disable_disruption"] = self.disable_disruption
+
+        if self.filter is not None:
+            filters["filter"] = self.filter
 
         return filters

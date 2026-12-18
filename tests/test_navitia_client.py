@@ -4,6 +4,11 @@ from navitia_client.client.apis.contributors_apis import ContributorsApiClient
 from navitia_client.client.apis.coverage_apis import CoverageApiClient
 from navitia_client.client.apis.datasets_apis import DatasetsApiClient
 from navitia_client.client.apis.departure_apis import DepartureApiClient
+from navitia_client.client.apis.access_point_apis import AccessPointsApiClient
+from navitia_client.client.apis.direct_stop_point_apis import DirectStopPointsApiClient
+from navitia_client.client.apis.mobility_scenario_apis import (
+    MobilityScenariosApiClient,
+)
 from navitia_client.client.apis.equipment_report_apis import EquipmentReportsApiClient
 from navitia_client.client.apis.freefloatings_nearby_apis import (
     FreefloatingsNearbyApiClient,
@@ -148,6 +153,18 @@ def test_traffic_reports_client(navitia_client):
 
 def test_equipment_reports_client(navitia_client):
     assert isinstance(navitia_client.equipment_reports, EquipmentReportsApiClient)
+
+
+def test_access_points_client(navitia_client):
+    assert isinstance(navitia_client.access_points, AccessPointsApiClient)
+
+
+def test_direct_stop_points_client(navitia_client):
+    assert isinstance(navitia_client.direct_stop_points, DirectStopPointsApiClient)
+
+
+def test_mobility_scenarios_client(navitia_client):
+    assert isinstance(navitia_client.mobility_scenarios, MobilityScenariosApiClient)
 
 
 def test_freefloatings_nearby_client(navitia_client):

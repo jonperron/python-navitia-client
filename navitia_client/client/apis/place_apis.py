@@ -39,7 +39,23 @@ class PlacesApiClient(ApiBaseClient):
         Returns:
             A list of Place objects matching the query.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/places"
+        return self._list_places(
+            f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/places",
+            request,
+        )
+
+    def list_global_places(self, request: PlaceRequest) -> Sequence[Place]:
+        """Retrieve a list of places without a coverage (beta ``/places``).
+
+        Args:
+            request: The request object containing query parameters.
+
+        Returns:
+            A list of Place objects matching the query.
+        """
+        return self._list_places(f"{self.base_navitia_url}/places", request)
+
+    def _list_places(self, request_url: str, request: PlaceRequest) -> Sequence[Place]:
         results = self.get_navitia_api(
             request_url + self._generate_filter_query(request.to_filters())
         )

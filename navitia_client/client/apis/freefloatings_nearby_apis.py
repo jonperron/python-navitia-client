@@ -58,7 +58,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             This feature requires a specific configuration from a freefloating data service provider.
             Therefore, this service is not available by default.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/coords/{lon};{lat}/freefloatings_nearby"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/coords/{lon};{lat}/freefloatings_nearby"
         return self._get_freefloatings_nearby(request_url, request.to_filters())
 
     def list_freefloatings_nearby_with_resource_path(
@@ -84,7 +84,7 @@ class FreefloatingsNearbyApiClient(ApiBaseClient):
             This feature requires a specific configuration from a freefloating data service provider.
             Therefore, this service is not available by default.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/freefloatings_nearby"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/freefloatings_nearby"
         return self._get_freefloatings_nearby(request_url, request.to_filters())
 
     def list_freefloatings_nearby_by_coordinates(

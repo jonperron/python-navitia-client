@@ -44,6 +44,9 @@ class TrafficReportRequest(BaseEntityRequest):
             "depth": self.depth,
         }
 
+        # Only when set: 0 is the API default, and the default URL stays unchanged.
+        if self.start_page:
+            filters["start_page"] = self.start_page
         if self.disable_geojson:
             filters["disable_geojson"] = self.disable_geojson
         if self.forbidden_uris:

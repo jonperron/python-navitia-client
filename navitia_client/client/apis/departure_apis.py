@@ -62,9 +62,7 @@ class DepartureApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Departure objects and a Pagination object for managing result pages.
         """
-        request_url = (
-            f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/departures"
-        )
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/departures"
 
         return self._get_departures(request_url, request.to_filters())
 

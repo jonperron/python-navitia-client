@@ -9,7 +9,5 @@ class Coord:
 
     @classmethod
     def from_payload(cls, payload: Any) -> "Coord":
-        return cls(
-            lon=payload.get("lon"),
-            lat=payload.get("lat"),
-        )
+        # Navitia sends coordinates as strings
+        return cls(lon=float(payload["lon"]), lat=float(payload["lat"]))

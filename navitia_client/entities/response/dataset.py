@@ -7,7 +7,7 @@ from navitia_client.entities.response.contributor import Contributor
 
 @dataclass
 class Dataset:
-    contributor: Contributor
+    contributor: Optional[Contributor]
     description: Optional[str]
     end_validation_date: datetime
     id: str
@@ -18,8 +18,10 @@ class Dataset:
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "Dataset":
         return cls(
-            contributor=Contributor.from_payload(payload["contributor"]),
-            description=payload["description"],
+            contributor=Contributor.from_payload(payload["contributor"])
+            if payload.get("contributor")
+            else None,
+            description=payload.get("description"),
             end_validation_date=datetime.strptime(
                 payload["end_validation_date"], "%Y%m%dT%H%M%S"
             ),
@@ -28,5 +30,5 @@ class Dataset:
             start_validation_date=datetime.strptime(
                 payload["start_validation_date"], "%Y%m%dT%H%M%S"
             ),
-            system=payload["system"],
+            system=payload.get("system"),
         )

@@ -4,6 +4,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from navitia_client.entities.response.network import Network
+from navitia_client.entities.response.code import Code
 from navitia_client.entities.request.public_transportations import NetworkRequest
 from navitia_client.client.apis.public_transportation_apis import NetworkApiClient
 
@@ -53,3 +54,41 @@ def test_get_entity_by_id(
     # Then
     assert len(networks) == 2
     assert isinstance(networks[0], Network)
+
+
+def test_network_codes_and_geojson_absent_from_fixture() -> None:
+    # Given
+    with open("tests/test_data/network.json", encoding="utf-8") as file:
+        payload = json.load(file)["networks"][0]
+
+    # When
+    network = Network.from_payload(payload)
+
+    # Then
+    assert network.codes is None
+    assert network.geojson is None
+
+
+def test_network_parses_codes_and_geojson() -> None:
+    # Given
+    payload = {
+        "id": "network:RAT:1",
+        "name": "RATP",
+        "codes": [{"type": "source", "value": "1"}],
+        "geojson": {"type": "MultiLineString", "coordinates": []},
+    }
+
+    # When
+    network = Network.from_payload(payload)
+
+    # Then
+    assert network.codes == [Code(type="source", value="1")]
+    assert network.geojson == {"type": "MultiLineString", "coordinates": []}
+
+
+def test_network_codes_null_parses_as_none() -> None:
+    # Given / When
+    network = Network.from_payload({"id": "network:1", "name": "N", "codes": None})
+
+    # Then
+    assert network.codes is None

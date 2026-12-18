@@ -28,6 +28,53 @@
                 "name": "La Grande Arche de la Défense",
                 "timezone": "Europe/Paris"
             }
+        },
+        {
+            "embedded_type": "poi",
+            "id": "poi:osm:node:3082153745",
+            "name": "Hector Malot (Paris)",
+            "quality": 60,
+            "poi": {
+                "administrative_regions": [
+                    {
+                        "coord": {"lat": "48.8534951", "lon": "2.3483915"},
+                        "id": "admin:fr:75056",
+                        "insee": "75056",
+                        "label": "Paris (75000-75116)",
+                        "level": 8,
+                        "name": "Paris",
+                        "zip_code": "75000;75116"
+                    }
+                ],
+                "coord": {"lat": "48.846781", "lon": "2.37715"},
+                "id": "poi:osm:node:3082153745",
+                "label": "Hector Malot (Paris)",
+                "name": "Hector Malot",
+                "poi_type": {
+                    "id": "poi_type:amenity:bicycle_rental",
+                    "name": "Station VLS"
+                },
+                "stands": {
+                    "available_bikes": 5,
+                    "available_places": 10,
+                    "status": "open",
+                    "total_stands": 15
+                }
+            }
+        },
+        {
+            "administrative_region": {
+                    "coord": {"lat": "48.8534951", "lon": "2.3483915"},
+                    "id": "admin:fr:75056",
+                    "insee": "75056",
+                    "label": "Paris (75000-75116)",
+                    "level": 8,
+                    "name": "Paris",
+                    "zip_code": "75000;75116"
+                },
+            "embedded_type": "administrative_region",
+            "id": "admin:fr:75056",
+            "name": "Paris (75000-75116)"
         }
     ]
 }

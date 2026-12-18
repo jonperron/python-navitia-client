@@ -13,13 +13,14 @@ class StopPointRequest(BasePTEntityRequest):
     - count: Maximum number of results (default is 10)
     - start_page: Page number to start from (default is 0)
     - depth: Search depth (default is 1)
-    - odt: ODT type filter (default is "all")
+    - odt: ODT level filter (default is "all"), sent as odt_level on lines only
     - distance: Maximum search distance (default is 200)
     - headsign: Optional line headsign
     - since: Optional datetime filter (for vehicle_journeys and disruptions)
     - until: Optional datetime filter (for vehicle_journeys and disruptions)
     - disable_geojson: Whether to disable GeoJSON in response (default is False)
     - disable_disruption: Whether to disable disruption info (default is False)
+    - filter: Optional Navitia filter on the collection
     """
 
     pass

@@ -36,10 +36,11 @@ class StopSchedule:
                 PTDatetime.from_payload(data) for data in payload["date_times"]
             ],
             stop_point=StopPoint.from_payload(payload["stop_point"]),
+            # unknown (newer) values are dropped rather than raising
             additional_informations=AdditionalInformationEnum(
                 payload["additional_informations"]
             )
-            if payload["additional_informations"]
+            if payload.get("additional_informations") in AdditionalInformationEnum
             else None,
         )
 
