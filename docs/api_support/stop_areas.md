@@ -29,6 +29,13 @@ Methods:
         lon: float, lat: float, object_id: str, request: BasePTEntityRequest
     ) -> Tuple[Sequence[StopArea], Pagination]
         Retrieves a stop area by its ID around coordinates (`/coverage/{lon};{lat}/stop_areas/{object_id}`).
+
+    list_entity_collection_from_parent(
+        region_id: str, parent_collection: str, parent_id: str, request: BasePTEntityRequest
+    ) -> Tuple[Sequence[StopArea], Pagination]
+        Lists stop areas attached to a parent object (`/coverage/{region_id}/{parent_collection}/{parent_id}/stop_areas`),
+        e.g. `parent_collection="lines"`, `parent_id="line:RAT:M1"`. Segments are percent-encoded (':' kept);
+        raises ValueError if one is empty, '.' or '..'.
 ```
 
 Request object: `navitia_client.entities.request.public_transportations.StopAreaRequest` (keyword arguments only)

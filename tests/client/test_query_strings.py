@@ -389,6 +389,11 @@ def test_base_pt_fields_can_be_set_and_reach_the_query() -> None:
             (2.37, 48.84, "line:1"),
             "2.37;48.84/lines/line:1",
         ),
+        (
+            "list_entity_collection_from_parent",
+            ("sandbox", "networks", "network:1"),
+            "sandbox/networks/network:1/lines",
+        ),
     ],
 )
 def test_every_lines_route_sends_odt_level(
@@ -435,3 +440,42 @@ def test_base_count_and_start_page_can_be_set() -> None:
     assert journey_request.to_filters()["count"] == 3
     assert (place_request.query, place_request.count) == ("A", 5)
     assert place_request.start_page == 1
+
+
+# PT referential nested access (Navitia doc, "Public Transportation Objects",
+# e.g. /coverage/sandbox/lines/line:RAT:M1/routes): every segment is encoded.
+@pytest.mark.parametrize(
+    "client_name, collection",
+    [
+        ("commercial_modes", "commercial_modes"),
+        ("companies", "companies"),
+        ("disruptions", "disruptions"),
+        ("lines", "lines"),
+        ("networks", "networks"),
+        ("physical_modes", "physical_modes"),
+        ("routes", "routes"),
+        ("stop_areas", "stop_areas"),
+        ("stop_points", "stop_points"),
+        ("vehicle_journeys", "vehicle_journeys"),
+    ],
+)
+def test_pt_ref_nested_path_encodes_segments(client_name: str, collection: str) -> None:
+    # Given
+    client = getattr(NavitiaClient(auth_token="foobar"), client_name)
+
+    # When
+    with patch.object(
+        type(client), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            client.list_entity_collection_from_parent(
+                "my region", "stop_areas", "sa:A&B/../#1?x", BasePTEntityRequest()
+            )
+
+    # Then
+    odt_level = "&odt_level=all" if collection == "lines" else ""
+    mock_get_navitia_api.assert_called_once_with(
+        "https://api.navitia.io/v1/coverage/my%20region/stop_areas/"
+        f"sa:A%26B%2F..%2F%231%3Fx/{collection}?start_page=0&count=10&depth=1"
+        f"&disable_geojson=False&distance=200{odt_level}"
+    )

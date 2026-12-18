@@ -35,7 +35,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         return entities
 
     @staticmethod
-    def _line_filters(request: BasePTEntityRequest) -> dict[str, Any]:
+    def _entity_filters(request: BasePTEntityRequest) -> dict[str, Any]:
         # odt_level only applies to /lines (Navitia doc, PT referential).
         return {**request.to_filters(), "odt_level": request.odt}
 
@@ -55,7 +55,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         """
         url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}"
         return self._get_entity_results(
-            url, self.entity_name, self._line_filters(request)
+            url, self.entity_name, self._entity_filters(request)
         )
 
     def get_entity_by_id(
@@ -76,7 +76,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         """
         url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}/{object_id}"
         return self._get_entity_results(
-            url, self.entity_name, self._line_filters(request)
+            url, self.entity_name, self._entity_filters(request)
         )
 
     def list_entity_collection_from_coordinates(
@@ -97,7 +97,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return self._get_entity_results(
-            url, self.entity_name, self._line_filters(request)
+            url, self.entity_name, self._entity_filters(request)
         )
 
     def get_entity_by_id_and_coordinates(
@@ -120,5 +120,5 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{object_id}"
         return self._get_entity_results(
-            url, self.entity_name, self._line_filters(request)
+            url, self.entity_name, self._entity_filters(request)
         )
