@@ -37,3 +37,4 @@ def test_list_covered_areas(
     assert isinstance(disruptions[0], Disruption)
     assert len(line_reports) == 1
     assert isinstance(line_reports[0], LineReport)
+    assert len(line_reports[0].pt_objects) > 0
