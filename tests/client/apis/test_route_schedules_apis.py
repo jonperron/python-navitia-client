@@ -1,6 +1,7 @@
 import json
 from datetime import datetime
 from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -86,7 +87,7 @@ def test_date_times_are_parsed(
 
 
 @patch.object(RouteSchedulesApiClient, "get_navitia_api")
-def test_items_per_schedule_none_is_not_sent(
+def test_items_per_schedule_default_is_not_sent(
     mock_get_navitia_api: MagicMock, route_schedules_apis: RouteSchedulesApiClient
 ) -> None:
     # Given
@@ -94,7 +95,7 @@ def test_items_per_schedule_none_is_not_sent(
     with open("tests/test_data/route_schedules.json", encoding="utf-8") as file:
         mock_response.json.return_value = json.load(file)
     mock_get_navitia_api.return_value = mock_response
-    request = RouteScheduleRequest(items_per_schedule=None)
+    request = RouteScheduleRequest()
 
     # When
     route_schedules_apis.list_route_schedules_by_region_id_and_path(
@@ -103,6 +104,27 @@ def test_items_per_schedule_none_is_not_sent(
 
     # Then
     assert "items_per_schedule" not in mock_get_navitia_api.call_args.args[0]
+
+
+@patch.object(RouteSchedulesApiClient, "get_navitia_api")
+def test_items_per_schedule_explicit_value_is_sent(
+    mock_get_navitia_api: MagicMock, route_schedules_apis: RouteSchedulesApiClient
+) -> None:
+    # Given
+    mock_response = MagicMock()
+    with open("tests/test_data/route_schedules.json", encoding="utf-8") as file:
+        mock_response.json.return_value = json.load(file)
+    mock_get_navitia_api.return_value = mock_response
+    request = RouteScheduleRequest(items_per_schedule=5)
+
+    # When
+    route_schedules_apis.list_route_schedules_by_region_id_and_path(
+        region_id="sandbox", resource_path="lines/l:1", request=request
+    )
+
+    # Then
+    query = parse_qs(urlsplit(mock_get_navitia_api.call_args.args[0]).query)
+    assert query["items_per_schedule"] == ["5"]
 
 
 def test_empty_date_time_is_parsed_as_none() -> None:

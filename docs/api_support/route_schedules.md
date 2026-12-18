@@ -30,7 +30,7 @@ Request object: `navitia_client.entities.request.route_schedule.RouteScheduleReq
         from_datetime: datetime = datetime.now(),  # evaluated per request
         duration: int = 86400,
         depth: int = 1,
-        items_per_schedule: Optional[int] = 1,
+        items_per_schedule: Optional[int] = None,
         forbidden_uris: Optional[Sequence[str]] = None,
         data_freshness: str = "base_schedule",
         disable_geojson: bool = False,
@@ -41,6 +41,6 @@ Request object: `navitia_client.entities.request.route_schedule.RouteScheduleReq
     )
 ```
 
-`items_per_schedule=None` omits the parameter, so Navitia applies its own default.
+`items_per_schedule` defaults to `None`: the parameter is omitted, so Navitia applies its own default.
 
 Each schedule `date_times` entry (`PTDatetime`) exposes `date_time` and `base_date_time` (`Optional[datetime]`, `None` when the key is absent or Navitia sends an empty value) and `data_freshness` (`Optional[str]`, `None` when the key is absent).
