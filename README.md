@@ -63,7 +63,7 @@ Create an instance of the NavitiaClient class with your authentication token:
 ```python
 from navitia_client import NavitiaClient
 
-client = NavitiaClient(auth="YOUR_TOKEN_HERE")
+client = NavitiaClient(auth_token="YOUR_TOKEN_HERE")
 ```
 
 A base URL for Navitia IO is hardcoded and provided to NavitiaClient by default. It can be updated using the `base_navitia_url` parameter.
@@ -74,14 +74,19 @@ URLs are mapped as properties in the `NavitiaClient` class. You can find the map
 
 #### Simple APIs (Coverage, Datasets, Contributors)
 
-For simple APIs like coverage, datasets, and contributors, you can call methods directly:
+Simple APIs like coverage, datasets and contributors take a request object that only carries pagination:
 
 ```python
+from navitia_client.entities.request.coverage import CoverageRequest
+from navitia_client.entities.request.dataset import DatasetRequest
+
 # Get coverage information
-regions = client.coverage.list_coverage_regions()
+regions, pagination = client.coverage.list_covered_areas(request=CoverageRequest())
 
 # Get datasets for a region
-datasets, pagination = client.datasets.list_datasets(region_id="fr-idf")
+datasets, pagination = client.datasets.list_datasets(
+    region_id="fr-idf", request=DatasetRequest()
+)
 ```
 
 #### APIs with Request Objects (Journeys, Places, Schedules, etc.)

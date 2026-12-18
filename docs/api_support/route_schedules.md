@@ -1,4 +1,4 @@
-# Route shcedules
+# Route schedules
 
 A client class to interact with the Navitia API for fetching route schedules.
 
@@ -11,39 +11,34 @@ Methods
 ```python
 
     list_route_schedules_by_region_id_and_path(
-        region_id: str,
-        resource_path: str,
-        from_datetime: datetime = datetime.now(),
-        duration: int = 86400,
-        depth: int = 1,
-        count: int = 10,
-        start_page: int = 0,
-        items_per_schedule: Optional[int] = 1,
-        forbidden_uris: Optional[Sequence[str]] = None,
-        data_freshness: str = "base_schedule",
-        disable_geojson: bool = False,
-        direction_type: str = "all",
-    ) -> Sequence[RouteSchedule]:
-        Retrieves route schedules for a specified region and resource path from the Navitia API.
+        region_id: str, resource_path: str, request: RouteScheduleRequest
+    ) -> Sequence[RouteSchedule]
+        Retrieves route schedules for a resource in a coverage (`/coverage/{region_id}/{resource_path}/route_schedules`).
 
     list_route_schedules_by_coordinates(
-        region_lon: float,
-        region_lat: float,
-        lon: float,
-        lat: float,
-        from_datetime: datetime = datetime.now(),
+        region_lon: float, region_lat: float, lon: float, lat: float,
+        request: RouteScheduleRequest
+    ) -> Sequence[RouteSchedule]
+        Retrieves route schedules around coordinates (`/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/route_schedules`).
+```
+
+Request object: `navitia_client.entities.request.route_schedule.RouteScheduleRequest`
+
+```python
+
+    RouteScheduleRequest(
+        from_datetime: datetime = datetime.now(),  # evaluated per request
         duration: int = 86400,
         depth: int = 1,
-        count: int = 10,
-        start_page: int = 0,
         items_per_schedule: Optional[int] = 1,
         forbidden_uris: Optional[Sequence[str]] = None,
         data_freshness: str = "base_schedule",
         disable_geojson: bool = False,
         direction_type: str = "all",
-    ) -> Sequence[RouteSchedule]:
-        Retrieves route schedules for a specified set of coordinates from the Navitia API.
-
+        *,
+        count: int = 10,
+        start_page: int = 0,
+    )
 ```
 
 `items_per_schedule=None` omits the parameter, so Navitia applies its own default.
