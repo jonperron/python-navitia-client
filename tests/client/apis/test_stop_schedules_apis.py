@@ -1,6 +1,7 @@
 import json
 from datetime import datetime
 from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -123,4 +124,5 @@ def test_items_per_schedule_explicit_value_is_sent(
     )
 
     # Then
-    assert "items_per_schedule=5" in mock_get_navitia_api.call_args.args[0]
+    query = parse_qs(urlsplit(mock_get_navitia_api.call_args.args[0]).query)
+    assert query["items_per_schedule"] == ["5"]
