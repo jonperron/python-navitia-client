@@ -10,8 +10,8 @@ from navitia_client.entities.response.stop_area import StopPoint
 class StopDateTime:
     additional_informations: Optional[Sequence[str]]
     arrival_date_time: datetime
-    base_arrival_date_time: datetime
-    base_departure_date_time: datetime
+    base_arrival_date_time: Optional[datetime]
+    base_departure_date_time: Optional[datetime]
     data_freshness: Optional[str]
     departure_date_time: datetime
     links: Optional[Sequence[Link]]
@@ -24,12 +24,18 @@ class StopDateTime:
             arrival_date_time=datetime.strptime(
                 payload["arrival_date_time"], "%Y%m%dT%H%M%S"
             ),
+            # absent on stops added by realtime
             base_arrival_date_time=datetime.strptime(
                 payload["base_arrival_date_time"], "%Y%m%dT%H%M%S"
-            ),
+            )
+            if "base_arrival_date_time" in payload
+            else None,
+            # absent on stops added by realtime
             base_departure_date_time=datetime.strptime(
                 payload["base_departure_date_time"], "%Y%m%dT%H%M%S"
-            ),
+            )
+            if "base_departure_date_time" in payload
+            else None,
             data_freshness=payload.get("data_freshness"),
             departure_date_time=datetime.strptime(
                 payload["departure_date_time"], "%Y%m%dT%H%M%S"

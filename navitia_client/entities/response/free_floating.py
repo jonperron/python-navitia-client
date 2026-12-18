@@ -43,7 +43,7 @@ class FreeFloating:
             FreeFloating: An instance of FreeFloating
         """
         coord = None
-        if "coord" in data:
+        if data.get("coord"):
             coord = Coord.from_payload(data["coord"])
 
         return cls(

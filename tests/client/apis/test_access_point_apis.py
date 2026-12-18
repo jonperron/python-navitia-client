@@ -35,7 +35,7 @@ def test_list_access_points(
     assert access_points[0] == AccessPoint(
         id="access_point:SA:main_entrance",
         name="Main Entrance",
-        coord=Coord(lon="2.37715", lat="48.846781"),  # type: ignore[arg-type]
+        coord=Coord(lon=2.37715, lat=48.846781),
         access_point_code="A1",
         embedded_type="pt_access_point",
     )
@@ -118,7 +118,7 @@ EXPECTED_PATHWAY = Pathway(
     is_exit=True,
     length=120,
     traversal_time=90,
-    coord=Coord(lon="2.37715", lat="48.846781"),  # type: ignore[arg-type]
+    coord=Coord(lon=2.37715, lat=48.846781),
     access_point_code="A1",
     embedded_type="pt_access_point",
     pathway_mode=1,
