@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from navitia_client.client.apis.access_point_apis import AccessPointsApiClient
 from navitia_client.client.apis.arrival_apis import ArrivalApiClient
 from navitia_client.client.apis.contributors_apis import ContributorsApiClient
 from navitia_client.client.apis.coverage_apis import CoverageApiClient
@@ -111,6 +112,8 @@ class NavitiaClient:
         Get an instance of EquipmentReportsApiClient for accessing equipment reports-related endpoints.
     freefloatings_nearby -> FreefloatingsNearbyApiClient:
         Get an instance of FreefloatingsNearbyApiClient for accessing freefloatings nearby-related endpoints.
+    access_points -> AccessPointsApiClient:
+        Get an instance of AccessPointsApiClient for accessing access points-related endpoints.
     journeys -> JourneyApiClient:
         Get an instance of JourneyApiClient for accessing journey-related endpoints.
     isochrones -> IsochronesApiClient:
@@ -299,6 +302,13 @@ class NavitiaClient:
     def freefloatings_nearby(self) -> FreefloatingsNearbyApiClient:
         """Get an instance of FreefloatingsNearbyApiClient for accessing nearby free-floating vehicle endpoints."""
         return FreefloatingsNearbyApiClient(
+            auth_token=self.auth_token, base_navitia_url=self.base_navitia_url
+        )
+
+    @property
+    def access_points(self) -> AccessPointsApiClient:
+        """Get an instance of AccessPointsApiClient for accessing access-points-related endpoints."""
+        return AccessPointsApiClient(
             auth_token=self.auth_token, base_navitia_url=self.base_navitia_url
         )
 

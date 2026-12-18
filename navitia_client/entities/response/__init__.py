@@ -1,5 +1,6 @@
 # ruff: noqa: F401
 
+from .access_point import AccessPoint
 from .address import Address
 from .administrative_region import AdministrativeRegion
 from .arrival import Arrival
