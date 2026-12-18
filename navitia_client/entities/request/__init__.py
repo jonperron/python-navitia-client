@@ -1,3 +1,4 @@
+from navitia_client.entities.request.access_point import AccessPointRequest
 from navitia_client.entities.request.arrival import ArrivalRequest
 from navitia_client.entities.request.base_entity_request import BaseEntityRequest
 from navitia_client.entities.request.contributor import ContributorRequest
@@ -23,6 +24,7 @@ from navitia_client.entities.request.terminus_schedule import TerminusScheduleRe
 from navitia_client.entities.request.traffic_report import TrafficReportRequest
 
 __all__ = [
+    "AccessPointRequest",
     "ArrivalRequest",
     "BaseEntityRequest",
     "ContributorRequest",
