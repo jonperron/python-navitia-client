@@ -139,8 +139,8 @@ def test_pathway_from_payload() -> None:
 
 
 def test_pathway_from_payload_with_only_access_point_fields() -> None:
-    # Given: optional pathway details absent
-    payload = {"id": "access_point:1", "name": "Exit"}
+    # Given: optional pathway details absent, coord explicitly null
+    payload = {"id": "access_point:1", "name": "Exit", "coord": None}
 
     # When
     pathway = Pathway.from_payload(payload)

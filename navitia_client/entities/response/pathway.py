@@ -38,7 +38,9 @@ class Pathway(BaseEntity):
             is_exit=payload.get("is_exit"),
             length=payload.get("length"),
             traversal_time=payload.get("traversal_time"),
-            coord=Coord.from_payload(payload["coord"]) if "coord" in payload else None,
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             access_point_code=payload.get("access_point_code"),
             embedded_type=payload.get("embedded_type"),
             pathway_mode=payload.get("pathway_mode"),
