@@ -77,7 +77,7 @@ def test_region_id_is_one_path_segment(
     # Then
     mock_get_navitia_api.assert_called_once_with(
         "https://api.navitia.io/v1/coverage/a%2Fb/lines/line:A/access_points"
-        "?count=10&depth=1&start_page=0"
+        "?count=25&depth=1&start_page=0"
     )
 
 

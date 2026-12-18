@@ -38,4 +38,4 @@ Methods:
 
 ```
 
-`AccessPointRequest` fields: `depth: int = 1`, `filter: Optional[str] = None`, `forbidden_uris: Optional[Sequence[str]] = None`, plus `start_page` and `count` from `BaseEntityRequest`.
+`AccessPointRequest` fields: `depth: int = 1`, `filter: Optional[str] = None`, `forbidden_uris: Optional[Sequence[str]] = None`, plus `start_page` from `BaseEntityRequest` and keyword-only `count: int = 25`.

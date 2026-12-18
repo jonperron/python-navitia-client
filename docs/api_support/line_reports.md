@@ -12,7 +12,7 @@ Methods
 
     list_line_reports(
         request: LineReportRequest,
-        region_id: Optional[str] = None,
+        region_id: str,
         resource_path: Optional[str] = None,
     ) -> NavitiaResponse[LineReport]
         Retrieves line reports for a region (`/coverage/{region_id}/line_reports`), or for a resource
@@ -32,7 +32,7 @@ Request object: `navitia_client.entities.request.line_report.LineReportRequest`
         forbidden_uris: Optional[Sequence[str]] = None,
         disable_geojson: bool = False,
         *,
-        count: int = 10,
+        count: int = 25,
         start_page: int = 0,  # start_page not sent
     )
 ```

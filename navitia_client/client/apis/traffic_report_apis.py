@@ -34,7 +34,7 @@ class TrafficReportsApiClient(ApiBaseClient):
     def list_traffic_reports(
         self,
         request: TrafficReportRequest,
-        region_id: Optional[str] = None,
+        region_id: str,
         resource_path: Optional[str] = None,
     ) -> NavitiaResponse[TrafficReport]:
         """Retrieve traffic reports for a specified region and resource path.
@@ -48,10 +48,9 @@ class TrafficReportsApiClient(ApiBaseClient):
             A NavitiaResponse of TrafficReport objects; the disruptions they
             reference are in its disruptions.
         """
-        # shortcut: region_id None still sends /coverage/None as before; phase 5.
         if resource_path:
-            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(str(region_id), *self._split_resource_path(resource_path))}/traffic_reports"
+            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/traffic_reports"
         else:
-            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(str(region_id))}/traffic_reports"
+            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/traffic_reports"
 
         return self._get_traffic_reports(request_url, request.to_filters())

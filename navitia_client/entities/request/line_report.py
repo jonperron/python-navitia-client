@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Dict, Any, Optional, Sequence
 
@@ -22,6 +22,8 @@ class LineReportRequest(BaseEntityRequest):
         List of URIs to forbid (default is None).
     disable_geojson : bool, optional
         Whether to disable GeoJSON output (default is False).
+    count : int, optional
+        Maximum number of results (default is 25, as in the Navitia doc).
     """
 
     since: Optional[datetime] = None
@@ -29,6 +31,8 @@ class LineReportRequest(BaseEntityRequest):
     depth: int = 1
     forbidden_uris: Optional[Sequence[str]] = None
     disable_geojson: bool = False
+    # Navitia's documented default for this endpoint is 25, not the base 10.
+    count: int = field(default=25, kw_only=True)
 
     def to_filters(self) -> Dict[str, Any]:
         """
