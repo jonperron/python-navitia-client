@@ -29,9 +29,12 @@ def test_list_equipment_reports(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    equipment_reports, pagination = equipment_report_apis.list_equipment_reports(
+    response = equipment_report_apis.list_equipment_reports(
         region_id="fr-idf", request=EquipmentReportRequest()
     )
+    equipment_reports = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     assert len(equipment_reports) == 2
@@ -56,13 +59,14 @@ def test_list_equipment_reports_with_resource_path(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    equipment_reports, pagination = (
-        equipment_report_apis.list_equipment_reports_with_resource_path(
-            region_id="fr-idf",
-            resource_path="lines/line:IDFM:C01742",
-            request=EquipmentReportRequest(),
-        )
+    response = equipment_report_apis.list_equipment_reports_with_resource_path(
+        region_id="fr-idf",
+        resource_path="lines/line:IDFM:C01742",
+        request=EquipmentReportRequest(),
     )
+    equipment_reports = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     called_url = mock_get_navitia_api.call_args[0][0]

@@ -29,7 +29,8 @@ def test_list_datasets(
     request = DatasetRequest()
 
     # When
-    datasets, _ = datasets_apis.list_datasets(region_id="bar", request=request)
+    response = datasets_apis.list_datasets(region_id="bar", request=request)
+    datasets = response.results
 
     # Then
     assert len(datasets) == 1
@@ -61,9 +62,10 @@ def test_get_dataset_by_id(
     request = DatasetRequest()
 
     # When
-    datasets, _ = datasets_apis.get_dataset_by_id(
+    response = datasets_apis.get_dataset_by_id(
         region_id="bar", dataset_id="foo:foo-piv", request=request
     )
+    datasets = response.results
 
     # Then
     assert len(datasets) == 1
@@ -85,9 +87,10 @@ def test_get_dataset_by_id_missing_contributor(
     request = DatasetRequest()
 
     # When
-    datasets, _ = datasets_apis.get_dataset_by_id(
+    response = datasets_apis.get_dataset_by_id(
         region_id="bar", dataset_id="foo:foo-piv", request=request
     )
+    datasets = response.results
 
     # Then: the dataset is kept, without a contributor
     assert len(datasets) == 1
@@ -121,9 +124,10 @@ def test_list_datasets_without_optional_keys(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    datasets, _ = datasets_apis.list_datasets(
+    response = datasets_apis.list_datasets(
         region_id="sandbox", request=DatasetRequest()
     )
+    datasets = response.results
 
     # Then
     assert datasets[0].id == "sandbox:ds"

@@ -1,6 +1,6 @@
-from typing import Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.isochrone import IsochroneRequest
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.isochrones import Isochrone
 
 
@@ -10,7 +10,9 @@ class IsochronesApiClient(ApiBaseClient):
     See https://doc.navitia.io/#isochrones-api
     """
 
-    def _get_traffic_reports(self, url: str, filters: dict) -> Sequence[Isochrone]:
+    def _get_traffic_reports(
+        self, url: str, filters: dict
+    ) -> NavitiaResponse[Isochrone]:
         """Fetch isochrone data based on the provided URL and filters.
 
         Args:
@@ -18,19 +20,18 @@ class IsochronesApiClient(ApiBaseClient):
             filters: The query parameters for filtering the isochrone data.
 
         Returns:
-            A list of Isochrone objects created from the API response.
+            A NavitiaResponse of Isochrone objects created from the API response.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        isochrones = [
-            Isochrone.from_payload(data) for data in results.json()["isochrones"]
-        ]
-        return isochrones
+        payload = results.json()
+        isochrones = [Isochrone.from_payload(data) for data in payload["isochrones"]]
+        return self._build_response(payload, isochrones)
 
     def list_isochrones_with_region_id(
         self,
         region_id: str,
         request: IsochroneRequest,
-    ) -> Sequence[Isochrone]:
+    ) -> NavitiaResponse[Isochrone]:
         """Fetch isochrones data for a specific region based on various parameters.
 
         Args:
@@ -38,7 +39,7 @@ class IsochronesApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A list of Isochrone objects representing the isochrone data.
+            A NavitiaResponse of Isochrone objects representing the isochrone data.
         """
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/isochrones"
         return self._get_traffic_reports(request_url, request.to_filters())
@@ -46,14 +47,14 @@ class IsochronesApiClient(ApiBaseClient):
     def list_isochrones(
         self,
         request: IsochroneRequest,
-    ) -> Sequence[Isochrone]:
+    ) -> NavitiaResponse[Isochrone]:
         """Fetch isochrones data based on various parameters.
 
         Args:
             request: The request object containing query parameters.
 
         Returns:
-            A list of Isochrone objects representing the isochrone data.
+            A NavitiaResponse of Isochrone objects representing the isochrone data.
         """
         request_url = f"{self.base_navitia_url}/isochrones"
         return self._get_traffic_reports(request_url, request.to_filters())

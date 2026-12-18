@@ -36,7 +36,7 @@ def test_list_objects(
     request = PublicTransportObjectRequest(query="REMY")
     pt_objects = pt_objects_apis.list_public_transport_objects(
         region_id="bar", request=request
-    )
+    ).results
 
     # Then
     assert len(pt_objects) == 1

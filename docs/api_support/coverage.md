@@ -10,13 +10,13 @@ Property: `NavitiaClient.coverage`
 Methods:
 
 ```python
-    list_covered_areas(request: CoverageRequest) -> Tuple[Sequence[Region], Pagination]
+    list_covered_areas(request: CoverageRequest) -> NavitiaResponse[Region]
         Retrieves a list of covered areas from the Navitia API.
 
-    get_coverage_by_region_id(region_id: str, request: CoverageRequest) -> Tuple[Sequence[Region], Pagination]
+    get_coverage_by_region_id(region_id: str, request: CoverageRequest) -> NavitiaResponse[Region]
         Retrieves information about a specific region by its ID.
 
-    get_coverage_by_region_coordinates_and_coordinates(lon: float, lat: float, request: CoverageRequest) -> Tuple[Sequence[Region], Pagination]
+    get_coverage_by_region_coordinates_and_coordinates(lon: float, lat: float, request: CoverageRequest) -> NavitiaResponse[Region]
         Retrieves information about a region based on coordinates.
 ```
 

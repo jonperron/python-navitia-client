@@ -27,9 +27,10 @@ def test_list_access_points(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    access_points, pagination = access_point_apis.list_access_points(
-        "sandbox", AccessPointRequest()
-    )
+    response = access_point_apis.list_access_points("sandbox", AccessPointRequest())
+    access_points = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     assert access_points[0] == AccessPoint(

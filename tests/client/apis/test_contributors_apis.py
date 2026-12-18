@@ -29,9 +29,10 @@ def test_list_contributors(
     request = ContributorRequest()
 
     # When
-    contributors, pagination = contributors_apis.list_contributors(
-        region_id="bar", request=request
-    )
+    response = contributors_apis.list_contributors(region_id="bar", request=request)
+    contributors = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     assert len(contributors) == 1
@@ -55,9 +56,10 @@ def test_get_contributor_on_dataset(
     request = ContributorRequest()
 
     # When
-    contributors, _ = contributors_apis.get_contributor_on_dataset(
+    response = contributors_apis.get_contributor_on_dataset(
         region_id="bar", dataset_id="foo:xxx", request=request
     )
+    contributors = response.results
 
     # Then
     assert len(contributors) == 1
@@ -86,9 +88,10 @@ def test_list_contributors_without_optional_keys(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    contributors, _ = contributors_apis.list_contributors(
+    response = contributors_apis.list_contributors(
         region_id="sandbox", request=ContributorRequest()
     )
+    contributors = response.results
 
     # Then
     assert contributors[0].id == "sandbox:contrib"

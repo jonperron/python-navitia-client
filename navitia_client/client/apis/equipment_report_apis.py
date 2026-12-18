@@ -1,8 +1,7 @@
-from typing import Sequence, Tuple
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.equipment_report import EquipmentReportRequest
 from navitia_client.entities.response.equipment_reports import EquipmentReports
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 
 
 class EquipmentReportsApiClient(ApiBaseClient):
@@ -13,7 +12,7 @@ class EquipmentReportsApiClient(ApiBaseClient):
 
     def _get_equipment_reports(
         self, url: str, filters: dict
-    ) -> Tuple[Sequence[EquipmentReports], Pagination]:
+    ) -> NavitiaResponse[EquipmentReports]:
         """Retrieve equipment reports from the Navitia API based on provided URL and filters.
 
         Args:
@@ -21,21 +20,20 @@ class EquipmentReportsApiClient(ApiBaseClient):
             filters: Filters to apply to the API request.
 
         Returns:
-            A tuple containing sequences of EquipmentReports objects and Pagination object.
+            A NavitiaResponse of EquipmentReports objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
+        payload = results.json()
         equipment_reports = [
-            EquipmentReports.from_payload(data)
-            for data in results.json()["equipment_reports"]
+            EquipmentReports.from_payload(data) for data in payload["equipment_reports"]
         ]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return equipment_reports, pagination
+        return self._build_response(payload, equipment_reports)
 
     def list_equipment_reports(
         self,
         region_id: str,
         request: EquipmentReportRequest,
-    ) -> Tuple[Sequence[EquipmentReports], Pagination]:
+    ) -> NavitiaResponse[EquipmentReports]:
         """Retrieve equipment reports for a specified region from the Navitia API.
 
         This service provides the state of equipments such as lifts or elevators that
@@ -47,7 +45,7 @@ class EquipmentReportsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of EquipmentReports objects and Pagination object.
+            A NavitiaResponse of EquipmentReports objects.
 
         Note:
             This feature requires a specific configuration from an equipment service provider.
@@ -61,7 +59,7 @@ class EquipmentReportsApiClient(ApiBaseClient):
         region_id: str,
         resource_path: str,
         request: EquipmentReportRequest,
-    ) -> Tuple[Sequence[EquipmentReports], Pagination]:
+    ) -> NavitiaResponse[EquipmentReports]:
         """Retrieve equipment reports for a specific resource path in a region.
 
         This service provides the state of equipments such as lifts or elevators that
@@ -74,7 +72,7 @@ class EquipmentReportsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of EquipmentReports objects and Pagination object.
+            A NavitiaResponse of EquipmentReports objects.
 
         Note:
             This feature requires a specific configuration from an equipment service provider.

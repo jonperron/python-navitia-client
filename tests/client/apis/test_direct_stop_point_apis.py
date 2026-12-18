@@ -28,15 +28,18 @@ def test_list_direct_stop_points(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    direct_stop_points = direct_stop_point_apis.list_direct_stop_points(
+    response = direct_stop_point_apis.list_direct_stop_points(
         "sandbox", DirectStopPointRequest("stop_point:xxx", "line:xxx")
     )
 
     # Then
-    assert direct_stop_points == DirectStopPoints(
-        from_stop_point_id="stop_point:xxx",
-        accessible_stop_point_ids=["stop_point:yyy", "stop_point:zzz"],
-    )
+    assert response.results == [
+        DirectStopPoints(
+            from_stop_point_id="stop_point:xxx",
+            accessible_stop_point_ids=["stop_point:yyy", "stop_point:zzz"],
+        )
+    ]
+    assert response.pagination is None
 
 
 @pytest.mark.parametrize("region_id", ["", ".", ".."])

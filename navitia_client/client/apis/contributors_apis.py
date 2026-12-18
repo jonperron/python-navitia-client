@@ -1,9 +1,9 @@
-from typing import Any, Sequence, Tuple
+from typing import Any, Sequence
 
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.contributor import ContributorRequest
 from navitia_client.entities.response.contributor import Contributor
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 
 
 class ContributorsApiClient(ApiBaseClient):
@@ -32,7 +32,7 @@ class ContributorsApiClient(ApiBaseClient):
 
     def list_contributors(
         self, region_id: str, request: ContributorRequest
-    ) -> Tuple[Sequence[Contributor], Pagination]:
+    ) -> NavitiaResponse[Contributor]:
         """Retrieve a list of contributors for a specific region.
 
         Args:
@@ -40,21 +40,22 @@ class ContributorsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a list of Contributor objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Contributor objects.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/contributors"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        raw_results = results.json()["contributors"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return ContributorsApiClient._get_contributors_from_response(
-            raw_results
-        ), pagination
+        payload = results.json()
+        raw_results = payload["contributors"]
+        return self._build_response(
+            payload,
+            ContributorsApiClient._get_contributors_from_response(raw_results),
+        )
 
     def get_contributor_on_dataset(
         self, region_id: str, dataset_id: str, request: ContributorRequest
-    ) -> Tuple[Sequence[Contributor], Pagination]:
+    ) -> NavitiaResponse[Contributor]:
         """Retrieve a list of contributors for a specific dataset in a region.
 
         Args:
@@ -63,14 +64,15 @@ class ContributorsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing a list of Contributor objects and a Pagination object for managing result pages.
+            A NavitiaResponse of Contributor objects.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/contributors/{self._encode_path(dataset_id)}"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
-        raw_results = results.json()["contributors"]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return ContributorsApiClient._get_contributors_from_response(
-            raw_results
-        ), pagination
+        payload = results.json()
+        raw_results = payload["contributors"]
+        return self._build_response(
+            payload,
+            ContributorsApiClient._get_contributors_from_response(raw_results),
+        )

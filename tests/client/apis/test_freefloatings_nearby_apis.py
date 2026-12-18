@@ -34,12 +34,15 @@ def test_list_freefloatings_nearby(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    free_floatings, pagination = freefloatings_nearby_apis.list_freefloatings_nearby(
+    response = freefloatings_nearby_apis.list_freefloatings_nearby(
         region_id="fr-idf",
         lon=2.3522,
         lat=48.8566,
         request=FreefloatingsNearbyRequest(),
     )
+    free_floatings = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     assert len(free_floatings) == 2
@@ -72,14 +75,14 @@ def test_list_freefloatings_nearby_with_resource_path(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    (
-        free_floatings,
-        pagination,
-    ) = freefloatings_nearby_apis.list_freefloatings_nearby_with_resource_path(
+    response = freefloatings_nearby_apis.list_freefloatings_nearby_with_resource_path(
         region_id="fr-idf",
         resource_path="stop_areas/stop_area:IDFM:71591",
         request=FreefloatingsNearbyRequest(),
     )
+    free_floatings = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     called_url = mock_get_navitia_api.call_args[0][0]
@@ -108,12 +111,12 @@ def test_list_freefloatings_nearby_by_coordinates(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    (
-        free_floatings,
-        pagination,
-    ) = freefloatings_nearby_apis.list_freefloatings_nearby_by_coordinates(
+    response = freefloatings_nearby_apis.list_freefloatings_nearby_by_coordinates(
         region_lon=2.3522, region_lat=48.8566, lon=2.3522, lat=48.8566
     )
+    free_floatings = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     called_url = mock_get_navitia_api.call_args[0][0]
@@ -142,12 +145,12 @@ def test_list_freefloatings_nearby_by_coordinates_only(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    (
-        free_floatings,
-        pagination,
-    ) = freefloatings_nearby_apis.list_freefloatings_nearby_by_coordinates_only(
+    response = freefloatings_nearby_apis.list_freefloatings_nearby_by_coordinates_only(
         lon=2.3522, lat=48.8566
     )
+    free_floatings = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     called_url = mock_get_navitia_api.call_args[0][0]

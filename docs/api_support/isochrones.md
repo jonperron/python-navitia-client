@@ -10,10 +10,10 @@ Methods
 
 ```python
 
-    list_isochrones_with_region_id(region_id: str, request: IsochroneRequest) -> Sequence[Isochrone]
+    list_isochrones_with_region_id(region_id: str, request: IsochroneRequest) -> NavitiaResponse[Isochrone]
         Fetches isochrones within a coverage (`/coverage/{region_id}/isochrones`).
 
-    list_isochrones(request: IsochroneRequest) -> Sequence[Isochrone]
+    list_isochrones(request: IsochroneRequest) -> NavitiaResponse[Isochrone]
         Fetches isochrones without a coverage (`/isochrones`).
 ```
 

@@ -30,9 +30,13 @@ def test_list_covered_areas(
     request = CoverageRequest()
 
     # When
-    regions, pagination = coverage_apis.list_covered_areas(request=request)
+    response = coverage_apis.list_covered_areas(request=request)
+    regions = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
+    mock_response.json.assert_called_once()
     assert len(regions) == 1
     assert isinstance(regions[0], Region)
     assert regions[0].id == "region1"
@@ -76,7 +80,10 @@ def test_get_region_by_id(
     request = CoverageRequest()
 
     # When
-    regions, pagination = coverage_apis.get_coverage_by_region_id("12", request=request)
+    response = coverage_apis.get_coverage_by_region_id("12", request=request)
+    regions = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     assert len(regions) == 1
@@ -114,11 +121,12 @@ def test_get_region_by_coordinates(
     request = CoverageRequest()
 
     # When
-    regions, pagination = (
-        coverage_apis.get_coverage_by_region_coordinates_and_coordinates(
-            12.5, 13.2, request=request
-        )
+    response = coverage_apis.get_coverage_by_region_coordinates_and_coordinates(
+        12.5, 13.2, request=request
     )
+    regions = response.results
+    pagination = response.pagination
+    assert pagination is not None
 
     # Then
     assert len(regions) == 1
@@ -151,9 +159,10 @@ def test_get_region_by_id_doc_example(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    regions, _ = coverage_apis.get_coverage_by_region_id(
+    response = coverage_apis.get_coverage_by_region_id(
         "sandbox", request=CoverageRequest()
     )
+    regions = response.results
 
     # Then
     assert regions[0].id == "sandbox"
@@ -187,7 +196,8 @@ def test_get_region_start_production_date_without_end(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    regions, _ = coverage_apis.list_covered_areas(request=CoverageRequest())
+    response = coverage_apis.list_covered_areas(request=CoverageRequest())
+    regions = response.results
 
     # Then
     assert regions[0].start_production_date == datetime(2016, 1, 1)

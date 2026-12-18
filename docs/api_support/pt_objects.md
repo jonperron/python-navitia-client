@@ -12,12 +12,12 @@ Methods
 
     list_public_transport_objects(
         region_id: str, request: PublicTransportObjectRequest
-    ) -> Sequence[PtObject]
+    ) -> NavitiaResponse[PtObject]
         Retrieves public transport objects matching the request within a coverage (`/coverage/{region_id}/pt_objects`).
 
     list_public_transport_objects_by_resource_path(
         region_id: str, resource_path: str, request: PublicTransportObjectRequest
-    ) -> Sequence[PtObject]
+    ) -> NavitiaResponse[PtObject]
         Retrieves public transport objects under a resource path, e.g. `networks/network:RAT:1` (`/coverage/{region_id}/{resource_path}/pt_objects`).
 ```
 

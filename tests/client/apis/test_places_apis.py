@@ -29,7 +29,7 @@ def test_list_objects(
 
     # When
     request = PlaceRequest(query="DEFENSE")
-    places = places_apis.list_places(region_id="bar", request=request)
+    places = places_apis.list_places(region_id="bar", request=request).results
 
     # Then
     assert len(places) == 3
@@ -72,7 +72,7 @@ def test_list_global_places(
     mock_get_navitia_api.return_value = mock_response
 
     # When
-    places = places_apis.list_global_places(PlaceRequest(query="DEFENSE"))
+    places = places_apis.list_global_places(PlaceRequest(query="DEFENSE")).results
 
     # Then
     assert len(places) == 3

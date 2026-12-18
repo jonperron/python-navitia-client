@@ -1,5 +1,6 @@
 from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.place import Place
 
 
@@ -27,7 +28,7 @@ class InvertedGeocodingApiClient(ApiBaseClient):
 
     def get_address_and_region_from_coordinates(
         self, lon: float, lat: float
-    ) -> Sequence[Place]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve address and region information based on given coordinates.
 
         Args:
@@ -35,30 +36,32 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             lat: The latitude of the location.
 
         Returns:
-            A list of Place objects representing the address and region information.
+            A NavitiaResponse of Place objects representing the address and region information.
         """
         result = self.get_navitia_api(f"{self.base_navitia_url}/places/{lon};{lat}")
-        places = self._get_regions_from_response(result.json()["places"])
-        return places
+        payload = result.json()
+        places = self._get_regions_from_response(payload["places"])
+        return self._build_response(payload, places)
 
-    def get_address_and_region_from_id(self, id: str) -> Sequence[Place]:
+    def get_address_and_region_from_id(self, id: str) -> NavitiaResponse[Place]:
         """Retrieve address and region information based on a given place ID.
 
         Args:
             id: The identifier of the place.
 
         Returns:
-            A list of Place objects representing the address and region information.
+            A NavitiaResponse of Place objects representing the address and region information.
         """
         result = self.get_navitia_api(
             f"{self.base_navitia_url}/places/{self._encode_path(id)}"
         )
-        places = self._get_regions_from_response(result.json()["places"])
-        return places
+        payload = result.json()
+        places = self._get_regions_from_response(payload["places"])
+        return self._build_response(payload, places)
 
     def get_address_from_region_coordinates_and_coordinates(
         self, region_lon: float, region_lat: float, lon: float, lat: float
-    ) -> Sequence[Place]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve address information based on region coordinates and specific coordinates.
 
         Args:
@@ -68,17 +71,18 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             lat: The latitude of the specific location.
 
         Returns:
-            A list of Place objects representing the address information.
+            A NavitiaResponse of Place objects representing the address information.
         """
         result = self.get_navitia_api(
             f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/places/{lon};{lat}"
         )
-        places = self._get_regions_from_response(result.json()["places"])
-        return places
+        payload = result.json()
+        places = self._get_regions_from_response(payload["places"])
+        return self._build_response(payload, places)
 
     def get_address_from_region_coordinates_and_id(
         self, region_lon: float, region_lat: float, id: str
-    ) -> Sequence[Place]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve address information based on region coordinates and a specific place ID.
 
         Args:
@@ -87,17 +91,18 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             id: The identifier of the place.
 
         Returns:
-            A list of Place objects representing the address information.
+            A NavitiaResponse of Place objects representing the address information.
         """
         result = self.get_navitia_api(
             f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/places/{self._encode_path(id)}"
         )
-        places = self._get_regions_from_response(result.json()["places"])
-        return places
+        payload = result.json()
+        places = self._get_regions_from_response(payload["places"])
+        return self._build_response(payload, places)
 
     def get_address_from_region_id_and_coordinates(
         self, region_id: str, lon: float, lat: float
-    ) -> Sequence[Place]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve address information based on a region ID and specific coordinates.
 
         Args:
@@ -106,17 +111,18 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             lat: The latitude of the specific location.
 
         Returns:
-            A list of Place objects representing the address information.
+            A NavitiaResponse of Place objects representing the address information.
         """
         result = self.get_navitia_api(
             f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/places/{lon};{lat}"
         )
-        places = self._get_regions_from_response(result.json()["places"])
-        return places
+        payload = result.json()
+        places = self._get_regions_from_response(payload["places"])
+        return self._build_response(payload, places)
 
     def get_address_from_region_id_and_id(
         self, region_id: str, id: str
-    ) -> Sequence[Place]:
+    ) -> NavitiaResponse[Place]:
         """Retrieve address information based on a region ID and a specific place ID.
 
         Args:
@@ -124,10 +130,11 @@ class InvertedGeocodingApiClient(ApiBaseClient):
             id: The identifier of the place.
 
         Returns:
-            A list of Place objects representing the address information.
+            A NavitiaResponse of Place objects representing the address information.
         """
         result = self.get_navitia_api(
             f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/places/{self._encode_path(id)}"
         )
-        places = self._get_regions_from_response(result.json()["places"])
-        return places
+        payload = result.json()
+        places = self._get_regions_from_response(payload["places"])
+        return self._build_response(payload, places)

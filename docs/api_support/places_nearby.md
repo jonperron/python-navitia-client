@@ -12,23 +12,23 @@ Methods
 
     list_objects_by_region_id_and_path(
         region_id: str, resource_path: str, request: PlacesNearbyRequest
-    ) -> Tuple[Sequence[Place], Pagination]
+    ) -> NavitiaResponse[Place]
         Retrieves places nearby a resource in a coverage (`/coverage/{region_id}/{resource_path}/places_nearby`).
 
     list_objects_by_region_id_and_coordinates(
         region_id: str, lon: float, lat: float, request: PlacesNearbyRequest
-    ) -> Tuple[Sequence[Place], Pagination]
+    ) -> NavitiaResponse[Place]
         Retrieves places nearby coordinates in a coverage (`/coverage/{region_id}/coords/{lon};{lat}/places_nearby`).
 
     list_objects_by_coordinates(
         region_lon: float, region_lat: float, lon: float, lat: float,
         request: PlacesNearbyRequest
-    ) -> Tuple[Sequence[Place], Pagination]
+    ) -> NavitiaResponse[Place]
         Retrieves places nearby coordinates, the region being guessed from coordinates (`/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/places_nearby`).
 
     list_objects_by_object_coordinates_only(
         lon: float, lat: float, request: PlacesNearbyRequest
-    ) -> Tuple[Sequence[Place], Pagination]
+    ) -> NavitiaResponse[Place]
         Retrieves places nearby coordinates only (`/coord/{lon};{lat}/places_nearby`).
 ```
 

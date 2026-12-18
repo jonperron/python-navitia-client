@@ -1,8 +1,6 @@
-from typing import Sequence, Tuple
-
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.access_point import AccessPointRequest
-from navitia_client.entities.response import Pagination
+from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.access_point import AccessPoint
 
 
@@ -22,7 +20,7 @@ class AccessPointsApiClient(ApiBaseClient):
 
     def _get_access_points(
         self, url: str, request: AccessPointRequest
-    ) -> Tuple[Sequence[AccessPoint], Pagination]:
+    ) -> NavitiaResponse[AccessPoint]:
         """Retrieve access points from the Navitia API.
 
         Args:
@@ -30,20 +28,20 @@ class AccessPointsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of AccessPoint objects and Pagination object.
+            A NavitiaResponse of AccessPoint objects.
         """
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
+        payload = results.json()
         access_points = [
-            AccessPoint.from_payload(data) for data in results.json()["access_points"]
+            AccessPoint.from_payload(data) for data in payload["access_points"]
         ]
-        pagination = Pagination.from_payload(results.json()["pagination"])
-        return access_points, pagination
+        return self._build_response(payload, access_points)
 
     def list_access_points(
         self, region_id: str, request: AccessPointRequest
-    ) -> Tuple[Sequence[AccessPoint], Pagination]:
+    ) -> NavitiaResponse[AccessPoint]:
         """List all access points of a region (/coverage/{region_id}/access_points).
 
         Args:
@@ -51,7 +49,7 @@ class AccessPointsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of AccessPoint objects and Pagination object.
+            A NavitiaResponse of AccessPoint objects.
 
         Raises:
             ValueError: If region_id is empty, '.' or '..'.
@@ -61,7 +59,7 @@ class AccessPointsApiClient(ApiBaseClient):
 
     def list_access_points_by_coordinates(
         self, region_lon: float, region_lat: float, request: AccessPointRequest
-    ) -> Tuple[Sequence[AccessPoint], Pagination]:
+    ) -> NavitiaResponse[AccessPoint]:
         """List access points, navitia guesses the region from coordinates
         (/coverage/{lon;lat}/access_points).
 
@@ -71,14 +69,14 @@ class AccessPointsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of AccessPoint objects and Pagination object.
+            A NavitiaResponse of AccessPoint objects.
         """
         url = f"{self.base_navitia_url}/coverage/{_coords(region_lon, region_lat)}/access_points"
         return self._get_access_points(url, request)
 
     def list_access_points_with_resource_path(
         self, region_id: str, resource_path: str, request: AccessPointRequest
-    ) -> Tuple[Sequence[AccessPoint], Pagination]:
+    ) -> NavitiaResponse[AccessPoint]:
         """List access points filtered by a parent resource
         (/coverage/{region_id}/{resource_path}/access_points).
 
@@ -89,7 +87,7 @@ class AccessPointsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of AccessPoint objects and Pagination object.
+            A NavitiaResponse of AccessPoint objects.
 
         Raises:
             ValueError: If a path segment is empty, '.' or '..'.
@@ -104,7 +102,7 @@ class AccessPointsApiClient(ApiBaseClient):
         region_lat: float,
         resource_path: str,
         request: AccessPointRequest,
-    ) -> Tuple[Sequence[AccessPoint], Pagination]:
+    ) -> NavitiaResponse[AccessPoint]:
         """List access points filtered by a parent resource, navitia guesses the
         region from coordinates (/coverage/{lon;lat}/{resource_path}/access_points).
 
@@ -115,7 +113,7 @@ class AccessPointsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of AccessPoint objects and Pagination object.
+            A NavitiaResponse of AccessPoint objects.
 
         Raises:
             ValueError: If a path segment is empty, '.' or '..'.
@@ -126,7 +124,7 @@ class AccessPointsApiClient(ApiBaseClient):
 
     def list_access_points_by_coordinates_only(
         self, lon: float, lat: float, request: AccessPointRequest
-    ) -> Tuple[Sequence[AccessPoint], Pagination]:
+    ) -> NavitiaResponse[AccessPoint]:
         """List access points near coordinates (/coord/{lon;lat}/access_points).
 
         Args:
@@ -135,7 +133,7 @@ class AccessPointsApiClient(ApiBaseClient):
             request: The request object containing query parameters.
 
         Returns:
-            A tuple containing sequences of AccessPoint objects and Pagination object.
+            A NavitiaResponse of AccessPoint objects.
         """
         url = f"{self.base_navitia_url}/coord/{_coords(lon, lat)}/access_points"
         return self._get_access_points(url, request)
