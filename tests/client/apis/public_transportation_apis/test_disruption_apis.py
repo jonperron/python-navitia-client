@@ -35,6 +35,8 @@ def test_list_entity_collection_from_region(
     # Then
     assert len(disruptions) == 3
     assert isinstance(disruptions[0], Disruption)
+    # the endpoint's own result key is not also read as envelope disruptions
+    assert response.disruptions == []
 
 
 @patch.object(DisruptionApiClient, "get_navitia_api")

@@ -77,10 +77,11 @@ class EntityApi(Generic[TEntity], ABC):
             List of entity instances, in a NavitiaResponse.
         """
         query_string = self._generate_filter_query(filters)
-        results = self.get_navitia_api(url + query_string)
-        raw_results = results.json()[entity]
+        payload = self.get_navitia_api(url + query_string).json()
+        # The result key is not envelope: /disruptions would fill both.
+        envelope = {key: value for key, value in payload.items() if key != entity}
         return ApiBaseClient._build_response(
-            results.json(), self._get_entity_from_response(raw_results)
+            envelope, self._get_entity_from_response(payload[entity])
         )
 
     @staticmethod
