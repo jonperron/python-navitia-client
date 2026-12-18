@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0](https://github.com/jonperron/python-navitia-client/compare/4.0.0...4.1.0) (2026-12-18)
+
+
+### Features
+
+* **journeys:** leave coverage-defaulted parameters unset by default ([#158](https://github.com/jonperron/python-navitia-client/issues/158)) ([1e25d8e](https://github.com/jonperron/python-navitia-client/commit/1e25d8e5e3ae241134da0bf75882f81a8d8c31cb))
+
+
+### Documentation
+
+* **journeys:** note that Navitia does not send context.mobility_scenarios ([#157](https://github.com/jonperron/python-navitia-client/issues/157)) ([d6553f8](https://github.com/jonperron/python-navitia-client/commit/d6553f8d44801688b2425bf8a5f948c2efac5721))
+* **readme:** say that a timed-out request raises requests.exceptions.Timeout ([#155](https://github.com/jonperron/python-navitia-client/issues/155)) ([e5758b4](https://github.com/jonperron/python-navitia-client/commit/e5758b4a3e78fd21946277689f0fb05acb4c86d4))
+
 ## [4.0.0](https://github.com/jonperron/python-navitia-client/compare/3.1.0...4.0.0) (2026-12-18)
 
 
