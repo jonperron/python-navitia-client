@@ -6,6 +6,7 @@ from typing import Any, Optional, Sequence
 from navitia_client.entities.response.display_information import DisplayInformation
 from navitia_client.entities.response.link import Link
 from navitia_client.entities.response.path import Path
+from navitia_client.entities.response.pathway import Pathway
 from navitia_client.entities.response.place import Place
 from navitia_client.entities.response.stop_datetime import StopDateTime
 from navitia_client.entities.response.ticket import Fare
@@ -69,6 +70,8 @@ class Section:
     additional_informations_list: Optional[Sequence[SectionAdditionalInformation]] = (
         None
     )
+    # pathways walked to reach or leave the platform (walking sections)
+    vias: Optional[Sequence[Pathway]] = None
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "Section":
@@ -125,6 +128,9 @@ class Section:
             if "base_arrival_date_time" in payload
             else None,
             additional_informations_list=additional_informations,
+            vias=[Pathway.from_payload(data) for data in payload["vias"]]
+            if "vias" in payload
+            else None,
         )
 
 

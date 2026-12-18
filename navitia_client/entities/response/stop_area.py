@@ -6,6 +6,7 @@ from .base_entity import BaseEntity
 from .coord import Coord
 from .administrative_region import AdministrativeRegion
 from .code import Code
+from .pathway import Pathway
 
 
 @dataclass
@@ -58,6 +59,7 @@ class StopPoint(BaseEntity):
     stop_area: Optional[StopArea]
     codes: Optional[Sequence[Code]] = None
     geojson: Optional[dict[str, Any]] = None
+    access_points: Optional[Sequence[Pathway]] = None
 
     @classmethod
     def from_payload(
@@ -88,4 +90,9 @@ class StopPoint(BaseEntity):
             stop_area=stop_area,
             codes=Code.list_from_payload(payload),
             geojson=payload.get("geojson"),
+            access_points=[
+                Pathway.from_payload(data) for data in payload["access_points"]
+            ]
+            if "access_points" in payload
+            else None,
         )
