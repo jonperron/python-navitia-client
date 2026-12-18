@@ -132,8 +132,7 @@ def test_section_skips_unknown_additional_informations() -> None:
     parsed = Section.from_payload(section)
 
     # Then
-    assert parsed.additional_informations == SectionAdditionalInformation.REGULAR
-    assert parsed.additional_informations_list == [SectionAdditionalInformation.REGULAR]
+    assert parsed.additional_informations == [SectionAdditionalInformation.REGULAR]
 
 
 @pytest.mark.parametrize(

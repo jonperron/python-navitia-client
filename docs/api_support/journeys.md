@@ -77,9 +77,10 @@ Response notes
   lists the mobility scenarios applied to the request, if any.
 - `Journey.links`, `type` and `status` default to `[]`, `""` and `""` when absent.
 - `Section` has optional `stop_date_times` (`Sequence[StopDateTime]`),
-  `base_departure_date_time`, `base_arrival_date_time` and
-  `additional_informations_list` (every value; `additional_informations`
-  keeps only the first one), and optional `vias` (`Sequence[Pathway]`, the
-  access points walked through to enter or leave a station).
+  `base_departure_date_time` and `base_arrival_date_time`, and optional
+  `vias` (`Sequence[Pathway]`, the access points walked through to enter or
+  leave a station).
+- `Section.additional_informations` is the full list of values
+  (`Sequence[SectionAdditionalInformation]`), `None` when absent.
 - `StopDateTime.data_freshness` is optional, and `StopDateTime` has an
   optional `stop_point` (`StopPoint`).

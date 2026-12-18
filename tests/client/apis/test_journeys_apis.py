@@ -193,7 +193,7 @@ def test_journey_section_stop_date_times_and_base_date_times() -> None:
     assert waiting_section.base_departure_date_time is None
 
 
-def test_journey_section_additional_informations_list() -> None:
+def test_journey_section_additional_informations() -> None:
     # Given
     payload = _load_journey_payload()
     payload["sections"][1]["additional_informations"] = [
@@ -207,16 +207,12 @@ def test_journey_section_additional_informations_list() -> None:
 
     # Then
     section = journey.sections[1]
-    assert section.additional_informations is (
-        SectionAdditionalInformation.HAS_DATE_TIME_ESTIMATED
-    )
-    assert section.additional_informations_list == [
+    assert section.additional_informations == [
         SectionAdditionalInformation.HAS_DATE_TIME_ESTIMATED,
         SectionAdditionalInformation.ODT_WITH_STOP_TIME,
     ]
-    assert journey.sections[3].additional_informations is None
-    assert journey.sections[3].additional_informations_list == []
-    assert journey.sections[0].additional_informations_list is None
+    assert journey.sections[3].additional_informations == []
+    assert journey.sections[0].additional_informations is None
 
 
 def test_journey_without_links_type_status() -> None:

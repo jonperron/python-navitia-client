@@ -57,7 +57,7 @@ class Section:
     to: Optional[Place]
     links: Sequence[Link]
     display_informations: Optional[DisplayInformation]
-    additional_informations: Optional[SectionAdditionalInformation]
+    additional_informations: Optional[Sequence[SectionAdditionalInformation]]
     geojson: Optional[Any]
     path: Optional[Sequence[Path]]
     transfer_type: Optional[SectionTransferType]
@@ -66,10 +66,6 @@ class Section:
     stop_date_times: Optional[Sequence[StopDateTime]] = None
     base_departure_date_time: Optional[datetime] = None
     base_arrival_date_time: Optional[datetime] = None
-    # every value; `additional_informations` keeps only the first one
-    additional_informations_list: Optional[Sequence[SectionAdditionalInformation]] = (
-        None
-    )
     # pathways walked to reach or leave the platform (walking sections)
     vias: Optional[Sequence[Pathway]] = None
 
@@ -98,9 +94,7 @@ class Section:
             )
             if "display_informations" in payload
             else None,
-            additional_informations=additional_informations[0]
-            if additional_informations
-            else None,
+            additional_informations=additional_informations,
             geojson=payload.get("geojson"),
             path=[Path.from_payload(data) for data in payload["path"]]
             if "path" in payload
@@ -129,7 +123,6 @@ class Section:
             )
             if "base_arrival_date_time" in payload
             else None,
-            additional_informations_list=additional_informations,
             vias=[Pathway.from_payload(data) for data in payload["vias"]]
             if "vias" in payload
             else None,
