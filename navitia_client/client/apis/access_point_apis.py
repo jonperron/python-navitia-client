@@ -1,23 +1,9 @@
 from typing import Sequence, Tuple
-from urllib.parse import quote
 
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.access_point import AccessPointRequest
 from navitia_client.entities.response import Pagination
 from navitia_client.entities.response.access_point import AccessPoint
-
-
-def _encode_path(*segments: str) -> str:
-    """Percent-encode each path segment, '/' included, and join them with '/'.
-
-    Raises:
-        ValueError: If a segment is empty, '.' or '..'.
-    """
-    # quote() leaves "." and ".." as is and requests would collapse them.
-    if any(segment in ("", ".", "..") for segment in segments):
-        raise ValueError("Path segments must not be empty, '.' or '..'")
-    # Keep ':' readable (Navitia ids such as stop_point:SA:1); encode the rest.
-    return "/".join(quote(segment, safe=":") for segment in segments)
 
 
 def _coords(lon: float, lat: float) -> str:
@@ -70,9 +56,7 @@ class AccessPointsApiClient(ApiBaseClient):
         Raises:
             ValueError: If region_id is empty, '.' or '..'.
         """
-        url = (
-            f"{self.base_navitia_url}/coverage/{_encode_path(region_id)}/access_points"
-        )
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/access_points"
         return self._get_access_points(url, request)
 
     def list_access_points_by_coordinates(
@@ -110,7 +94,7 @@ class AccessPointsApiClient(ApiBaseClient):
         Raises:
             ValueError: If a path segment is empty, '.' or '..'.
         """
-        path = _encode_path(region_id, *resource_path.split("/"))
+        path = self._encode_path(region_id, *resource_path.split("/"))
         url = f"{self.base_navitia_url}/coverage/{path}/access_points"
         return self._get_access_points(url, request)
 
@@ -136,7 +120,7 @@ class AccessPointsApiClient(ApiBaseClient):
         Raises:
             ValueError: If a path segment is empty, '.' or '..'.
         """
-        path = _encode_path(*resource_path.split("/"))
+        path = self._encode_path(*resource_path.split("/"))
         url = f"{self.base_navitia_url}/coverage/{_coords(region_lon, region_lat)}/{path}/access_points"
         return self._get_access_points(url, request)
 

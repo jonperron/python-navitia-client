@@ -50,6 +50,7 @@ The library supports the following [APIs](https://doc.navitia.io/#api-catalog):
 | Freefloating nearby                       | ✅           | Not available to all providers               |
 | Access points                             | ✅           |                                              |
 | Direct stop points                        | ✅           | Not available on all coverages               |
+| Mobility scenarios                        | ✅           | Not available on all coverages               |
 
 ## Usage
 

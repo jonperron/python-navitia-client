@@ -1,5 +1,5 @@
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from requests import Response, Session  # type: ignore
 
 from navitia_client.client.exceptions import (
@@ -50,6 +50,19 @@ class ApiBaseClient:
         """
         query = urlencode(filters, doseq=True)
         return f"?{query}" if query else ""
+
+    @staticmethod
+    def _encode_path(*segments: str) -> str:
+        """Percent-encode each path segment, '/' included, and join them with '/'.
+
+        Raises:
+            ValueError: If a segment is empty, '.' or '..'.
+        """
+        # quote() leaves "." and ".." as is and requests would collapse them.
+        if any(segment in ("", ".", "..") for segment in segments):
+            raise ValueError("Path segments must not be empty, '.' or '..'")
+        # Keep ':' readable (Navitia ids such as stop_point:SA:1); encode the rest.
+        return "/".join(quote(segment, safe=":") for segment in segments)
 
     def get_navitia_api(self, endpoint: str) -> Response:
         return self._check_response_for_exception(self.session.get(endpoint))
