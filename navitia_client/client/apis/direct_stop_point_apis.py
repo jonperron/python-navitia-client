@@ -1,4 +1,3 @@
-from navitia_client.client.apis.access_point_apis import _encode_path
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request.direct_stop_point import DirectStopPointRequest
 from navitia_client.entities.response.direct_stop_points import DirectStopPoints
@@ -30,7 +29,7 @@ class DirectStopPointsApiClient(ApiBaseClient):
         Raises:
             ValueError: If region_id is empty, '.' or '..'.
         """
-        url = f"{self.base_navitia_url}/coverage/{_encode_path(region_id)}/direct_stop_points"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/direct_stop_points"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
