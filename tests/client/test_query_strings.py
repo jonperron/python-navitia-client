@@ -473,8 +473,9 @@ def test_pt_ref_nested_path_encodes_segments(client_name: str, collection: str) 
             )
 
     # Then
-    called_url = mock_get_navitia_api.call_args.args[0]
-    assert called_url.startswith(
+    odt_level = "&odt_level=all" if collection == "lines" else ""
+    mock_get_navitia_api.assert_called_once_with(
         "https://api.navitia.io/v1/coverage/my%20region/stop_areas/"
         f"sa:A%26B%2F..%2F%231%3Fx/{collection}?start_page=0&count=10&depth=1"
+        f"&disable_geojson=False&distance=200{odt_level}"
     )
