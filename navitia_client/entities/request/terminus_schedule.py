@@ -19,7 +19,7 @@ class TerminusScheduleRequest(BaseEntityRequest):
     depth : int, optional
         The depth of the search (default is 1).
     items_per_schedule : Optional[int], optional
-        The maximum number of date_times per schedule (default is 1). None
+        The maximum number of date_times per schedule (default is None). None
         omits the parameter, so Navitia applies its own default.
     forbidden_uris : Optional[Sequence[str]], optional
         A list of URIs to exclude from the search (default is None).
@@ -34,7 +34,7 @@ class TerminusScheduleRequest(BaseEntityRequest):
     from_datetime: datetime = field(default_factory=datetime.now)
     duration: int = 86400
     depth: int = 1
-    items_per_schedule: Optional[int] = 1
+    items_per_schedule: Optional[int] = None
     forbidden_uris: Optional[Sequence[str]] = None
     data_freshness: str = "realtime"
     disable_geojson: bool = False

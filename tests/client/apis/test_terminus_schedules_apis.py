@@ -93,7 +93,7 @@ def test_date_times_are_parsed(
 
 
 @patch.object(TerminusSchedulesApiClient, "get_navitia_api")
-def test_items_per_schedule_none_is_not_sent(
+def test_items_per_schedule_default_is_not_sent(
     mock_get_navitia_api: MagicMock, terminus_schedules_apis: TerminusSchedulesApiClient
 ) -> None:
     # Given
@@ -101,7 +101,7 @@ def test_items_per_schedule_none_is_not_sent(
     with open("tests/test_data/terminus_schedules.json", encoding="utf-8") as file:
         mock_response.json.return_value = json.load(file)
     mock_get_navitia_api.return_value = mock_response
-    request = TerminusScheduleRequest(items_per_schedule=None)
+    request = TerminusScheduleRequest()
 
     # When
     terminus_schedules_apis.list_terminus_schedules_by_region_id_and_path(
@@ -110,3 +110,23 @@ def test_items_per_schedule_none_is_not_sent(
 
     # Then
     assert "items_per_schedule" not in mock_get_navitia_api.call_args.args[0]
+
+
+@patch.object(TerminusSchedulesApiClient, "get_navitia_api")
+def test_items_per_schedule_explicit_value_is_sent(
+    mock_get_navitia_api: MagicMock, terminus_schedules_apis: TerminusSchedulesApiClient
+) -> None:
+    # Given
+    mock_response = MagicMock()
+    with open("tests/test_data/terminus_schedules.json", encoding="utf-8") as file:
+        mock_response.json.return_value = json.load(file)
+    mock_get_navitia_api.return_value = mock_response
+    request = TerminusScheduleRequest(items_per_schedule=5)
+
+    # When
+    terminus_schedules_apis.list_terminus_schedules_by_region_id_and_path(
+        region_id="sandbox", resource_path="stop_areas/sa:1", request=request
+    )
+
+    # Then
+    assert "items_per_schedule=5" in mock_get_navitia_api.call_args.args[0]
