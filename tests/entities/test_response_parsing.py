@@ -5,7 +5,13 @@ from typing import Any
 
 import pytest
 
-from navitia_client.entities.response import AccessPoint, Context, Coord, StopPoint
+from navitia_client.entities.response import (
+    AccessPoint,
+    Context,
+    Coord,
+    Disruption,
+    StopPoint,
+)
 from navitia_client.entities.response.arrival import Arrival
 from navitia_client.entities.response.departure import Departure
 from navitia_client.entities.response.poi import POI, POIType
@@ -286,3 +292,14 @@ def test_context_unexpected_mobility_scenarios_shape_gives_none(
 
     assert context.timezone == "Europe/Paris"
     assert context.mobility_scenarios is None
+
+
+def test_disruption_from_payload_prints_nothing(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with open("tests/test_data/disruption.json", encoding="utf-8") as file:
+        payload = json.load(file)["disruptions"][0]
+
+    Disruption.from_payload(payload)
+
+    assert capsys.readouterr().out == ""

@@ -190,7 +190,6 @@ class Disruption:
         cls,
         payload: dict[str, Any],
     ) -> "Disruption":
-        print(payload)
         application_periods = (
             [
                 DisruptionPeriod.from_payload(application_period)
