@@ -84,9 +84,7 @@ class ApiBaseClient:
             results=results,
             pagination=Pagination.from_payload(pagination) if pagination else None,
             context=Context.from_payload(context) if context is not None else None,
-            disruptions=[
-                Disruption.from_payload(data) for data in payload.get("disruptions", [])
-            ],
+            disruptions=_parse_disruptions(payload.get("disruptions") or []),
             links=payload.get("links", []),
         )
 
@@ -117,3 +115,16 @@ class ApiBaseClient:
         return self._check_response_for_exception(
             self.session.get(endpoint, timeout=self.timeout)
         )
+
+
+def _parse_disruptions(raw: Sequence[dict[str, Any]]) -> list[Disruption]:
+    """Parse the envelope disruptions, skipping any one that does not parse."""
+    # Every list endpoint now reads them (journeys, departures...): one
+    # real-time disruption of an unexpected shape must not fail the call.
+    disruptions = []
+    for data in raw:
+        try:
+            disruptions.append(Disruption.from_payload(data))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+    return disruptions

@@ -254,3 +254,20 @@ def test_build_response_keeps_a_present_empty_context() -> None:
     response = ApiBaseClient._build_response({"context": {}}, [])
 
     assert response.context == Context()
+
+
+@pytest.mark.parametrize(
+    "disruptions",
+    [[{"id": "bad", "severity": {}}], [{"id": "bad", "updated_at": "x"}], None],
+)
+def test_build_response_skips_disruptions_it_cannot_parse(disruptions: Any) -> None:
+    with open("tests/test_data/traffic_reports.json", encoding="utf-8") as file:
+        valid = json.load(file)["disruptions"][0]
+    payload = {"disruptions": disruptions and [*disruptions, valid]}
+
+    response = ApiBaseClient._build_response(payload, ["a"])
+
+    assert response.results == ["a"]
+    assert [d.id for d in response.disruptions] == (
+        [valid["id"]] if disruptions else []
+    )
