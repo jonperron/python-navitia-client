@@ -20,8 +20,9 @@ class JourneyApiClient(ApiBaseClient):
             A NavitiaResponse of Journey objects created from the API response.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        journeys = [Journey.from_payload(data) for data in results.json()["journeys"]]
-        return self._build_response(results.json(), journeys)
+        payload = results.json()
+        journeys = [Journey.from_payload(data) for data in payload["journeys"]]
+        return self._build_response(payload, journeys)
 
     def list_journeys(
         self,

@@ -42,9 +42,10 @@ class RouteSchedulesApiClient(ApiBaseClient):
             A NavitiaResponse of RouteSchedule objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["route_schedules"]
+        payload = results.json()
+        raw_results = payload["route_schedules"]
         return self._build_response(
-            results.json(), self._get_route_schedule_object_from_response(raw_results)
+            payload, self._get_route_schedule_object_from_response(raw_results)
         )
 
     def list_route_schedules_by_region_id_and_path(

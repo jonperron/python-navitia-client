@@ -40,9 +40,10 @@ class DepartureApiClient(ApiBaseClient):
             A NavitiaResponse of Departure objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["departures"]
+        payload = results.json()
+        raw_results = payload["departures"]
         return self._build_response(
-            results.json(), self._get_departure_objects_from_response(raw_results)
+            payload, self._get_departure_objects_from_response(raw_results)
         )
 
     def list_departures_by_region_id_and_path(

@@ -37,6 +37,7 @@ def test_list_covered_areas_with_region_id(
     ).results
 
     # Then
+    mock_response.json.assert_called_once()
     assert len(journeys) == 1
     assert isinstance(journeys[0], Journey)
 

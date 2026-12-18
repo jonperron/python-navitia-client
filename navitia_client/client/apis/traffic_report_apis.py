@@ -25,11 +25,11 @@ class TrafficReportsApiClient(ApiBaseClient):
             reference are in its disruptions.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
+        payload = results.json()
         traffic_reports = [
-            TrafficReport.from_payload(data)
-            for data in results.json()["traffic_reports"]
+            TrafficReport.from_payload(data) for data in payload["traffic_reports"]
         ]
-        return self._build_response(results.json(), traffic_reports)
+        return self._build_response(payload, traffic_reports)
 
     def list_traffic_reports(
         self,

@@ -42,9 +42,10 @@ class StopSchedulesApiClient(ApiBaseClient):
             A NavitiaResponse of StopSchedule objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["stop_schedules"]
+        payload = results.json()
+        raw_results = payload["stop_schedules"]
         return self._build_response(
-            results.json(), self._get_stop_schedule_objects_from_response(raw_results)
+            payload, self._get_stop_schedule_objects_from_response(raw_results)
         )
 
     def list_stop_schedules_by_coordinates(

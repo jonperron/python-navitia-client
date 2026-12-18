@@ -44,9 +44,10 @@ class TerminusSchedulesApiClient(ApiBaseClient):
             A NavitiaResponse of TerminusSchedule objects.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
-        raw_results = results.json()["terminus_schedules"]
+        payload = results.json()
+        raw_results = payload["terminus_schedules"]
         return self._build_response(
-            results.json(),
+            payload,
             self._get_terminus_schedule_objects_from_response(raw_results),
         )
 

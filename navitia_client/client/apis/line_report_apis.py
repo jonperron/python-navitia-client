@@ -23,10 +23,11 @@ class LineReportsApiClient(ApiBaseClient):
             reference are in its disruptions.
         """
         results = self.get_navitia_api(url + self._generate_filter_query(filters))
+        payload = results.json()
         line_reports = [
-            LineReport.from_payload(data) for data in results.json()["line_reports"]
+            LineReport.from_payload(data) for data in payload["line_reports"]
         ]
-        return self._build_response(results.json(), line_reports)
+        return self._build_response(payload, line_reports)
 
     def list_line_reports(
         self,
