@@ -1,15 +1,14 @@
 from dataclasses import dataclass
 from typing import Any, Dict
 
-from .base_entity_request import BaseEntityRequest
-
 
 @dataclass
-class DirectStopPointRequest(BaseEntityRequest):
+class DirectStopPointRequest:
     """
     Request class for Direct Stop Points queries.
 
-    The endpoint is not paginated: count and start_page are not sent.
+    The endpoint is not paginated: unlike the other requests, this one has no
+    count or start_page.
 
     Attributes
     ----------

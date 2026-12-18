@@ -17,6 +17,6 @@ Methods:
 
 ```
 
-`DirectStopPointRequest` fields: `stop_point_id: str`, `line_id: str` (both required). `start_page` and `count` are inherited from `BaseEntityRequest` but not sent: the endpoint is not paginated.
+`DirectStopPointRequest` fields: `stop_point_id: str`, `line_id: str` (both required). There is no `count` or `start_page`: the endpoint is not paginated.
 
 `DirectStopPoints` fields: `from_stop_point_id: str`, `accessible_stop_point_ids: Sequence[str]`.
