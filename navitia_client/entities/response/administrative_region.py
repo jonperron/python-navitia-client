@@ -7,6 +7,7 @@ from .coord import Coord
 
 @dataclass
 class Region(BaseEntity):
+    name: Optional[str]  # ty: ignore[incompatible-attribute-override]
     dataset_created_at: Optional[datetime]
     end_production_date: Optional[datetime]
     last_load_at: Optional[datetime]
@@ -19,7 +20,7 @@ class Region(BaseEntity):
         return cls(
             id=payload["id"],
             # name is absent from some regions (doc.navitia.io /coverage/sandbox)
-            name=payload.get("name", ""),
+            name=payload.get("name"),
             dataset_created_at=datetime.fromisoformat(payload["dataset_created_at"])
             if "dataset_created_at" in payload
             else None,

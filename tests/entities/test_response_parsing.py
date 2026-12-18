@@ -12,6 +12,7 @@ from navitia_client.entities.response.poi import POI, POIType
 from navitia_client.entities.response.pt_datetime import PTDatetime
 from navitia_client.entities.response.traffic_report import TrafficReport
 from navitia_client.entities.response.address import Address
+from navitia_client.entities.response.administrative_region import Region
 from navitia_client.entities.response.free_floating import FreeFloating
 from navitia_client.entities.response.journey import (
     Section,
@@ -240,3 +241,14 @@ def test_poi_with_empty_coord_raises() -> None:
     # When / Then
     with pytest.raises(KeyError):
         POI.from_payload(payload)
+
+
+def test_region_without_name_has_none_name() -> None:
+    # Given
+    payload = {"id": "sandbox"}
+
+    # When
+    region = Region.from_payload(payload)
+
+    # Then
+    assert region.name is None

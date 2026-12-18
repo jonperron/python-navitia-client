@@ -157,7 +157,7 @@ def test_get_region_by_id_doc_example(
 
     # Then
     assert regions[0].id == "sandbox"
-    assert regions[0].name == ""
+    assert regions[0].name is None
     assert regions[0].shape is None
     assert regions[0].status == "running"
     assert regions[0].start_production_date == datetime(2016, 1, 1)
