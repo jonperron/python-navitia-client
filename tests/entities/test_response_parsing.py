@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from navitia_client.entities.response import AccessPoint, Coord, StopPoint
+from navitia_client.entities.response import AccessPoint, Context, Coord, StopPoint
 from navitia_client.entities.response.arrival import Arrival
 from navitia_client.entities.response.departure import Departure
 from navitia_client.entities.response.poi import POI, POIType
@@ -252,3 +252,37 @@ def test_region_without_name_has_none_name() -> None:
 
     # Then
     assert region.name is None
+
+
+def test_context_from_payload_parses_mobility_scenarios() -> None:
+    with open("tests/test_data/journeys.json", encoding="utf-8") as file:
+        payload = json.load(file)["context"]
+    with open("tests/test_data/mobility_scenarios.json", encoding="utf-8") as file:
+        payload["mobility_scenarios"] = json.load(file)
+
+    context = Context.from_payload(payload)
+
+    assert context.timezone == "Europe/Paris"
+    assert context.current_datetime == datetime(2024, 5, 22, 18, 19, 35)
+    assert context.car_direct_path == payload["car_direct_path"]
+    assert context.mobility_scenarios is not None
+    assert [s.id for s in context.mobility_scenarios] == ["id:shape_name"]
+
+
+def test_context_from_empty_payload() -> None:
+    assert Context.from_payload({}) == Context()
+
+
+@pytest.mark.parametrize(
+    "mobility_scenarios",
+    [[{"name": "Stade de France"}], {"id:1": {"name": "no shape"}}, "foo"],
+)
+def test_context_unexpected_mobility_scenarios_shape_gives_none(
+    mobility_scenarios: object,
+) -> None:
+    context = Context.from_payload(
+        {"timezone": "Europe/Paris", "mobility_scenarios": mobility_scenarios}
+    )
+
+    assert context.timezone == "Europe/Paris"
+    assert context.mobility_scenarios is None

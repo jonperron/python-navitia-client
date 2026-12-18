@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Sequence, TypeVar
 from urllib.parse import quote, urlencode
 from requests import Response, Session
 
@@ -10,6 +10,14 @@ from navitia_client.client.exceptions import (
     NavitiaUnknownObjectError,
     NavitiaUnableToParseError,
 )
+from navitia_client.entities.response import (
+    Context,
+    Disruption,
+    NavitiaResponse,
+    Pagination,
+)
+
+T = TypeVar("T")
 
 DEFAULT_TIMEOUT = 30.0
 """Default HTTP timeout in seconds; pass timeout=None to wait forever."""
@@ -63,6 +71,24 @@ class ApiBaseClient:
                 raise NavitiaForbiddenAccessError(error_message)
 
         return response
+
+    @staticmethod
+    def _build_response(
+        payload: dict[str, Any], results: Sequence[T]
+    ) -> NavitiaResponse[T]:
+        """Wrap results with the optional top-level pagination, context,
+        disruptions and links of the payload."""
+        pagination = payload.get("pagination")
+        context = payload.get("context")
+        return NavitiaResponse(
+            results=results,
+            pagination=Pagination.from_payload(pagination) if pagination else None,
+            context=Context.from_payload(context) if context else None,
+            disruptions=[
+                Disruption.from_payload(data) for data in payload.get("disruptions", [])
+            ],
+            links=payload.get("links", []),
+        )
 
     @staticmethod
     def _generate_filter_query(filters: dict[str, Any]) -> str:

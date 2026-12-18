@@ -1,9 +1,11 @@
+import json
 from typing import Any
 
 import pytest
 from requests import Response
 from navitia_client.client.apis.api_base_client import ApiBaseClient
 from unittest.mock import patch
+
 
 from navitia_client.client.exceptions import (
     NavitiaAccessTokenMissingError,
@@ -215,3 +217,33 @@ def test_encode_path_keeps_navitia_coordinates(api_base_client: ApiBaseClient) -
     assert api_base_client._encode_path("2.37;48.84", "stop_area:A B") == (
         "2.37;48.84/stop_area:A%20B"
     )
+
+
+def test_build_response_reads_the_envelope() -> None:
+    with open("tests/test_data/traffic_reports.json", encoding="utf-8") as file:
+        payload = json.load(file)
+    payload["links"] = [{"href": "https://x/{id}", "rel": "lines", "templated": True}]
+    payload["context"] = {"timezone": "Europe/Paris"}
+
+    response = ApiBaseClient._build_response(payload, ["a"])
+
+    assert response.results == ["a"]
+    assert response.pagination is not None
+    assert response.pagination.total_result == payload["pagination"]["total_result"]
+    assert [d.id for d in response.disruptions] == [
+        d["id"] for d in payload["disruptions"]
+    ]
+    assert response.links == payload["links"]
+    assert response.context is not None
+    assert response.context.timezone == "Europe/Paris"
+    assert response.context.current_datetime is None
+    assert response.context.mobility_scenarios is None
+
+
+def test_build_response_without_envelope() -> None:
+    response = ApiBaseClient._build_response({}, [])
+
+    assert response.pagination is None
+    assert response.context is None
+    assert response.disruptions == []
+    assert response.links == []

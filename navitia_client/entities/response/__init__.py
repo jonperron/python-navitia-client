@@ -16,6 +16,7 @@ from .equipment_reports import EquipmentReports
 from .journey import Journey, ParkMode
 from .line_and_route import Line, Route
 from .mobility_scenario import MobilityEvent, MobilityScenario
+from .navitia_response import NavitiaResponse
 from .network import Network
 from .note import Note
 from .pagination import Pagination
