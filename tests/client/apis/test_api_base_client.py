@@ -7,6 +7,7 @@ from navitia_client.client.apis.api_base_client import ApiBaseClient
 from unittest.mock import patch
 
 
+from navitia_client.entities.response import Context
 from navitia_client.client.exceptions import (
     NavitiaAccessTokenMissingError,
     NavitiaError,
@@ -247,3 +248,9 @@ def test_build_response_without_envelope() -> None:
     assert response.context is None
     assert response.disruptions == []
     assert response.links == []
+
+
+def test_build_response_keeps_a_present_empty_context() -> None:
+    response = ApiBaseClient._build_response({"context": {}}, [])
+
+    assert response.context == Context()

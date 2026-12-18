@@ -83,7 +83,7 @@ class ApiBaseClient:
         return NavitiaResponse(
             results=results,
             pagination=Pagination.from_payload(pagination) if pagination else None,
-            context=Context.from_payload(context) if context else None,
+            context=Context.from_payload(context) if context is not None else None,
             disruptions=[
                 Disruption.from_payload(data) for data in payload.get("disruptions", [])
             ],
