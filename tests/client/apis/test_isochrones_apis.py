@@ -67,9 +67,23 @@ def test_isochrone_request_needs_from_or_to() -> None:
         IsochroneRequest()
 
 
-def test_isochrone_request_keeps_accepting_from_and_to() -> None:
-    filters = IsochroneRequest(from_="foo", to="bar").to_filters()
-    assert (filters["from"], filters["to"]) == ("foo", "bar")
+def test_isochrone_request_rejects_both_from_and_to() -> None:
+    with pytest.raises(ValueError, match="not both"):
+        IsochroneRequest(from_="foo", to="bar")
+
+
+def test_isochrone_request_rechecks_both_set_when_building_filters() -> None:
+    request = IsochroneRequest(from_="foo")
+    request.to = "bar"
+    with pytest.raises(ValueError, match="not both"):
+        request.to_filters()
+
+
+def test_isochrone_request_accepts_only_from_or_only_to() -> None:
+    from_filters = IsochroneRequest(from_="foo").to_filters()
+    to_filters = IsochroneRequest(to="bar").to_filters()
+    assert from_filters["from"] == "foo" and "to" not in from_filters
+    assert to_filters["to"] == "bar" and "from" not in to_filters
 
 
 def test_isochrone_parses_minimal_payload_with_to() -> None:

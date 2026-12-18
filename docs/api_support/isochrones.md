@@ -19,9 +19,8 @@ Methods
 
 Request object: `navitia_client.entities.request.isochrone.IsochroneRequest`
 
-At least one of `from_` ("departure after" isochrone) or `to` ("arrival before"
-isochrone) is required; otherwise `ValueError` is raised. If both are set, both
-are sent and Navitia ignores `to`.
+Exactly one of `from_` ("departure after" isochrone) or `to` ("arrival before"
+isochrone) is required; setting neither or both raises `ValueError`.
 
 ```python
 

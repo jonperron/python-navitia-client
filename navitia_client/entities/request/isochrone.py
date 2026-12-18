@@ -13,14 +13,14 @@ class IsochroneRequest(BaseEntityRequest):
     Attributes
     ----------
     from_ : Optional[str], optional
-        The departure point, for a "departure after" isochrone. At least one
+        The departure point, for a "departure after" isochrone. Exactly one
         of `from_` or `to` is required.
     start_datetime : datetime, optional
         The starting date and time for the isochrone calculation (default is datetime.now()).
     boundary_duration : Sequence[int], optional
         List of durations in seconds defining the isochrones boundaries (default is empty list).
     to : Optional[str], optional
-        The arrival point, for an "arrival before" isochrone. At least one
+        The arrival point, for an "arrival before" isochrone. Exactly one
         of `from_` or `to` is required.
     forbidden_uris : Optional[Sequence[str]], optional
         Public transport objects to avoid: lines, modes, networks, etc.
@@ -45,9 +45,10 @@ class IsochroneRequest(BaseEntityRequest):
     forbidden_uris: Optional[Sequence[str]] = None
 
     def __post_init__(self) -> None:
-        # Navitia ignores `to` when `from` is set; both stay allowed for old callers.
         if self.from_ is None and self.to is None:
             raise ValueError("IsochroneRequest needs 'from_' or 'to'")
+        if self.from_ is not None and self.to is not None:
+            raise ValueError("IsochroneRequest takes 'from_' or 'to', not both")
 
     def to_filters(self) -> Dict[str, Any]:
         """
