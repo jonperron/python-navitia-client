@@ -1,5 +1,6 @@
 import copy
 import json
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -197,8 +198,8 @@ def test_pt_datetime_maps_date_time_and_base_date_time() -> None:
     parsed = PTDatetime.from_payload(payload)
 
     # Then
-    assert parsed.date_time is not None and parsed.date_time.minute == 25
-    assert parsed.base_date_time is not None and parsed.base_date_time.minute == 22
+    assert parsed.date_time == datetime(2024, 5, 10, 12, 25)
+    assert parsed.base_date_time == datetime(2024, 5, 10, 12, 22)
     assert parsed.data_freshness == "realtime"
 
 
@@ -229,3 +230,13 @@ def test_poi_defaults_optional_fields_to_none() -> None:
     assert poi.stands is None
     assert poi.coord is None
     assert poi.administrative_regions is None
+
+
+def test_poi_with_empty_coord_raises() -> None:
+    # Given: a non-null coord always carries lon and lat
+    payload = {"id": "poi:1", "name": "M", "label": "M", "coord": {}}
+    payload["poi_type"] = {"id": "t", "name": "t"}
+
+    # When / Then
+    with pytest.raises(KeyError):
+        POI.from_payload(payload)

@@ -40,7 +40,7 @@ class POI(BaseEntity):
             if stands
             else None,
             coord=Coord.from_payload(payload["coord"])
-            if payload.get("coord")
+            if payload.get("coord") is not None
             else None,
             administrative_regions=[
                 AdministrativeRegion.from_payload(region)
