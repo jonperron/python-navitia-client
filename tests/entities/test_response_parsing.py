@@ -238,14 +238,16 @@ def test_poi_defaults_optional_fields_to_none() -> None:
     assert poi.administrative_regions is None
 
 
-def test_poi_with_empty_coord_raises() -> None:
-    # Given: a non-null coord always carries lon and lat
+def test_poi_with_empty_coord_has_none_coord() -> None:
+    # Given: same rule as the other entities, an empty coord means no coord
     payload = {"id": "poi:1", "name": "M", "label": "M", "coord": {}}
     payload["poi_type"] = {"id": "t", "name": "t"}
 
-    # When / Then
-    with pytest.raises(KeyError):
-        POI.from_payload(payload)
+    # When
+    poi = POI.from_payload(payload)
+
+    # Then
+    assert poi.coord is None
 
 
 def test_region_without_name_has_none_name() -> None:
