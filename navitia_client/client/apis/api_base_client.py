@@ -85,7 +85,7 @@ class ApiBaseClient:
             pagination=Pagination.from_payload(pagination) if pagination else None,
             context=Context.from_payload(context) if context is not None else None,
             disruptions=_parse_disruptions(payload.get("disruptions") or []),
-            links=payload.get("links", []),
+            links=payload.get("links") or [],
         )
 
     @staticmethod

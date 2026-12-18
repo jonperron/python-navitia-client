@@ -271,3 +271,7 @@ def test_build_response_skips_disruptions_it_cannot_parse(disruptions: Any) -> N
     assert [d.id for d in response.disruptions] == (
         [valid["id"]] if disruptions else []
     )
+
+
+def test_build_response_treats_null_links_as_empty() -> None:
+    assert ApiBaseClient._build_response({"links": None}, []).links == []
