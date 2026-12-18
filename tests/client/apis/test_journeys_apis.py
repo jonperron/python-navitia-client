@@ -241,12 +241,17 @@ def test_list_journeys_returns_context_and_disruptions(
         payload = json.load(file)
     with open("tests/test_data/mobility_scenarios.json", encoding="utf-8") as file:
         payload["context"]["mobility_scenarios"] = json.load(file)
+    with open("tests/test_data/disruption.json", encoding="utf-8") as file:
+        payload["disruptions"] = json.load(file)["disruptions"]
     mock_get_navitia_api.return_value.json.return_value = payload
 
     response = journeys_apis.list_journeys(JourneyRequest(from_="foo"))
 
     assert response.pagination is None
-    assert len(response.disruptions) == len(payload["disruptions"])
+    assert [d.id for d in response.disruptions] == [
+        d["id"] for d in payload["disruptions"]
+    ]
+    assert response.disruptions
     assert response.context is not None
     assert response.context.timezone == "Europe/Paris"
     assert response.context.current_datetime == datetime(2024, 5, 22, 18, 19, 35)
