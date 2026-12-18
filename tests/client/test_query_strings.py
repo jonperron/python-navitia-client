@@ -173,7 +173,7 @@ CASES = [
         "list_journeys_with_region_id",
         ("sandbox",),
         lambda: request.JourneyRequest(from_="2.37;48.84", datetime_=DT),
-        "https://api.navitia.io/v1/coverage/sandbox/journeys?datetime=2026-01-02T03%3A04%3A05&datetime_represents=departure&depth=1&max_duration_to_pt=1800&walking_speed=1.12&bike_speed=4.1&bss_speed=4.1&car_speed=16.8&max_nb_transfers=10&min_nb_transfers=0&max_duration=86400&wheelchair=False&direct_path=indifferent&debug=False&free_radius_from=0&free_radius_to=0&timeframe_duration=0&is_journey_schedules=False&park_mode=none&from=2.37%3B48.84",
+        "https://api.navitia.io/v1/coverage/sandbox/journeys?datetime=2026-01-02T03%3A04%3A05&datetime_represents=departure&depth=1&min_nb_transfers=0&direct_path=indifferent&debug=False&free_radius_from=0&free_radius_to=0&timeframe_duration=0&is_journey_schedules=False&park_mode=none&from=2.37%3B48.84",
     ),
     (
         "places",
@@ -760,6 +760,15 @@ JOURNEY_UNSET_BY_DEFAULT = (
     "min_nb_journeys",
     "max_nb_journeys",
     "count",
+    # Navitia fills these from the coverage settings or the traveler_type profile.
+    "max_duration_to_pt",
+    "walking_speed",
+    "bike_speed",
+    "bss_speed",
+    "car_speed",
+    "max_nb_transfers",
+    "max_duration",
+    "wheelchair",
 )
 
 
@@ -794,6 +803,14 @@ def test_journeys_send_navitia_defaulted_fields_when_set() -> None:
             min_nb_journeys=2,
             max_nb_journeys=5,
             count=3,
+            max_duration_to_pt=600,
+            walking_speed=1.5,
+            bike_speed=5.0,
+            bss_speed=4.5,
+            car_speed=11.11,
+            max_nb_transfers=2,
+            max_duration=3600,
+            wheelchair=True,
         )
     )
 
@@ -805,4 +822,22 @@ def test_journeys_send_navitia_defaulted_fields_when_set() -> None:
         "min_nb_journeys": ["2"],
         "max_nb_journeys": ["5"],
         "count": ["3"],
+        "max_duration_to_pt": ["600"],
+        "walking_speed": ["1.5"],
+        "bike_speed": ["5.0"],
+        "bss_speed": ["4.5"],
+        "car_speed": ["11.11"],
+        "max_nb_transfers": ["2"],
+        "max_duration": ["3600"],
+        "wheelchair": ["True"],
     }
+
+
+def test_journeys_send_wheelchair_false_when_set() -> None:
+    # Given / When
+    query = _journeys_query(
+        request.JourneyRequest(from_="a", datetime_=DT, wheelchair=False)
+    )
+
+    # Then: an explicit False still overrides traveler_type=wheelchair
+    assert query["wheelchair"] == ["False"]
