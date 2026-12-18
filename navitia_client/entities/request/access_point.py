@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Sequence
 
 from .base_entity_request import BaseEntityRequest
@@ -17,11 +17,15 @@ class AccessPointRequest(BaseEntityRequest):
         A filter to refine your request (default is None).
     forbidden_uris : Optional[Sequence[str]], optional
         If you want to avoid lines, modes, networks, etc (default is None).
+    count : int, optional
+        Elements per page (default is 25, as in the Navitia doc).
     """
 
     depth: int = 1
     filter: Optional[str] = None
     forbidden_uris: Optional[Sequence[str]] = None
+    # Navitia's documented default for this endpoint is 25, not the base 10.
+    count: int = field(default=25, kw_only=True)
 
     def to_filters(self) -> Dict[str, Any]:
         """

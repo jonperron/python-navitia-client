@@ -81,35 +81,35 @@ CASES = [
         "list_access_points",
         ("sandbox",),
         lambda: request.AccessPointRequest(filter="line.code=A&B", forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/sandbox/access_points?count=10&depth=1&start_page=0&filter=line.code%3DA%26B&forbidden_uris%5B%5D=line%3AA%26B",
+        "https://api.navitia.io/v1/coverage/sandbox/access_points?count=25&depth=1&start_page=0&filter=line.code%3DA%26B&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "access_points",
         "list_access_points_by_coordinates",
         (2.37, 48.84),
         lambda: request.AccessPointRequest(depth=2),
-        "https://api.navitia.io/v1/coverage/2.37;48.84/access_points?count=10&depth=2&start_page=0",
+        "https://api.navitia.io/v1/coverage/2.37;48.84/access_points?count=25&depth=2&start_page=0",
     ),
     (
         "access_points",
         "list_access_points_with_resource_path",
         ("sandbox", "stop_points/sp:A B#1"),
         lambda: request.AccessPointRequest(),
-        "https://api.navitia.io/v1/coverage/sandbox/stop_points/sp:A%20B%231/access_points?count=10&depth=1&start_page=0",
+        "https://api.navitia.io/v1/coverage/sandbox/stop_points/sp:A%20B%231/access_points?count=25&depth=1&start_page=0",
     ),
     (
         "access_points",
         "list_access_points_by_coordinates_with_resource_path",
         (2.37, 48.84, "lines/line:A?B"),
         lambda: request.AccessPointRequest(),
-        "https://api.navitia.io/v1/coverage/2.37;48.84/lines/line:A%3FB/access_points?count=10&depth=1&start_page=0",
+        "https://api.navitia.io/v1/coverage/2.37;48.84/lines/line:A%3FB/access_points?count=25&depth=1&start_page=0",
     ),
     (
         "access_points",
         "list_access_points_by_coordinates_only",
         (2.37, 48.84),
         lambda: request.AccessPointRequest(),
-        "https://api.navitia.io/v1/coord/2.37;48.84/access_points?count=10&depth=1&start_page=0",
+        "https://api.navitia.io/v1/coord/2.37;48.84/access_points?count=25&depth=1&start_page=0",
     ),
     (
         "direct_stop_points",
@@ -174,20 +174,6 @@ CASES = [
         ("sandbox",),
         lambda: request.JourneyRequest(from_="2.37;48.84", datetime_=DT),
         "https://api.navitia.io/v1/coverage/sandbox/journeys?datetime=2026-01-02T03%3A04%3A05&datetime_represents=departure&depth=1&max_duration_to_pt=1800&walking_speed=1.12&bike_speed=4.1&bss_speed=4.1&car_speed=16.8&max_nb_transfers=10&min_nb_transfers=0&max_duration=86400&wheelchair=False&direct_path=indifferent&debug=False&free_radius_from=0&free_radius_to=0&timeframe_duration=0&is_journey_schedules=False&park_mode=none&from=2.37%3B48.84",
-    ),
-    (
-        "line_reports",
-        "list_line_reports",
-        (),
-        lambda: request.LineReportRequest(forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/None/line_reports?count=10&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
-    ),
-    (
-        "traffic_reports",
-        "list_traffic_reports",
-        (),
-        lambda: request.TrafficReportRequest(forbidden_uris=FU),
-        "https://api.navitia.io/v1/coverage/None/traffic_reports?count=10&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
     ),
     (
         "places",
@@ -378,6 +364,64 @@ def test_client_sends_encoded_query(
 
     # Then
     mock_get_navitia_api.assert_called_once_with(expected_url)
+
+
+# Reports take the request first, then the region: called by keyword here.
+@pytest.mark.parametrize(
+    "client_name, method, build_request, expected_url",
+    [
+        (
+            "line_reports",
+            "list_line_reports",
+            lambda: request.LineReportRequest(forbidden_uris=FU),
+            "https://api.navitia.io/v1/coverage/sandbox/line_reports?count=25&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
+        ),
+        (
+            "traffic_reports",
+            "list_traffic_reports",
+            lambda: request.TrafficReportRequest(forbidden_uris=FU),
+            "https://api.navitia.io/v1/coverage/sandbox/traffic_reports?count=10&depth=1&forbidden_uris%5B%5D=line%3AA%26B",
+        ),
+    ],
+)
+def test_report_clients_send_region_and_doc_count(
+    client_name: str,
+    method: str,
+    build_request: Callable[[], Any],
+    expected_url: str,
+) -> None:
+    # Given
+    client = getattr(NavitiaClient(auth_token="foobar"), client_name)
+
+    # When: stop right after the request is built, before parsing
+    with patch.object(
+        type(client), "get_navitia_api", side_effect=RuntimeError
+    ) as mock_get_navitia_api:
+        with pytest.raises(RuntimeError):
+            getattr(client, method)(request=build_request(), region_id="sandbox")
+
+    # Then
+    mock_get_navitia_api.assert_called_once_with(expected_url)
+
+
+@pytest.mark.parametrize(
+    "client_name, method, build_request",
+    [
+        ("line_reports", "list_line_reports", request.LineReportRequest),
+        ("traffic_reports", "list_traffic_reports", request.TrafficReportRequest),
+    ],
+)
+def test_report_clients_require_region_id(
+    client_name: str, method: str, build_request: Callable[[], Any]
+) -> None:
+    # Given
+    client = getattr(NavitiaClient(auth_token="foobar"), client_name)
+
+    # When / Then: no request reaches /coverage/None
+    with patch.object(type(client), "get_navitia_api") as mock_get_navitia_api:
+        with pytest.raises(TypeError, match="region_id"):
+            getattr(client, method)(build_request())
+    mock_get_navitia_api.assert_not_called()
 
 
 @pytest.mark.parametrize(

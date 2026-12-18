@@ -12,7 +12,7 @@ Methods
 
     list_traffic_reports(
         request: TrafficReportRequest,
-        region_id: Optional[str] = None,
+        region_id: str,
         resource_path: Optional[str] = None,
     ) -> NavitiaResponse[TrafficReport]
         Retrieves traffic reports for a region (`/coverage/{region_id}/traffic_reports`), or for a resource

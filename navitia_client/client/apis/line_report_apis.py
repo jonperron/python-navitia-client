@@ -32,24 +32,23 @@ class LineReportsApiClient(ApiBaseClient):
     def list_line_reports(
         self,
         request: LineReportRequest,
-        region_id: Optional[str] = None,
+        region_id: str,
         resource_path: Optional[str] = None,
     ) -> NavitiaResponse[LineReport]:
         """List line reports based on specified criteria.
 
         Args:
             request: The request object containing query parameters.
-            region_id: The ID of the region for which to fetch line reports, by default None.
+            region_id: The ID of the region for which to fetch line reports.
             resource_path: The resource path for line reports, by default None.
 
         Returns:
             A NavitiaResponse of LineReport objects; the disruptions they
             reference are in its disruptions.
         """
-        # shortcut: region_id None still sends /coverage/None as before; phase 5.
         if resource_path:
-            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(str(region_id), *self._split_resource_path(resource_path))}/line_reports"
+            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *self._split_resource_path(resource_path))}/line_reports"
         else:
-            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(str(region_id))}/line_reports"
+            request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/line_reports"
 
         return self._get_line_reports(request_url, request.to_filters())
