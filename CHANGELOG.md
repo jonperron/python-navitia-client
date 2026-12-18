@@ -5,6 +5,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0](https://github.com/jonperron/python-navitia-client/compare/3.1.0...4.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **journeys:** Section.additional_informations is now a list. Replace `section.additional_informations_list` with `section.additional_informations`, and replace uses of the former single value with `section.additional_informations[0]` (guarding for None/empty).
+* **reports:** pass region_id to LineReportsApiClient.list_line_reports and TrafficReportsApiClient.list_traffic_reports (a call without it now raises TypeError). LineReportRequest() and AccessPointRequest() now send count=25; pass count=10 to keep the old page size.
+* **client:** a resource_path such as "/lines/l1/" no longer raises ValueError; it is sent as "lines/l1". Code that relied on the ValueError to reject such paths must check them itself.
+* **isochrones:** IsochroneRequest(from_=..., to=...) now raises ValueError. Pass only `from_` for a "departure after" isochrone or only `to` for an "arrival before" one.
+* **client:** these list methods no longer return a bare sequence or a tuple. Replace `journeys = client.journeys.list_journeys(...)` with `client.journeys.list_journeys(...).results`; line/traffic reports: read `response.results` and `response.disruptions` instead of the tuple items.
+* **client:** these list methods no longer return a bare sequence or a (results, pagination) tuple. Replace `items, pagination = client.coverage.list_covered_areas(...)` with `response = ...` and read `response.results` and `response.pagination`.
+* **client:** the PT referential list methods no longer return a (results, pagination) tuple. Replace `items, pagination = client.lines.list_entity_collection_from_region(...)` with `response = ...` and read `response.results` and `response.pagination`.
+* **client:** Context fields are now Optional and default to None, since Navitia omits the keys it has no value for. Code that relied on them always being set must handle None.
+* **inverted-geocoding:** navitia_client.entities.request.InvertedGeocodingRequest no longer exists. Pass the parameters to InvertedGeocodingApiClient methods directly.
+* **direct-stop-points:** DirectStopPointRequest no longer accepts count or start_page, and is no longer a BaseEntityRequest subclass. Drop those arguments from calls; they had no effect.
+* **journeys:** a default JourneyRequest no longer sends traveler_type, data_freshness=realtime, language=en-GB, min_nb_journeys=1, max_nb_journeys=1 or count=10. Navitia now applies its own defaults (base_schedule data, fr-FR guidance, its own journey count). Pass data_freshness="realtime", language="en-GB", traveler_type="standard", min/max_nb_journeys or count explicitly to keep the previous behaviour. JourneyRequest.count is now Optional[int].
+* **schedules:** schedule requests no longer send items_per_schedule=1 by default. Pass items_per_schedule=1 explicitly to keep the previous behaviour.
+* **client:** requests now time out after 30 seconds by default and raise requests.exceptions.Timeout. Pass timeout=None to NavitiaClient (or ApiBaseClient/RawClient) to restore the previous wait-forever behaviour, or pass a larger value for slow endpoints.
+* **line-reports:** LineReport.pt_objets is renamed to LineReport.pt_objects, with no alias. Replace every access to .pt_objets with .pt_objects.
+* **coverage:** Region.name is None, not "", when Navitia sends no name. Callers that test `region.name == ""` must test `region.name is None`.
+
+### Features
+
+* **client:** add the NavitiaResponse envelope for list endpoints ([#144](https://github.com/jonperron/python-navitia-client/issues/144)) ([18f9e81](https://github.com/jonperron/python-navitia-client/commit/18f9e81fbd4b1b80f3f4277a4e65c2e47dc9d48d))
+* **client:** default the HTTP timeout to 30 seconds ([#143](https://github.com/jonperron/python-navitia-client/issues/143)) ([ecff292](https://github.com/jonperron/python-navitia-client/commit/ecff292a440bc8ade89cab4931084235de5c21b1))
+* **client:** return a NavitiaResponse from journeys and schedules ([#148](https://github.com/jonperron/python-navitia-client/issues/148)) ([718dd31](https://github.com/jonperron/python-navitia-client/commit/718dd31032cb5c89600a82added4dfad89ba788c))
+* **client:** return a NavitiaResponse from places and coverage clients ([#147](https://github.com/jonperron/python-navitia-client/issues/147)) ([48d5cec](https://github.com/jonperron/python-navitia-client/commit/48d5cec8237b0372c08ccf6feaced4ac495369e7))
+* **client:** return a NavitiaResponse from PT referential clients ([#146](https://github.com/jonperron/python-navitia-client/issues/146)) ([404bd34](https://github.com/jonperron/python-navitia-client/commit/404bd3439d176fa59003c41869ad450fcf583b2f))
+* **client:** strip leading and trailing slashes from resource_path ([#150](https://github.com/jonperron/python-navitia-client/issues/150)) ([3039df2](https://github.com/jonperron/python-navitia-client/commit/3039df25dc1f349fcc6d2650d899eced6f217fa5))
+* **direct-stop-points:** drop the ignored count and start_page parameters ([#140](https://github.com/jonperron/python-navitia-client/issues/140)) ([63d3a54](https://github.com/jonperron/python-navitia-client/commit/63d3a5451aa1eafc71353f7ad98eeaf755c60505))
+* **isochrones:** reject a request with both from_ and to ([#137](https://github.com/jonperron/python-navitia-client/issues/137)) ([80f6ed7](https://github.com/jonperron/python-navitia-client/commit/80f6ed782c9c8e1d1c76dbab2baeed0a98c14b9a))
+* **journeys:** align journey request defaults with the Navitia doc ([#142](https://github.com/jonperron/python-navitia-client/issues/142)) ([efd6697](https://github.com/jonperron/python-navitia-client/commit/efd66976a2813f8dcadbe052f4610ba345230047))
+* **journeys:** make Section.additional_informations the full list ([#139](https://github.com/jonperron/python-navitia-client/issues/139)) ([8206db4](https://github.com/jonperron/python-navitia-client/commit/8206db4e986fa20b074abfc213237219a2ddff04))
+* **reports:** require region_id and use per-endpoint count defaults ([#151](https://github.com/jonperron/python-navitia-client/issues/151)) ([a661f75](https://github.com/jonperron/python-navitia-client/commit/a661f753a560abef7e6ccc3301848260a4e6c0ef))
+* **schedules:** stop sending items_per_schedule by default ([#141](https://github.com/jonperron/python-navitia-client/issues/141)) ([e0085f1](https://github.com/jonperron/python-navitia-client/commit/e0085f1708ca78ace1eab9fa609db06a43ebe8c0))
+
+
+### Bug Fixes
+
+* **coverage:** use None for a region without a name ([#138](https://github.com/jonperron/python-navitia-client/issues/138)) ([25fad44](https://github.com/jonperron/python-navitia-client/commit/25fad441d33aa25f58361895d79de4e1a0e14824))
+* **line-reports:** rename LineReport.pt_objets to pt_objects ([#135](https://github.com/jonperron/python-navitia-client/issues/135)) ([6dc79d3](https://github.com/jonperron/python-navitia-client/commit/6dc79d361e1aa1878afc95c1c6ae62a8dbaa1e4e))
+* **poi:** treat an empty coord as missing ([#152](https://github.com/jonperron/python-navitia-client/issues/152)) ([eff8c1d](https://github.com/jonperron/python-navitia-client/commit/eff8c1db8d6f6b0fc9c803221a0bd48382c844d8))
+
+
+### Documentation
+
+* add equipment reports, free-floatings nearby and raw client pages ([#149](https://github.com/jonperron/python-navitia-client/issues/149)) ([331053c](https://github.com/jonperron/python-navitia-client/commit/331053c653b7601208ecc762a023388fa3bf9b4f))
+
+
+### Code Refactoring
+
+* **inverted-geocoding:** remove the unused InvertedGeocodingRequest ([#136](https://github.com/jonperron/python-navitia-client/issues/136)) ([85a3e2a](https://github.com/jonperron/python-navitia-client/commit/85a3e2a77d9c6cd14ed9caf892cedee8f1aa174c))
+
 ## [3.1.0](https://github.com/jonperron/python-navitia-client/compare/3.0.1...3.1.0) (2026-12-18)
 
 
