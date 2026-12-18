@@ -44,7 +44,7 @@ class Region(BaseEntity):
 @dataclass
 class AdministrativeRegion(BaseEntity):
     label: str
-    coord: Coord
+    coord: Optional[Coord]
     level: int
     zip_code: str
 
@@ -54,7 +54,9 @@ class AdministrativeRegion(BaseEntity):
             id=payload["id"],
             name=payload["name"],
             label=payload["label"],
-            coord=Coord.from_payload(payload["coord"]),
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             level=payload["level"],
             zip_code=payload["zip_code"],
         )

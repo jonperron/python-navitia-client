@@ -13,7 +13,7 @@ class AccessPoint(BaseEntity):
     "poi_access_point" (linked to a POI).
     """
 
-    coord: Coord
+    coord: Optional[Coord]
     access_point_code: str
     embedded_type: Optional[str] = None
 
@@ -22,7 +22,9 @@ class AccessPoint(BaseEntity):
         return cls(
             id=payload["id"],
             name=payload.get("name", ""),
-            coord=Coord.from_payload(payload.get("coord", {})),
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             access_point_code=payload.get("access_point_code", ""),
             embedded_type=payload.get("embedded_type"),
         )

@@ -50,8 +50,8 @@ def test_list_freefloatings_nearby(
     assert free_floatings[0].battery == 85
     assert free_floatings[0].distance == 120
     assert free_floatings[0].coord is not None
-    assert free_floatings[0].coord.lat == "48.8560"
-    assert free_floatings[0].coord.lon == "2.3500"
+    assert free_floatings[0].coord.lat == 48.856
+    assert free_floatings[0].coord.lon == 2.35
     assert pagination.total_result == 2
     assert pagination.items_on_page == 2
 

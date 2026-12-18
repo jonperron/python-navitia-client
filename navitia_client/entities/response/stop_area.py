@@ -12,7 +12,7 @@ from .pathway import Pathway
 @dataclass
 class StopArea(BaseEntity):
     label: str
-    coord: Coord
+    coord: Optional[Coord]
     administrative_regions: Optional[Sequence[AdministrativeRegion]]
     stop_points: Optional[Sequence["StopPoint"]]
     codes: Optional[Sequence[Code]] = None
@@ -42,7 +42,9 @@ class StopArea(BaseEntity):
             id=payload["id"],
             name=payload["name"],
             label=payload["label"],
-            coord=Coord.from_payload(payload["coord"]),
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             administrative_regions=administrative_regions,
             stop_points=stop_points,
             codes=Code.list_from_payload(payload),
@@ -53,7 +55,7 @@ class StopArea(BaseEntity):
 @dataclass
 class StopPoint(BaseEntity):
     label: str
-    coord: Coord
+    coord: Optional[Coord]
     administrative_regions: Optional[Sequence[AdministrativeRegion]]
     equipments: Sequence[str]
     stop_area: Optional[StopArea]
@@ -84,7 +86,9 @@ class StopPoint(BaseEntity):
             id=payload["id"],
             name=payload["name"],
             label=payload["label"],
-            coord=Coord.from_payload(payload["coord"]),
+            coord=Coord.from_payload(payload["coord"])
+            if payload.get("coord")
+            else None,
             administrative_regions=administrative_regions,
             equipments=payload["equipments"],
             stop_area=stop_area,

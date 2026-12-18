@@ -79,6 +79,8 @@ class Section:
             [
                 SectionAdditionalInformation(value)
                 for value in payload["additional_informations"]
+                # skip values newer than this enum
+                if value in SectionAdditionalInformation
             ]
             if "additional_informations" in payload
             else None
