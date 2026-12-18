@@ -53,7 +53,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         Returns:
             List of Line instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
         return self._get_entity_results(
             url, self.entity_name, self._entity_filters(request)
         )
@@ -74,7 +74,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         Returns:
             List of Line instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/{self.entity_name}/{object_id}"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(
             url, self.entity_name, self._entity_filters(request)
         )
@@ -118,7 +118,7 @@ class LineApiClient(ApiBaseClient, EntityApi[Line]):
         Returns:
             List of Line instances and pagination information.
         """
-        url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{object_id}"
+        url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return self._get_entity_results(
             url, self.entity_name, self._entity_filters(request)
         )

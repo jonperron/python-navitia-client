@@ -86,6 +86,6 @@ class StopSchedulesApiClient(ApiBaseClient):
         Returns:
             A tuple containing a sequence of StopSchedule objects and Pagination object.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/stop_schedules"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/stop_schedules"
 
         return self._get_stop_schedules(request_url, request.to_filters())

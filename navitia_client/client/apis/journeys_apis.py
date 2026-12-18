@@ -54,7 +54,9 @@ class JourneyApiClient(ApiBaseClient):
         Returns:
             A list of Journey objects representing the journey results for the specified region.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/journeys"
+        request_url = (
+            f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/journeys"
+        )
 
         return self._get_journeys(request_url, request.to_filters())
 
@@ -72,6 +74,6 @@ class JourneyApiClient(ApiBaseClient):
         Returns:
             A list of Journey objects representing the journey results for the specified resource path.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{resource_path}/journeys"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(*resource_path.split('/'))}/journeys"
 
         return self._get_journeys(request_url, request.to_filters())

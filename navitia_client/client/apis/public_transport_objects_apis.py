@@ -42,7 +42,7 @@ class PublicTransportObjectsApiClient(ApiBaseClient):
         Returns:
             A sequence of PtObject objects.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/pt_objects"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/pt_objects"
         return self._list_pt_objects(request_url, request)
 
     def list_public_transport_objects_by_resource_path(
@@ -61,9 +61,7 @@ class PublicTransportObjectsApiClient(ApiBaseClient):
         Returns:
             A sequence of PtObject objects.
         """
-        request_url = (
-            f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/pt_objects"
-        )
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/pt_objects"
         return self._list_pt_objects(request_url, request)
 
     def _list_pt_objects(

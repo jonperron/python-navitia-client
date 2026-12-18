@@ -66,7 +66,7 @@ class TerminusSchedulesApiClient(ApiBaseClient):
         Returns:
             A tuple containing a sequence of TerminusSchedule objects and Pagination object.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/{resource_path}/terminus_schedules"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id, *resource_path.split('/'))}/terminus_schedules"
 
         return self._get_stop_schedules(request_url, request.to_filters())
 

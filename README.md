@@ -68,6 +68,8 @@ client = NavitiaClient(auth_token="YOUR_TOKEN_HERE")
 
 A base URL for Navitia IO is hardcoded and provided to NavitiaClient by default. It can be updated using the `base_navitia_url` parameter.
 
+An optional `timeout` keyword (seconds, `float | None`) sets the HTTP request timeout. It defaults to `None`, meaning no timeout.
+
 ###  Access APIs data
 
 URLs are mapped as properties in the `NavitiaClient` class. You can find the mapping [here](docs/api_support/).

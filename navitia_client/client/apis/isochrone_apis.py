@@ -40,7 +40,7 @@ class IsochronesApiClient(ApiBaseClient):
         Returns:
             A list of Isochrone objects representing the isochrone data.
         """
-        request_url = f"{self.base_navitia_url}/coverage/{region_id}/isochrones"
+        request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/isochrones"
         return self._get_traffic_reports(request_url, request.to_filters())
 
     def list_isochrones(

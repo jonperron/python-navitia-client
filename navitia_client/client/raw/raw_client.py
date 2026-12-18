@@ -15,16 +15,21 @@ class RawClient:
         session (requests.Session): The session used to make HTTP requests with the provided authorization token.
     """
 
-    def __init__(self, auth_token: str, base_navitia_url: str) -> None:
+    def __init__(
+        self, auth_token: str, base_navitia_url: str, timeout: float | None = None
+    ) -> None:
         """
         Initialize the RawClient with an authorization token and base URL.
 
         Args:
             auth_token (str): The authorization token for API access.
             base_navitia_url (str): The base URL for the Navitia API.
+            timeout (float | None): Seconds to wait for the server on each
+                request; None waits forever.
         """
         # Endpoints are built as f"{base}/...": drop a trailing slash once here.
         self.base_navitia_url = base_navitia_url.rstrip("/")
+        self.timeout = timeout
         self.session = Session()
         self.session.headers.update({"Authorization": auth_token})
 
@@ -45,5 +50,5 @@ class RawClient:
             f"{self.base_navitia_url}/{endpoint}/"
             + self._generate_filter_query(filters)
         )
-        response = self.session.get(request_url)
+        response = self.session.get(request_url, timeout=self.timeout)
         return response

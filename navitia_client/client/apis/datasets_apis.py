@@ -36,7 +36,9 @@ class DatasetsApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Dataset objects and a Pagination object for managing result pages.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/datasets"
+        url = (
+            f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/datasets"
+        )
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )
@@ -57,7 +59,7 @@ class DatasetsApiClient(ApiBaseClient):
         Returns:
             A tuple containing a list of Dataset objects and a Pagination object for managing result pages.
         """
-        url = f"{self.base_navitia_url}/coverage/{region_id}/datasets/{dataset_id}"
+        url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/datasets/{self._encode_path(dataset_id)}"
         results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
         )

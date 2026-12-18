@@ -1,18 +1,22 @@
-class NavitiaAccessTokenMissingError(Exception):
+class NavitiaError(Exception):
+    """Base class for errors returned by the Navitia API."""
+
+
+class NavitiaAccessTokenMissingError(NavitiaError):
     pass
 
 
-class NavitiaForbiddenAccessError(Exception):
+class NavitiaForbiddenAccessError(NavitiaError):
     pass
 
 
-class NavitiaUnknownObjectError(Exception):
+class NavitiaUnknownObjectError(NavitiaError):
     pass
 
 
-class NavitiaUnableToParseError(Exception):
+class NavitiaUnableToParseError(NavitiaError):
     pass
 
 
-class NavitiaNotFoundError(Exception):
+class NavitiaNotFoundError(NavitiaError):
     pass
