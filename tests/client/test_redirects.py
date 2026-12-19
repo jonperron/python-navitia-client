@@ -27,14 +27,33 @@ PAYLOAD = json.loads(
     (Path(__file__).parent.parent / "test_data" / "coverage.json").read_text()
 )
 
-# (status, Location, Authorization expected on the redirected request)
+# (base URL, status, Location, Authorization expected on the redirected request)
 REDIRECTS = [
-    pytest.param(301, "https://api.navitia.io/v1/moved", TOKEN, id="301-same-origin"),
-    pytest.param(302, "https://api.navitia.io/v1/moved", TOKEN, id="302-same-origin"),
-    pytest.param(307, "https://api.navitia.io/v1/moved", TOKEN, id="307-same-origin"),
-    pytest.param(302, "https://other.example/v1/moved", None, id="cross-host"),
-    pytest.param(302, "http://api.navitia.io/v1/moved", None, id="https-to-http"),
-    pytest.param(302, "https://api.navitia.io:8443/v1/moved", None, id="other-port"),
+    pytest.param(
+        BASE_URL, 301, "https://api.navitia.io/v1/moved", TOKEN, id="301-same-origin"
+    ),
+    pytest.param(
+        BASE_URL, 302, "https://api.navitia.io/v1/moved", TOKEN, id="302-same-origin"
+    ),
+    pytest.param(
+        BASE_URL, 307, "https://api.navitia.io/v1/moved", TOKEN, id="307-same-origin"
+    ),
+    pytest.param(
+        BASE_URL, 302, "https://other.example/v1/moved", None, id="cross-host"
+    ),
+    pytest.param(
+        BASE_URL, 302, "http://api.navitia.io/v1/moved", None, id="https-to-http"
+    ),
+    pytest.param(
+        "http://api.navitia.io/v1",
+        302,
+        "https://api.navitia.io/v1/moved",
+        TOKEN,
+        id="http-to-https",
+    ),
+    pytest.param(
+        BASE_URL, 302, "https://api.navitia.io:8443/v1/moved", None, id="other-port"
+    ),
 ]
 
 
@@ -60,10 +79,11 @@ def assert_followed(seen: list[httpx.Request], location: str, auth: str | None) 
     assert redirected.headers.get("Authorization") == auth
 
 
-@pytest.mark.parametrize("status, location, auth", REDIRECTS)
+@pytest.mark.parametrize("base, status, location, auth", REDIRECTS)
 @pytest.mark.parametrize("kind", ["api", "raw"])
 def test_sync_clients_follow_redirects(
     monkeypatch: pytest.MonkeyPatch,
+    base: str,
     status: int,
     location: str,
     auth: str | None,
@@ -79,15 +99,11 @@ def test_sync_clients_follow_redirects(
 
     # When
     if kind == "api":
-        response = CoverageApiClient(TOKEN, BASE_URL).list_covered_areas(
-            CoverageRequest()
-        )
+        response = CoverageApiClient(TOKEN, base).list_covered_areas(CoverageRequest())
         region_id = response.results[0].id
     else:
         region_id = (
-            RawClient(TOKEN, BASE_URL)
-            .call_api("coverage", {})
-            .json()["regions"][0]["id"]
+            RawClient(TOKEN, base).call_api("coverage", {}).json()["regions"][0]["id"]
         )
 
     # Then
@@ -95,11 +111,12 @@ def test_sync_clients_follow_redirects(
     assert_followed(seen, location, auth)
 
 
-@pytest.mark.parametrize("status, location, auth", REDIRECTS)
+@pytest.mark.parametrize("base, status, location, auth", REDIRECTS)
 @pytest.mark.parametrize("kind", ["api", "raw"])
 @pytest.mark.asyncio
 async def test_async_clients_follow_redirects(
     monkeypatch: pytest.MonkeyPatch,
+    base: str,
     status: int,
     location: str,
     auth: str | None,
@@ -117,12 +134,12 @@ async def test_async_clients_follow_redirects(
 
     # When
     if kind == "api":
-        response = await AsyncCoverageApiClient(TOKEN, BASE_URL).list_covered_areas(
+        response = await AsyncCoverageApiClient(TOKEN, base).list_covered_areas(
             CoverageRequest()
         )
         region_id = response.results[0].id
     else:
-        raw = await AsyncRawClient(TOKEN, BASE_URL).call_api("coverage", {})
+        raw = await AsyncRawClient(TOKEN, base).call_api("coverage", {})
         region_id = raw.json()["regions"][0]["id"]
 
     # Then
