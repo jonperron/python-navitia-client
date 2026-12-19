@@ -42,3 +42,35 @@ asyncio.run(main())
 ```
 
 Independent calls can run concurrently with `asyncio.gather`.
+
+## How to use the client with several processes or event loops ?
+
+`NavitiaClient` and `AsyncNavitiaClient` each hold one HTTP connection pool, whose connections stay open between requests.
+A process started with `fork` (`multiprocessing` with the `fork` start method, gunicorn with `--preload`,
+Celery prefork workers) inherits these sockets, so parent and child would read and write the same connections.
+Do not share a client across a fork: create the client in each process after the fork, and close it there.
+
+```python
+from multiprocessing import Pool
+
+from navitia_client import NavitiaClient
+from navitia_client.entities.request.coverage import CoverageRequest
+
+
+def fetch(region_id: str):
+    with NavitiaClient(auth_token="YOUR-TOKEN") as client:  # built in the child process
+        return client.coverage.get_coverage_by_region_id(region_id, CoverageRequest())
+
+
+if __name__ == "__main__":
+    with Pool(2) as pool:
+        print(pool.map(fetch, ["sandbox"]))
+```
+
+For a long-lived worker, build one client per process in its start hook (`Pool(initializer=...)`,
+gunicorn `post_fork`, Celery `worker_process_init`) rather than one per task;
+its sockets are released when the worker process exits.
+
+An `AsyncNavitiaClient` also keeps its connections bound to the event loop that opened them:
+use one client per event loop, created inside it (for example in the coroutine passed to `asyncio.run`).
+Reusing it from another loop is not supported (`RuntimeError: Event loop is closed` once the first loop has ended).
