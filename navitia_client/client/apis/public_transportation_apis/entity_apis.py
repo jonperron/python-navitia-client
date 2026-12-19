@@ -121,7 +121,7 @@ class EntityApi(Generic[TEntity], ABC):
             ValueError: If a path segment is empty, '.' or '..'.
         """
         parts = (region_id, parent_collection, parent_id)
-        # quote() leaves "." and ".." as is and requests would collapse them.
+        # quote() leaves "." and ".." as is and the HTTP client would collapse them.
         if any(part in ("", ".", "..") for part in parts):
             raise ValueError("Path segments must not be empty, '.' or '..'")
         # Keep ':' readable (Navitia ids such as line:RAT:M1); encode the rest,

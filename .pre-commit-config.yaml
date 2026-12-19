@@ -20,6 +20,6 @@ repos:
             name: ty
             entry: ty check
             language: python
-            additional_dependencies: [ty==1.5.0, requests, types-requests, pytest]
+            additional_dependencies: [ty==1.5.0, httpx, pytest]
             types: [python]
             pass_filenames: false

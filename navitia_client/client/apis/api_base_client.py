@@ -1,6 +1,6 @@
 from typing import Any, Sequence, TypeVar
 from urllib.parse import quote, urlencode
-from requests import Response, Session
+from httpx import Client, Response
 
 from navitia_client.client.exceptions import (
     NavitiaAccessTokenMissingError,
@@ -42,8 +42,10 @@ class ApiBaseClient:
         # Endpoints are built as f"{base}/...": drop a trailing slash once here.
         self.base_navitia_url = base_navitia_url.rstrip("/")
         self.timeout = timeout
-        self.session = Session()
-        self.session.headers.update({"Authorization": auth_token})
+        # follow_redirects keeps the redirect handling of the former requests.Session.
+        self.session = Client(
+            headers={"Authorization": auth_token}, follow_redirects=True
+        )
 
     @staticmethod
     def _check_response_for_exception(response: Response) -> Response:
@@ -104,7 +106,7 @@ class ApiBaseClient:
         Raises:
             ValueError: If a segment is empty, '.' or '..'.
         """
-        # quote() leaves "." and ".." as is and requests would collapse them.
+        # quote() leaves "." and ".." as is and the HTTP client would collapse them.
         if any(segment in ("", ".", "..") for segment in segments):
             raise ValueError("Path segments must not be empty, '.' or '..'")
         # Keep ':' (ids such as stop_point:SA:1) and ';' (lon;lat regions)

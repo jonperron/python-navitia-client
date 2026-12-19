@@ -2,8 +2,9 @@ import json
 from typing import Any
 
 import pytest
-from requests import Response
+import httpx
 from navitia_client.client.apis.api_base_client import ApiBaseClient
+from navitia_client.client.raw.raw_client import RawClient
 from unittest.mock import patch
 
 
@@ -39,34 +40,33 @@ def api_base_client():
 
 def test_check_response_for_exception(api_base_client: ApiBaseClient) -> None:
     # Given
-    response = Response()
-    response._content = (
-        b'{"error": {"id": "unknown_object", "message": "Unable to find place: 0;0"}}'
+    response = httpx.Response(
+        200,
+        content=b'{"error": {"id": "unknown_object", "message": "Unable to find place: 0;0"}}',
     )
     # When/Then
     with pytest.raises(NavitiaUnknownObjectError):
         api_base_client._check_response_for_exception(response)
 
     # Given
-    response = Response()
-    response._content = (
-        b'{"error": {"id": "unable_to_parse", "message": "Unable to parse : {0;0}"}}'
+    response = httpx.Response(
+        200,
+        content=b'{"error": {"id": "unable_to_parse", "message": "Unable to parse : {0;0}"}}',
     )
     # When/Then
     with pytest.raises(NavitiaUnableToParseError):
         api_base_client._check_response_for_exception(response)
 
     # Given
-    response = Response()
-    response._content = b'{"message": "no token"}'
+    response = httpx.Response(200, content=b'{"message": "no token"}')
     # When/Then
     with pytest.raises(NavitiaAccessTokenMissingError):
         api_base_client._check_response_for_exception(response)
 
     # Given
-    response = Response()
-    response._content = (
-        b'{"message": "It is either read-protected or not readable by the server."}'
+    response = httpx.Response(
+        200,
+        content=b'{"message": "It is either read-protected or not readable by the server."}',
     )
     # When/Then
     with pytest.raises(NavitiaForbiddenAccessError):
@@ -86,8 +86,7 @@ def test_check_response_for_exception_unknown_error(
     api_base_client: ApiBaseClient, content: bytes
 ) -> None:
     # Given
-    response = Response()
-    response._content = content
+    response = httpx.Response(200, content=content)
     # When/Then: an unmapped error is still an error, never a KeyError
     with pytest.raises(NavitiaError):
         api_base_client._check_response_for_exception(response)
@@ -95,8 +94,9 @@ def test_check_response_for_exception_unknown_error(
 
 def test_mapped_errors_are_navitia_errors(api_base_client: ApiBaseClient) -> None:
     # Given
-    response = Response()
-    response._content = b'{"error": {"id": "no_solution", "message": "None"}}'
+    response = httpx.Response(
+        200, content=b'{"error": {"id": "no_solution", "message": "None"}}'
+    )
     # When/Then
     with pytest.raises(NavitiaError):
         api_base_client._check_response_for_exception(response)
@@ -111,8 +111,7 @@ def test_get_navitia_api_passes_timeout(
 ) -> None:
     # Given
     client = ApiBaseClient("foobar", "https://api.navitia.io/v1/", **kwargs)
-    response = Response()
-    response._content = b"{}"
+    response = httpx.Response(200, content=b"{}")
 
     # When
     with patch.object(client.session, "get", return_value=response) as mock_get:
@@ -275,3 +274,70 @@ def test_build_response_skips_disruptions_it_cannot_parse(disruptions: Any) -> N
 
 def test_build_response_treats_null_links_as_empty() -> None:
     assert ApiBaseClient._build_response({"links": None}, []).links == []
+
+
+@pytest.mark.parametrize("client_cls", [ApiBaseClient, RawClient])
+def test_default_session_sends_token_and_follows_redirects(client_cls: Any) -> None:
+    # Given
+    client = client_cls("foobar", "https://api.navitia.io/v1/")
+
+    # Then: same behaviour as the former requests.Session
+    assert isinstance(client.session, httpx.Client)
+    assert client.session.headers["Authorization"] == "foobar"
+    assert client.session.follow_redirects is True
+
+
+def test_get_navitia_api_sends_the_exact_url_on_the_wire() -> None:
+    # Given: a transport that records the request instead of calling Navitia
+    sent: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        return httpx.Response(200, json={})
+
+    client = ApiBaseClient("foobar", "https://api.navitia.io/v1/")
+    client.session = httpx.Client(
+        headers={"Authorization": "foobar"},
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    path = client._encode_path("2.37;48.84", "stop_area:A/B")
+    query = client._generate_filter_query(
+        {"forbidden_uris[]": ["line:1", "line:2"], "q": "A&B #1"}
+    )
+
+    # When
+    client.get_navitia_api(f"{client.base_navitia_url}/coverage/{path}/places{query}")
+
+    # Then: no re-encoding nor decoding of %2F, ':', ';' or the list
+    (request,) = sent
+    assert request.url.raw_path == (
+        b"/v1/coverage/2.37;48.84/stop_area:A%2FB/places"
+        b"?forbidden_uris%5B%5D=line%3A1&forbidden_uris%5B%5D=line%3A2"
+        b"&q=A%26B+%231"
+    )
+
+
+def test_raw_client_sends_the_exact_url_on_the_wire() -> None:
+    # Given
+    sent: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        return httpx.Response(200, json={})
+
+    raw_client = RawClient("foobar", "https://api.navitia.io/v1/")
+    raw_client.session = httpx.Client(
+        headers={"Authorization": "foobar"}, transport=httpx.MockTransport(handler)
+    )
+
+    # When
+    raw_client.call_api(
+        "coverage/2.37;48.84/stop_area:A%2FB", {"type[]": ["poi", "address"]}
+    )
+
+    # Then
+    (request,) = sent
+    assert request.url.raw_path == (
+        b"/v1/coverage/2.37;48.84/stop_area:A%2FB/?type%5B%5D=poi&type%5B%5D=address"
+    )
