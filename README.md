@@ -174,6 +174,30 @@ lines, pagination = response.results, response.pagination
 
 Paginated methods fill `response.pagination` with a `Pagination` object to help you navigate through results.
 
+### Asynchronous usage
+
+`AsyncNavitiaClient` (`from navitia_client import AsyncNavitiaClient`) takes the same arguments as `NavitiaClient` (`auth_token`, `base_navitia_url`, `timeout`) and exposes the same properties. Each property returns the async twin of the sync client (`client.coverage` is an `AsyncCoverageApiClient`, `client.raw` an `AsyncRawClient`, ...): the methods have the same names and arguments, must be awaited, and return the same parsed entities.
+
+```python
+import asyncio
+
+from navitia_client import AsyncNavitiaClient
+from navitia_client.entities.request.coverage import CoverageRequest
+
+
+async def main() -> None:
+    async with AsyncNavitiaClient(auth_token="YOUR_TOKEN_HERE") as client:
+        response = await client.coverage.get_coverage_by_region_id(
+            region_id="fr-idf", request=CoverageRequest()
+        )
+        regions = response.results
+
+
+asyncio.run(main())
+```
+
+All the API clients of one `AsyncNavitiaClient` share one `httpx.AsyncClient` connection pool. Close it with `await client.aclose()`, or let `async with` close it. The `timeout` works as for the sync client: 30 seconds by default, `None` to wait forever, and a request that times out raises `httpx.TimeoutException`. Independent calls can run concurrently with `asyncio.gather`.
+
 ### Tips
 
 Few tips on how to use the Navitia APIs are available [here](docs/few_tips.md).
@@ -185,6 +209,22 @@ Few tips on how to use the Navitia APIs are available [here](docs/few_tips.md).
 
 Additional dependencies are described in the [pyproject.toml file](pyproject.toml).
 
+##  Migrating from 4.x
+
+The library now uses `httpx` instead of `requests`:
+
+* `RawClient.call_api` returns an `httpx.Response` instead of a `requests.Response`. `.json()`, `.status_code`, `.text` and `.headers` work the same; there is no `.ok`, use `.is_success`.
+* Transport errors are httpx exceptions: catch `httpx.TimeoutException` instead of `requests.exceptions.Timeout`, and `httpx.HTTPError` / `httpx.RequestError` instead of `requests.exceptions.RequestException`.
+* A custom CA bundle is read from `SSL_CERT_FILE` / `SSL_CERT_DIR`; `REQUESTS_CA_BUNDLE` is no longer read. Proxy environment variables still apply.
+* `RawClient` responses: `.text` on a body without a charset decodes as UTF-8 (requests used ISO-8859-1 for `text/*` bodies and guessed the encoding otherwise); `.json()` is unchanged.
+* The `session` attribute of the API clients and of `RawClient` (`client.coverage.session`, `client.raw.session`) is an `httpx.Client`, no longer a `requests.Session`.
+
+`NavitiaClient` changes:
+
+* It builds one HTTP connection pool, shared by every API client it returns. Close it with `close()` or a `with` block.
+* The token is read once when the client is built: setting `client.auth_token` afterwards no longer changes the header. Build a new client instead.
+* `repr()` no longer shows `auth_token`.
+
 ##  Contributing
 
 You are free to contribute to the repo. Please read [Contributing.md](docs/CONTRIBUTING.md).
@@ -195,7 +235,7 @@ You are free to contribute to the repo. Please read [Contributing.md](docs/CONTR
 No. This is an unofficial wrapper for the Navitia.io APIs.
 
 * Is this client asynchronous ?
-No, and it is not planned to. If you want to add async support, feel free to contribute.
+Yes. Use `AsyncNavitiaClient`, see [Asynchronous usage](#asynchronous-usage).
 
 * Is this client production ready ?
 Yes and no. For my own purpose, it is, but I cannot guarantee that everything will behave well. If you spot a bug, please open an issue in the repo.
