@@ -213,10 +213,10 @@ Additional dependencies are described in the [pyproject.toml file](pyproject.tom
 
 The library now uses `httpx` instead of `requests`:
 
-* `RawClient.call_api` returns an `httpx.Response` instead of a `requests.Response`. `.json()`, `.status_code`, `.text` and `.headers` work the same; there is no `.ok`, use `.is_success`.
-* Transport errors are httpx exceptions: catch `httpx.TimeoutException` instead of `requests.exceptions.Timeout`, and `httpx.HTTPError` / `httpx.RequestError` instead of `requests.exceptions.RequestException`.
-* A custom CA bundle is read from `SSL_CERT_FILE` / `SSL_CERT_DIR`; `REQUESTS_CA_BUNDLE` is no longer read. Proxy environment variables still apply.
-* `RawClient` responses: `.text` on a body without a charset decodes as UTF-8 (requests used ISO-8859-1 for `text/*` bodies and guessed the encoding otherwise); `.json()` is unchanged.
+* `RawClient.call_api` returns an `httpx.Response` instead of a `requests.Response`. `.json()`, `.status_code`, `.text` and `.headers` work the same; there is no `.ok`: `.is_success` is true for 2xx only, so use `response.status_code < 400` to keep the old `.ok` behaviour.
+* Transport errors are httpx exceptions: catch `httpx.TimeoutException` instead of `requests.exceptions.Timeout`, and `httpx.HTTPError` / `httpx.RequestError` instead of `requests.exceptions.RequestException`. Some malformed URLs raise `httpx.InvalidURL`, which is not an `httpx.HTTPError`.
+* A custom CA bundle is read from `SSL_CERT_FILE` / `SSL_CERT_DIR`; `REQUESTS_CA_BUNDLE` and `CURL_CA_BUNDLE` are no longer read. Proxy environment variables still apply.
+* `RawClient` responses: `.text` on a body without a charset decodes as UTF-8 (requests used ISO-8859-1 for `text/*` bodies and guessed the encoding otherwise); `.json()` parses the same, but a malformed body raises `json.JSONDecodeError` instead of `requests.exceptions.JSONDecodeError`.
 * The `session` attribute of the API clients and of `RawClient` (`client.coverage.session`, `client.raw.session`) is an `httpx.Client`, no longer a `requests.Session`.
 
 `NavitiaClient` changes:
