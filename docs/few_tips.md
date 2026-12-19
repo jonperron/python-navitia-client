@@ -19,7 +19,7 @@ Valid values are sent as written, except by the access-point methods, which send
 
 ## How to use the client with asyncio ?
 
-`AsyncNavitiaClient` takes the same arguments as `NavitiaClient` (`auth_token`, `base_navitia_url`, `timeout`)
+`AsyncNavitiaClient` takes the same arguments as `NavitiaClient` (`auth_token`, `base_navitia_url`, `timeout`, `limits`)
 and exposes the same properties. Each property returns the async twin of the sync client
 (`client.coverage` is an `AsyncCoverageApiClient`, `client.raw` an `AsyncRawClient`, ...),
 whose methods have the same names and arguments, but must be awaited. They return the same parsed entities.
