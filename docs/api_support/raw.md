@@ -25,3 +25,12 @@ response = client.raw.call_api("coverage/fr-idf/lines", {"count": 5})
 response.raise_for_status()
 payload = response.json()
 ```
+
+Async
+
+`AsyncNavitiaClient.raw` is an `AsyncRawClient`: `call_api` has the same arguments and is a coroutine
+returning the `httpx.Response`.
+
+```python
+response = await client.raw.call_api("coverage/fr-idf/lines", {"count": 5})
+```
