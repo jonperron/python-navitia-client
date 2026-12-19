@@ -86,6 +86,7 @@ class AsyncPlacesNearbyApiClient(AsyncApiBaseClient):
         Returns:
             A NavitiaResponse of nearby Place objects.
         """
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/coords/{lon};{lat}/places_nearby"
 
         return await self._get_places_nearby(request_url, request.to_filters())
@@ -110,6 +111,8 @@ class AsyncPlacesNearbyApiClient(AsyncApiBaseClient):
         Returns:
             A NavitiaResponse of nearby Place objects.
         """
+        self._check_coordinates(region_lon, region_lat)
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/places_nearby"
 
         return await self._get_places_nearby(request_url, request.to_filters())
@@ -130,6 +133,7 @@ class AsyncPlacesNearbyApiClient(AsyncApiBaseClient):
         Returns:
             A NavitiaResponse of nearby Place objects.
         """
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coord/{lon};{lat}/places_nearby"
 
         return await self._get_places_nearby(request_url, request.to_filters())

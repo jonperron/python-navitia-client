@@ -96,6 +96,7 @@ class AsyncStopAreaApiClient(AsyncApiBaseClient, AsyncEntityApi[StopArea]):
         Returns:
             List of StopArea instances, in a NavitiaResponse.
         """
+        self._check_coordinates(lon, lat)
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return await self._get_entity_results(
             url,
@@ -121,6 +122,7 @@ class AsyncStopAreaApiClient(AsyncApiBaseClient, AsyncEntityApi[StopArea]):
         Returns:
             List of StopArea instances, in a NavitiaResponse.
         """
+        self._check_coordinates(lon, lat)
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return await self._get_entity_results(
             url,

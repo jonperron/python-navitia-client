@@ -125,6 +125,25 @@ class AsyncApiBaseClient:
         return "/".join(quote(segment, safe=":;") for segment in segments)
 
     @staticmethod
+    def _check_coordinates(lon: Any, lat: Any) -> None:
+        """Check a lon;lat pair before it goes into a URL path unencoded.
+
+        Raises:
+            ValueError: If a value is not a number, not finite, or out of
+                range (longitude -180..180, latitude -90..90).
+        """
+        for name, value, limit in (("longitude", lon, 180), ("latitude", lat, 90)):
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                raise ValueError(f"Invalid {name}: {value!r} is not a number") from None
+            # NaN fails every comparison, so it is rejected here as well.
+            if not -limit <= number <= limit:
+                raise ValueError(
+                    f"Invalid {name}: {value!r} is not within -{limit}..{limit}"
+                )
+
+    @staticmethod
     def _split_resource_path(resource_path: str) -> list[str]:
         """Split a resource path into segments for _encode_path.
 

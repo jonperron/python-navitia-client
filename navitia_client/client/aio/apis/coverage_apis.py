@@ -82,6 +82,7 @@ class AsyncCoverageApiClient(AsyncApiBaseClient):
         Returns:
             A NavitiaResponse of Region objects.
         """
+        self._check_coordinates(lon, lat)
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}"
         results = await self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
