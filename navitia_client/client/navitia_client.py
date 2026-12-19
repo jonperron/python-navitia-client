@@ -65,7 +65,8 @@ class NavitiaClient:
     Attributes
     ----------
     auth_token : str
-        Authorization token for accessing the API.
+        Authorization token for accessing the API, read once when the client
+        is built: to change it, build a new NavitiaClient.
     base_navitia_url : str
         Base URL of the Navitia API.
     timeout : float | None
