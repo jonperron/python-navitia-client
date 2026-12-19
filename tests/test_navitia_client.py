@@ -181,3 +181,57 @@ def test_isochrones_client(navitia_client):
 
 def test_raw_client(navitia_client):
     assert isinstance(navitia_client.raw, RawClient)
+
+
+def _client_properties() -> list[str]:
+    return [
+        name
+        for name, value in vars(NavitiaClient).items()
+        if isinstance(value, property)
+    ]
+
+
+def test_every_client_shares_one_http_client(navitia_client):
+    # When
+    sessions = [getattr(navitia_client, name).session for name in _client_properties()]
+
+    # Then
+    assert "raw" in _client_properties()
+    assert all(session is navitia_client.http_client for session in sessions)
+
+
+def test_shared_http_client_sends_token_and_follows_redirects():
+    # Given
+    client = NavitiaClient(auth_token="foobar", timeout=7)
+
+    # Then
+    assert client.http_client.headers["Authorization"] == "foobar"
+    assert client.http_client.follow_redirects is True
+    assert client.journeys.timeout == 7
+    assert client.raw.timeout == 7
+
+
+def test_http_client_is_not_in_repr_nor_equality():
+    # Given
+    client = NavitiaClient(auth_token="foobar")
+
+    # Then
+    assert client == NavitiaClient(auth_token="foobar")
+    assert "http_client" not in repr(client)
+
+
+def test_close_closes_the_http_client(navitia_client):
+    # When
+    navitia_client.close()
+
+    # Then
+    assert navitia_client.http_client.is_closed
+
+
+def test_context_manager_closes_the_http_client():
+    # When
+    with NavitiaClient(auth_token="foobar") as client:
+        # Then
+        assert isinstance(client, NavitiaClient)
+        assert not client.http_client.is_closed
+    assert client.http_client.is_closed
