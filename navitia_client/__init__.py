@@ -1,3 +1,3 @@
 # ruff: noqa: F401
 
-from .client import NavitiaClient
+from .client import AsyncNavitiaClient, NavitiaClient

@@ -218,6 +218,7 @@ def test_http_client_is_not_in_repr_nor_equality():
     # Then
     assert client == NavitiaClient(auth_token="foobar")
     assert "http_client" not in repr(client)
+    assert "foobar" not in repr(client)
 
 
 def test_close_closes_the_http_client(navitia_client):
