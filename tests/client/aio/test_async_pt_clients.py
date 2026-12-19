@@ -8,6 +8,7 @@ import pytest
 
 from navitia_client.client.aio.apis import public_transportation_apis as aio_pt
 from navitia_client.client.apis import public_transportation_apis as sync_pt
+from navitia_client.client.apis.api_base_client import ApiBaseClient
 from navitia_client.entities.request import public_transportations as requests
 
 TEST_DATA = Path(__file__).parents[2] / "test_data"
@@ -59,7 +60,11 @@ def load_payload(fixture: str | None) -> dict[str, Any]:
 CASES = [
     (name, method)
     for name in CLIENTS
-    for method in sorted(public_methods(getattr(sync_pt, f"{name}ApiClient")))
+    # get_navitia_api is patched below; test_async_clients.py covers it
+    for method in sorted(
+        public_methods(getattr(sync_pt, f"{name}ApiClient"))
+        - public_methods(ApiBaseClient)
+    )
 ]
 
 
