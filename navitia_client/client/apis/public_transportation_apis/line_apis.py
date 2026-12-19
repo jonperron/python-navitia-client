@@ -1,6 +1,8 @@
 from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
-from navitia_client.client.apis.public_transportation_apis.entity_apis import EntityApi
+from navitia_client.client.apis.public_transportation_apis.entity_apis import (
+    EntityApi,
+)
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response.line_and_route import Line
 from navitia_client.entities.response import NavitiaResponse

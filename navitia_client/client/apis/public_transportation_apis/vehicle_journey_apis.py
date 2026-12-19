@@ -1,6 +1,8 @@
 from typing import Any, Sequence
 from navitia_client.client.apis.api_base_client import ApiBaseClient
-from navitia_client.client.apis.public_transportation_apis.entity_apis import EntityApi
+from navitia_client.client.apis.public_transportation_apis.entity_apis import (
+    EntityApi,
+)
 from navitia_client.entities.request.base_entity_request import BasePTEntityRequest
 from navitia_client.entities.response import NavitiaResponse
 from navitia_client.entities.response.vehicle_journey import VehicleJourney
@@ -50,7 +52,11 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
         """
 
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        return self._get_entity_results(
+            url,
+            self.entity_name,
+            request.to_filters(),
+        )
 
     def get_entity_by_id(
         self,
@@ -69,7 +75,11 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             List of VehicleJourney instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/{self.entity_name}/{self._encode_path(object_id)}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        return self._get_entity_results(
+            url,
+            self.entity_name,
+            request.to_filters(),
+        )
 
     def list_entity_collection_from_coordinates(
         self,
@@ -88,7 +98,11 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             List of VehicleJourney instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        return self._get_entity_results(
+            url,
+            self.entity_name,
+            request.to_filters(),
+        )
 
     def get_entity_by_id_and_coordinates(
         self,
@@ -109,4 +123,8 @@ class VehicleJourneyApiClient(ApiBaseClient, EntityApi[VehicleJourney]):
             List of VehicleJourney instances, in a NavitiaResponse.
         """
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
-        return self._get_entity_results(url, self.entity_name, request.to_filters())
+        return self._get_entity_results(
+            url,
+            self.entity_name,
+            request.to_filters(),
+        )
