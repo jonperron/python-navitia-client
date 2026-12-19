@@ -98,6 +98,7 @@ BAD_ANY = [
     Fraction(1, 2),  # str() is "1/2"
     10**400,  # float() raises OverflowError
     "1_0",
+    "1e" + "9" * 30,  # Decimal() raises InvalidOperation
     "\u0662",  # Arabic-Indic digit two
 ]
 BAD_RANGE = {
