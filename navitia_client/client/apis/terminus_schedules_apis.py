@@ -91,6 +91,8 @@ class TerminusSchedulesApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of TerminusSchedule objects.
         """
+        self._check_coordinates(region_lon, region_lat)
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/terminus_schedules"
 
         return self._get_stop_schedules(request_url, request.to_filters())

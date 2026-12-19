@@ -88,6 +88,8 @@ class ArrivalApiClient(ApiBaseClient):
             A NavitiaResponse of Arrival objects.
         """
         # List of objects near the resource, navitia guesses the region from coordinates
+        self._check_coordinates(region_lon, region_lat)
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/arrivals"
 
         return self._get_arrivals(request_url, request.to_filters())

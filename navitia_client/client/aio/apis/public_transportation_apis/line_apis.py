@@ -97,6 +97,7 @@ class AsyncLineApiClient(AsyncApiBaseClient, AsyncEntityApi[Line]):
         Returns:
             List of Line instances, in a NavitiaResponse.
         """
+        self._check_coordinates(lon, lat)
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}"
         return await self._get_entity_results(
             url, self.entity_name, self._entity_filters(request)
@@ -120,6 +121,7 @@ class AsyncLineApiClient(AsyncApiBaseClient, AsyncEntityApi[Line]):
         Returns:
             List of Line instances, in a NavitiaResponse.
         """
+        self._check_coordinates(lon, lat)
         url = f"{self.base_navitia_url}/coverage/{lon};{lat}/{self.entity_name}/{self._encode_path(object_id)}"
         return await self._get_entity_results(
             url, self.entity_name, self._entity_filters(request)

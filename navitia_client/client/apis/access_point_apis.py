@@ -5,7 +5,8 @@ from navitia_client.entities.response.access_point import AccessPoint
 
 
 def _coords(lon: float, lat: float) -> str:
-    """Format a lon;lat path segment; float() rejects anything but a number."""
+    """Format a lon;lat path segment from checked coordinates."""
+    ApiBaseClient._check_coordinates(lon, lat)
     return f"{float(lon)};{float(lat)}"
 
 

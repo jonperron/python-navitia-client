@@ -88,6 +88,8 @@ class AsyncRouteSchedulesApiClient(AsyncApiBaseClient):
         Returns:
             A NavitiaResponse of RouteSchedule objects.
         """
+        self._check_coordinates(region_lon, region_lat)
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/route_schedules"
 
         return await self._get_routes_nearby(request_url, request.to_filters())

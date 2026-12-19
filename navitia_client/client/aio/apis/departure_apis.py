@@ -90,6 +90,8 @@ class AsyncDepartureApiClient(AsyncApiBaseClient):
         Returns:
             A NavitiaResponse of Departure objects.
         """
+        self._check_coordinates(region_lon, region_lat)
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/departures"
 
         return await self._get_departures(request_url, request.to_filters())

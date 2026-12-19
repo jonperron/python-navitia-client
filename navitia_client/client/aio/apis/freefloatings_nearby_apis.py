@@ -56,6 +56,7 @@ class AsyncFreefloatingsNearbyApiClient(AsyncApiBaseClient):
             This feature requires a specific configuration from a freefloating data service provider.
             Therefore, this service is not available by default.
         """
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/coords/{lon};{lat}/freefloatings_nearby"
         return await self._get_freefloatings_nearby(request_url, request.to_filters())
 
@@ -113,6 +114,8 @@ class AsyncFreefloatingsNearbyApiClient(AsyncApiBaseClient):
             This feature requires a specific configuration from a freefloating data service provider.
             Therefore, this service is not available by default.
         """
+        self._check_coordinates(region_lon, region_lat)
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coverage/{region_lon};{region_lat}/coords/{lon};{lat}/freefloatings_nearby"
         return await self._get_freefloatings_nearby(request_url, request.to_filters())
 
@@ -140,5 +143,6 @@ class AsyncFreefloatingsNearbyApiClient(AsyncApiBaseClient):
             This feature requires a specific configuration from a freefloating data service provider.
             Therefore, this service is not available by default.
         """
+        self._check_coordinates(lon, lat)
         request_url = f"{self.base_navitia_url}/coord/{lon};{lat}/freefloatings_nearby"
         return await self._get_freefloatings_nearby(request_url, request.to_filters())

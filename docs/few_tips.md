@@ -9,6 +9,14 @@ For example, the `resource_path` of a line will be `line/line:foo`.
 A leading or trailing `/` is ignored (`/lines/line:foo/` is read as `lines/line:foo`),
 but an empty, `.` or `..` segment inside the path raises a `ValueError`.
 
+## Which coordinates are accepted ?
+
+Methods that put `lon`/`lat` (or `region_lon`/`region_lat`) in the URL raise a `ValueError`,
+before any request is sent, unless its text (`f"{value}"`) is a plain ASCII decimal number
+(`2`, `2.37`, `"48.84"`, `1e-05`) within range (longitude -180..180, latitude -90..90, checked exactly).
+Valid values are sent as written, except by the access-point methods, which send
+`float(value)` as before (`2` -> `2.0`, `"2.370"` -> `2.37`).
+
 ## How to use the client with asyncio ?
 
 `AsyncNavitiaClient` takes the same arguments as `NavitiaClient` (`auth_token`, `base_navitia_url`, `timeout`)
