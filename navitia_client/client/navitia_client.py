@@ -154,7 +154,7 @@ class NavitiaClient:
         Get an instance of IsochronesApiClient for accessing isochrone-related endpoints.
     """
 
-    auth_token: str
+    auth_token: str = field(repr=False)
     base_navitia_url: str = BASE_NAVITIA_URL
     timeout: float | None = DEFAULT_TIMEOUT
     http_client: Client = field(init=False, repr=False, compare=False)

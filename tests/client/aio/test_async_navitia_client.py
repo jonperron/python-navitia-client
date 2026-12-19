@@ -49,6 +49,7 @@ def test_http_client_is_not_in_repr_nor_equality() -> None:
     # Then
     assert client == AsyncNavitiaClient(auth_token="foobar")
     assert "http_client" not in repr(client)
+    assert "foobar" not in repr(client)
 
 
 @pytest.mark.asyncio
