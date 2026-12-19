@@ -25,9 +25,7 @@ CLIENTS = {
     "Route": (requests.RouteRequest, "routes.json"),
     "StopArea": (requests.StopAreaRequest, "stop_areas.json"),
     "StopPoint": (requests.StopPointRequest, "stop_points.json"),
-    # No vehicle journey fixture: the async layer only builds the URL and
-    # the envelope, entity parsing is shared with the sync client.
-    "VehicleJourney": (requests.VehicleJourneyRequest, None),
+    "VehicleJourney": (requests.VehicleJourneyRequest, "vehicle_journeys.json"),
 }
 
 ARGS = {
@@ -48,12 +46,7 @@ def public_methods(cls: type) -> set[str]:
     }
 
 
-def load_payload(fixture: str | None) -> dict[str, Any]:
-    if fixture is None:
-        pagination = dict.fromkeys(
-            ("items_on_page", "items_per_page", "start_page", "total_result"), 0
-        )
-        return {"vehicle_journeys": [], "pagination": pagination}
+def load_payload(fixture: str) -> dict[str, Any]:
     return json.loads((TEST_DATA / fixture).read_text())
 
 

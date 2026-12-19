@@ -1,0 +1,329 @@
+{
+  "pagination": {
+    "items_on_page": 2,
+    "items_per_page": 25,
+    "start_page": 0,
+    "total_result": 2
+  },
+  "links": [
+    {
+      "href": "https://api.navitia.io/v1/coverage/sandbox/stop_points/{stop_point.id}",
+      "rel": "stop_points",
+      "templated": true,
+      "type": "stop_point"
+    },
+    {
+      "href": "https://api.navitia.io/v1/coverage/sandbox/trips/{trip.id}",
+      "rel": "trips",
+      "templated": true,
+      "type": "trip"
+    },
+    {
+      "href": "https://api.navitia.io/v1/coverage/sandbox/journey_patterns/{journey_pattern.id}",
+      "rel": "journey_patterns",
+      "templated": true,
+      "type": "journey_pattern"
+    },
+    {
+      "href": "https://api.navitia.io/v1/coverage/sandbox/vehicle_journeys/{vehicle_journeys.id}",
+      "rel": "vehicle_journeys",
+      "templated": true,
+      "type": "vehicle_journeys"
+    },
+    {
+      "href": "https://api.navitia.io/v1/coverage/sandbox/disruptions/{disruptions.id}",
+      "rel": "disruptions",
+      "templated": true,
+      "type": "disruption"
+    }
+  ],
+  "disruptions": [],
+  "feed_publishers": [
+    {
+      "id": "sandbox",
+      "license": "",
+      "name": "",
+      "url": ""
+    }
+  ],
+  "context": {
+    "current_datetime": "20240408T120000",
+    "timezone": "Europe/Paris"
+  },
+  "vehicle_journeys": [
+    {
+      "calendars": [
+        {
+          "active_periods": [
+            {
+              "begin": "20240408",
+              "end": "20240409"
+            }
+          ],
+          "week_pattern": {
+            "friday": false,
+            "monday": true,
+            "saturday": false,
+            "sunday": false,
+            "thursday": false,
+            "tuesday": false,
+            "wednesday": false
+          }
+        }
+      ],
+      "codes": [
+        {
+          "type": "rt_piv",
+          "value": "2024-04-08:81440:1187:rail:international:FERRE"
+        },
+        {
+          "type": "source",
+          "value": "c1a8e28b6c3960f4a3e116d4f16ad62c"
+        }
+      ],
+      "disruptions": [
+        {
+          "internal": true,
+          "type": "disruption",
+          "id": "17283fae-7dcf-11e8-898e-005056a47b86",
+          "rel": "disruptions",
+          "templated": false
+        }
+      ],
+      "headsign": "81440",
+      "id": "vehicle_journey:SNCF:2024-04-08:81440:1187:LongDistanceTrain",
+      "journey_pattern": {
+        "id": "journey_pattern:0",
+        "name": "journey_pattern:0"
+      },
+      "name": "81440",
+      "stop_times": [
+        {
+          "arrival_time": "045500",
+          "departure_time": "045500",
+          "drop_off_allowed": false,
+          "headsign": "81440",
+          "pickup_allowed": true,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "48.967697",
+              "lon": "8.182682"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:87212464:LongDistanceTrain",
+            "label": "Lauterbourg (Lauterbourg)",
+            "links": [],
+            "name": "Lauterbourg"
+          },
+          "utc_arrival_time": "025500",
+          "utc_departure_time": "025500"
+        },
+        {
+          "arrival_time": "045800",
+          "departure_time": "045830",
+          "drop_off_allowed": true,
+          "headsign": "81440",
+          "pickup_allowed": true,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "48.9807",
+              "lon": "8.2128"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:80191064:LongDistanceTrain",
+            "label": "Berg (Pfalz) (Berg (Pfalz))",
+            "links": [],
+            "name": "Berg (Pfalz)"
+          },
+          "utc_arrival_time": "025800",
+          "utc_departure_time": "025830"
+        },
+        {
+          "arrival_time": "050100",
+          "departure_time": "050130",
+          "drop_off_allowed": true,
+          "headsign": "81440",
+          "pickup_allowed": true,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "48.9921",
+              "lon": "8.238099999999999"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:80646141:LongDistanceTrain",
+            "label": "Neuburg (Rhein) (Neuburg am Rhein)",
+            "links": [],
+            "name": "Neuburg (Rhein)"
+          },
+          "utc_arrival_time": "030100",
+          "utc_departure_time": "030130"
+        },
+        {
+          "arrival_time": "050400",
+          "departure_time": "050430",
+          "drop_off_allowed": true,
+          "headsign": "81440",
+          "pickup_allowed": true,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "49.016",
+              "lon": "8.253"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:80191049:LongDistanceTrain",
+            "label": "Hagenbach (Hagenbach)",
+            "links": [],
+            "name": "Hagenbach"
+          },
+          "utc_arrival_time": "030400",
+          "utc_departure_time": "030430"
+        },
+        {
+          "arrival_time": "050800",
+          "departure_time": "050830",
+          "drop_off_allowed": true,
+          "headsign": "81440",
+          "pickup_allowed": true,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "49.035",
+              "lon": "8.2796"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:80646133:LongDistanceTrain",
+            "label": "Maximiliansau im Rüsten (Wörth am Rhein)",
+            "links": [],
+            "name": "Maximiliansau im Rüsten"
+          },
+          "utc_arrival_time": "030800",
+          "utc_departure_time": "030830"
+        },
+        {
+          "arrival_time": "051030",
+          "departure_time": "051030",
+          "drop_off_allowed": true,
+          "headsign": "81440",
+          "pickup_allowed": false,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "49.0457",
+              "lon": "8.273199999999999"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:80191031:LongDistanceTrain",
+            "label": "Wörth (Rhein) (Wörth am Rhein)",
+            "links": [],
+            "name": "Wörth (Rhein)"
+          },
+          "utc_arrival_time": "031030",
+          "utc_departure_time": "031030"
+        }
+      ],
+      "trip": {
+        "id": "SNCF:2024-04-08:81440:1187:LongDistanceTrain",
+        "name": "81440"
+      },
+      "validity_pattern": {
+        "beginning_date": "20240406",
+        "days": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100"
+      }
+    },
+    {
+      "calendars": [
+        {
+          "active_periods": [
+            {
+              "begin": "20240408",
+              "end": "20240409"
+            }
+          ],
+          "week_pattern": {
+            "friday": false,
+            "monday": true,
+            "saturday": false,
+            "sunday": false,
+            "thursday": false,
+            "tuesday": false,
+            "wednesday": false
+          }
+        }
+      ],
+      "codes": [
+        {
+          "type": "rt_piv",
+          "value": "2024-04-08:81441:1187:rail:international:FERRE"
+        },
+        {
+          "type": "source",
+          "value": "d145c983b39d451668cda71221155b44"
+        }
+      ],
+      "disruptions": [],
+      "headsign": "81441",
+      "id": "vehicle_journey:SNCF:2024-04-08:81441:1187:LongDistanceTrain",
+      "journey_pattern": {
+        "id": "journey_pattern:1",
+        "name": "journey_pattern:1"
+      },
+      "name": "81441",
+      "stop_times": [
+        {
+          "arrival_time": "043900",
+          "departure_time": "043900",
+          "drop_off_allowed": false,
+          "headsign": "81441",
+          "pickup_allowed": true,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "49.0457",
+              "lon": "8.273199999999999"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:80191031:LongDistanceTrain",
+            "label": "Wörth (Rhein) (Wörth am Rhein)",
+            "links": [],
+            "name": "Wörth (Rhein)"
+          },
+          "utc_arrival_time": "023900",
+          "utc_departure_time": "023900"
+        },
+        {
+          "arrival_time": "045000",
+          "departure_time": "045000",
+          "drop_off_allowed": true,
+          "headsign": "81441",
+          "pickup_allowed": false,
+          "skipped_stop": false,
+          "stop_point": {
+            "coord": {
+              "lat": "48.967697",
+              "lon": "8.182682"
+            },
+            "equipments": [],
+            "id": "stop_point:SNCF:87212464:LongDistanceTrain",
+            "label": "Lauterbourg (Lauterbourg)",
+            "links": [],
+            "name": "Lauterbourg"
+          },
+          "utc_arrival_time": "025000",
+          "utc_departure_time": "025000"
+        }
+      ],
+      "trip": {
+        "id": "SNCF:2024-04-08:81441:1187:LongDistanceTrain",
+        "name": "81441"
+      },
+      "validity_pattern": {
+        "beginning_date": "20240406",
+        "days": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100"
+      }
+    }
+  ]
+}

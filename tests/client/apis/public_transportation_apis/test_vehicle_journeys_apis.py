@@ -1,3 +1,8 @@
+import json
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
 import pytest
 
 from unittest.mock import MagicMock, patch
@@ -7,6 +12,17 @@ from navitia_client.entities.request.public_transportations import VehicleJourne
 from navitia_client.client.apis.public_transportation_apis import (
     VehicleJourneyApiClient,
 )
+
+FIXTURE = Path(__file__).parents[3] / "test_data" / "vehicle_journeys.json"
+FIRST_ID = "vehicle_journey:SNCF:2024-04-08:81440:1187:LongDistanceTrain"
+SECOND_ID = "vehicle_journey:SNCF:2024-04-08:81441:1187:LongDistanceTrain"
+URL = "https://api.navitia.io/v1/coverage/tuz/vehicle_journeys"
+QUERY = "?start_page=0&count=10&depth=1&disable_geojson=False&distance=200"
+
+
+def load_fixture() -> dict[str, Any]:
+    with open(FIXTURE, encoding="utf-8") as file:
+        return json.load(file)
 
 
 @pytest.fixture
@@ -22,256 +38,19 @@ def test_list_entity_collection_from_region(
 ) -> None:
     # Given
     mock_response = MagicMock()
-    mock_response.json.return_value = {
-        "vehicle_journeys": [
-            {
-                "calendars": [
-                    {
-                        "active_periods": [{"begin": "20240408", "end": "20240409"}],
-                        "week_pattern": {
-                            "friday": False,
-                            "monday": True,
-                            "saturday": False,
-                            "sunday": False,
-                            "thursday": False,
-                            "tuesday": False,
-                            "wednesday": False,
-                        },
-                    }
-                ],
-                "codes": [
-                    {
-                        "type": "rt_piv",
-                        "value": "2024-04-08:81440:1187:rail:international:FERRE",
-                    },
-                    {"type": "source", "value": "c1a8e28b6c3960f4a3e116d4f16ad62c"},
-                ],
-                "disruptions": [],
-                "headsign": "81440",
-                "id": "vehicle_journey:SNCF:2024-04-08:81440:1187:LongDistanceTrain",
-                "journey_pattern": {
-                    "id": "journey_pattern:0",
-                    "name": "journey_pattern:0",
-                },
-                "name": "81440",
-                "stop_times": [
-                    {
-                        "arrival_time": "045500",
-                        "departure_time": "045500",
-                        "drop_off_allowed": False,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "48.967697", "lon": "8.182682"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:87212464:LongDistanceTrain",
-                            "label": "Lauterbourg " "(Lauterbourg)",
-                            "links": [],
-                            "name": "Lauterbourg",
-                        },
-                        "utc_arrival_time": "025500",
-                        "utc_departure_time": "025500",
-                    },
-                    {
-                        "arrival_time": "045800",
-                        "departure_time": "045830",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "48.9807", "lon": "8.2128"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80191064:LongDistanceTrain",
-                            "label": "Berg (Pfalz) " "(Berg (Pfalz))",
-                            "links": [],
-                            "name": "Berg (Pfalz)",
-                        },
-                        "utc_arrival_time": "025800",
-                        "utc_departure_time": "025830",
-                    },
-                    {
-                        "arrival_time": "050100",
-                        "departure_time": "050130",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "48.9921", "lon": "8.238099999999999"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80646141:LongDistanceTrain",
-                            "label": "Neuburg " "(Rhein) " "(Neuburg am " "Rhein)",
-                            "links": [],
-                            "name": "Neuburg " "(Rhein)",
-                        },
-                        "utc_arrival_time": "030100",
-                        "utc_departure_time": "030130",
-                    },
-                    {
-                        "arrival_time": "050400",
-                        "departure_time": "050430",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "49.016", "lon": "8.253"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80191049:LongDistanceTrain",
-                            "label": "Hagenbach " "(Hagenbach)",
-                            "links": [],
-                            "name": "Hagenbach",
-                        },
-                        "utc_arrival_time": "030400",
-                        "utc_departure_time": "030430",
-                    },
-                    {
-                        "arrival_time": "050800",
-                        "departure_time": "050830",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "49.035", "lon": "8.2796"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80646133:LongDistanceTrain",
-                            "label": "Maximiliansau "
-                            "im Rüsten "
-                            "(Wörth am "
-                            "Rhein)",
-                            "links": [],
-                            "name": "Maximiliansau " "im Rüsten",
-                        },
-                        "utc_arrival_time": "030800",
-                        "utc_departure_time": "030830",
-                    },
-                    {
-                        "arrival_time": "051030",
-                        "departure_time": "051030",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": False,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "49.0457", "lon": "8.273199999999999"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80191031:LongDistanceTrain",
-                            "label": "Wörth (Rhein) " "(Wörth am " "Rhein)",
-                            "links": [],
-                            "name": "Wörth (Rhein)",
-                        },
-                        "utc_arrival_time": "031030",
-                        "utc_departure_time": "031030",
-                    },
-                ],
-                "trip": {
-                    "id": "SNCF:2024-04-08:81440:1187:LongDistanceTrain",
-                    "name": "81440",
-                },
-                "validity_pattern": {
-                    "beginning_date": "20240406",
-                    "days": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100",
-                },
-            },
-            {
-                "calendars": [
-                    {
-                        "active_periods": [{"begin": "20240408", "end": "20240409"}],
-                        "week_pattern": {
-                            "friday": False,
-                            "monday": True,
-                            "saturday": False,
-                            "sunday": False,
-                            "thursday": False,
-                            "tuesday": False,
-                            "wednesday": False,
-                        },
-                    }
-                ],
-                "codes": [
-                    {
-                        "type": "rt_piv",
-                        "value": "2024-04-08:81441:1187:rail:international:FERRE",
-                    },
-                    {"type": "source", "value": "d145c983b39d451668cda71221155b44"},
-                ],
-                "disruptions": [],
-                "headsign": "81441",
-                "id": "vehicle_journey:SNCF:2024-04-08:81441:1187:LongDistanceTrain",
-                "journey_pattern": {
-                    "id": "journey_pattern:1",
-                    "name": "journey_pattern:1",
-                },
-                "name": "81441",
-                "stop_times": [
-                    {
-                        "arrival_time": "043900",
-                        "departure_time": "043900",
-                        "drop_off_allowed": False,
-                        "headsign": "81441",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "49.0457", "lon": "8.273199999999999"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80191031:LongDistanceTrain",
-                            "label": "Wörth (Rhein) " "(Wörth am " "Rhein)",
-                            "links": [],
-                            "name": "Wörth (Rhein)",
-                        },
-                        "utc_arrival_time": "023900",
-                        "utc_departure_time": "023900",
-                    },
-                    {
-                        "arrival_time": "045000",
-                        "departure_time": "045000",
-                        "drop_off_allowed": True,
-                        "headsign": "81441",
-                        "pickup_allowed": False,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "48.967697", "lon": "8.182682"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:87212464:LongDistanceTrain",
-                            "label": "Lauterbourg " "(Lauterbourg)",
-                            "links": [],
-                            "name": "Lauterbourg",
-                        },
-                        "utc_arrival_time": "025000",
-                        "utc_departure_time": "025000",
-                    },
-                ],
-                "trip": {
-                    "id": "SNCF:2024-04-08:81441:1187:LongDistanceTrain",
-                    "name": "81441",
-                },
-                "validity_pattern": {
-                    "beginning_date": "20240406",
-                    "days": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100",
-                },
-            },
-        ],
-        "pagination": {
-            "items_on_page": 25,
-            "items_per_page": 25,
-            "start_page": 0,
-            "total_result": 99,
-        },
-    }
+    mock_response.json.return_value = load_fixture()
     mock_get_navitia_api.return_value = mock_response
 
     # When
     response = vehicle_journeys_apis.list_entity_collection_from_region(
         "tuz", VehicleJourneyRequest()
     )
-    vehicle_journeys = response.results
 
     # Then
-    assert len(vehicle_journeys) == 2
-    assert isinstance(vehicle_journeys[1], VehicleJourney)
+    mock_get_navitia_api.assert_called_once_with(URL + QUERY)
+    assert [vj.id for vj in response.results] == [FIRST_ID, SECOND_ID]
+    assert response.pagination is not None
+    assert response.pagination.total_result == 2
 
 
 @patch.object(VehicleJourneyApiClient, "get_navitia_api")
@@ -279,177 +58,55 @@ def test_get_entity_by_id(
     mock_get_navitia_api: MagicMock, vehicle_journeys_apis: VehicleJourneyApiClient
 ) -> None:
     # Given
+    payload = load_fixture()
+    payload["vehicle_journeys"] = payload["vehicle_journeys"][:1]
     mock_response = MagicMock()
-    mock_response.json.return_value = {
-        "vehicle_journeys": [
-            {
-                "calendars": [
-                    {
-                        "active_periods": [{"begin": "20240408", "end": "20240409"}],
-                        "week_pattern": {
-                            "friday": False,
-                            "monday": True,
-                            "saturday": False,
-                            "sunday": False,
-                            "thursday": False,
-                            "tuesday": False,
-                            "wednesday": False,
-                        },
-                    }
-                ],
-                "codes": [
-                    {
-                        "type": "rt_piv",
-                        "value": "2024-04-08:81440:1187:rail:international:FERRE",
-                    },
-                    {"type": "source", "value": "c1a8e28b6c3960f4a3e116d4f16ad62c"},
-                ],
-                "disruptions": [],
-                "headsign": "81440",
-                "id": "vehicle_journey:SNCF:2024-04-08:81440:1187:LongDistanceTrain",
-                "journey_pattern": {
-                    "id": "journey_pattern:0",
-                    "name": "journey_pattern:0",
-                },
-                "name": "81440",
-                "stop_times": [
-                    {
-                        "arrival_time": "045500",
-                        "departure_time": "045500",
-                        "drop_off_allowed": False,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "48.967697", "lon": "8.182682"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:87212464:LongDistanceTrain",
-                            "label": "Lauterbourg " "(Lauterbourg)",
-                            "links": [],
-                            "name": "Lauterbourg",
-                        },
-                        "utc_arrival_time": "025500",
-                        "utc_departure_time": "025500",
-                    },
-                    {
-                        "arrival_time": "045800",
-                        "departure_time": "045830",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "48.9807", "lon": "8.2128"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80191064:LongDistanceTrain",
-                            "label": "Berg (Pfalz) " "(Berg (Pfalz))",
-                            "links": [],
-                            "name": "Berg (Pfalz)",
-                        },
-                        "utc_arrival_time": "025800",
-                        "utc_departure_time": "025830",
-                    },
-                    {
-                        "arrival_time": "050100",
-                        "departure_time": "050130",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "48.9921", "lon": "8.238099999999999"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80646141:LongDistanceTrain",
-                            "label": "Neuburg " "(Rhein) " "(Neuburg am " "Rhein)",
-                            "links": [],
-                            "name": "Neuburg " "(Rhein)",
-                        },
-                        "utc_arrival_time": "030100",
-                        "utc_departure_time": "030130",
-                    },
-                    {
-                        "arrival_time": "050400",
-                        "departure_time": "050430",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "49.016", "lon": "8.253"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80191049:LongDistanceTrain",
-                            "label": "Hagenbach " "(Hagenbach)",
-                            "links": [],
-                            "name": "Hagenbach",
-                        },
-                        "utc_arrival_time": "030400",
-                        "utc_departure_time": "030430",
-                    },
-                    {
-                        "arrival_time": "050800",
-                        "departure_time": "050830",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": True,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "49.035", "lon": "8.2796"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80646133:LongDistanceTrain",
-                            "label": "Maximiliansau "
-                            "im Rüsten "
-                            "(Wörth am "
-                            "Rhein)",
-                            "links": [],
-                            "name": "Maximiliansau " "im Rüsten",
-                        },
-                        "utc_arrival_time": "030800",
-                        "utc_departure_time": "030830",
-                    },
-                    {
-                        "arrival_time": "051030",
-                        "departure_time": "051030",
-                        "drop_off_allowed": True,
-                        "headsign": "81440",
-                        "pickup_allowed": False,
-                        "skipped_stop": False,
-                        "stop_point": {
-                            "coord": {"lat": "49.0457", "lon": "8.273199999999999"},
-                            "equipments": [],
-                            "id": "stop_point:SNCF:80191031:LongDistanceTrain",
-                            "label": "Wörth (Rhein) " "(Wörth am " "Rhein)",
-                            "links": [],
-                            "name": "Wörth (Rhein)",
-                        },
-                        "utc_arrival_time": "031030",
-                        "utc_departure_time": "031030",
-                    },
-                ],
-                "trip": {
-                    "id": "SNCF:2024-04-08:81440:1187:LongDistanceTrain",
-                    "name": "81440",
-                },
-                "validity_pattern": {
-                    "beginning_date": "20240406",
-                    "days": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100",
-                },
-            },
-        ],
-        "pagination": {
-            "items_on_page": 25,
-            "items_per_page": 25,
-            "start_page": 0,
-            "total_result": 99,
-        },
-    }
+    mock_response.json.return_value = payload
     mock_get_navitia_api.return_value = mock_response
 
     # When
     response = vehicle_journeys_apis.get_entity_by_id(
-        "tuz", "1", VehicleJourneyRequest()
+        "tuz", FIRST_ID, VehicleJourneyRequest()
     )
-    vehicle_journeys = response.results
 
     # Then
-    assert len(vehicle_journeys) == 1
-    assert isinstance(vehicle_journeys[0], VehicleJourney)
+    mock_get_navitia_api.assert_called_once_with(f"{URL}/{FIRST_ID}{QUERY}")
+    assert [vj.id for vj in response.results] == [FIRST_ID]
+
+
+def test_vehicle_journey_parses_fixture() -> None:
+    # Given
+    payload = load_fixture()["vehicle_journeys"][0]
+
+    # When
+    vj = VehicleJourney.from_payload(payload)
+
+    # Then
+    assert vj.id == FIRST_ID
+    assert vj.name == "81440"
+    assert vj.headsign == "81440"
+    assert [(code.type, code.value) for code in vj.codes] == [
+        ("rt_piv", "2024-04-08:81440:1187:rail:international:FERRE"),
+        ("source", "c1a8e28b6c3960f4a3e116d4f16ad62c"),
+    ]
+    assert [d.id for d in vj.disruptions] == ["17283fae-7dcf-11e8-898e-005056a47b86"]
+    assert vj.journey_pattern is not None
+    assert vj.journey_pattern.id == "journey_pattern:0"
+    assert vj.trip is not None
+    assert vj.trip.id == "SNCF:2024-04-08:81440:1187:LongDistanceTrain"
+    assert vj.calendars is not None
+    assert vj.calendars[0].active_periods[0].begin == datetime(2024, 4, 8)
+    assert vj.calendars[0].week_pattern.monday is True
+    assert vj.calendars[0].week_pattern.tuesday is False
+    assert vj.validity_pattern is not None
+    assert vj.validity_pattern.beginning_date == datetime(2024, 4, 6)
+    assert vj.stop_times is not None
+    assert len(vj.stop_times) == 6
+    first, second = vj.stop_times[0], vj.stop_times[1]
+    assert first.stop_point.id == "stop_point:SNCF:87212464:LongDistanceTrain"
+    assert first.stop_point.name == "Lauterbourg"
+    assert (first.arrival_time, first.departure_time) == ("045500", "045500")
+    assert (first.utc_arrival_time, first.utc_departure_time) == ("025500", "025500")
+    assert (first.pickup_allowed, first.drop_off_allowed) == (True, False)
+    assert (second.arrival_time, second.departure_time) == ("045800", "045830")
+    assert second.skipped_stop is False
