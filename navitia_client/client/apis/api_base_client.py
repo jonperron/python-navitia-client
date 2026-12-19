@@ -1,3 +1,5 @@
+import re
+from decimal import Decimal
 from typing import Any, Sequence, TypeVar
 from urllib.parse import quote, urlencode
 from httpx import Client, Response
@@ -18,6 +20,9 @@ from navitia_client.entities.response import (
 )
 
 T = TypeVar("T")
+
+# ASCII only: no "/", "_", whitespace, "nan" or "inf" can reach the URL path.
+_PLAIN_NUMBER = re.compile(r"[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?")
 
 DEFAULT_TIMEOUT = 30.0
 """Default HTTP timeout in seconds; pass timeout=None to wait forever."""
@@ -128,22 +133,20 @@ class ApiBaseClient:
     def _check_coordinates(lon: Any, lat: Any) -> None:
         """Check a lon;lat pair before it goes into a URL path unencoded.
 
+        The URL keeps the value as the caller wrote it, so the check runs on
+        that text: a plain decimal number (2, 2.37, "48.84", 1e-05).
+
         Raises:
-            ValueError: If a value is not a number, not finite, or out of
-                range (longitude -180..180, latitude -90..90).
+            ValueError: If a value is not written as a plain number, or is out
+                of range (longitude -180..180, latitude -90..90).
         """
         for name, value, limit in (("longitude", lon, 180), ("latitude", lat, 90)):
-            try:
-                # float() accepts these, but they would reach the URL as is.
-                if isinstance(value, (bool, bytes, bytearray)) or (
-                    isinstance(value, str) and value != value.strip()
-                ):
-                    raise ValueError
-                number = float(value)
-            except (TypeError, ValueError):
-                raise ValueError(f"Invalid {name}: {value!r} is not a number") from None
-            # NaN fails every comparison, so it is rejected here as well.
-            if not -limit <= number <= limit:
+            # f"{value}" is what the URL builders interpolate.
+            text = f"{value}"
+            if not _PLAIN_NUMBER.fullmatch(text):
+                raise ValueError(f"Invalid {name}: {value!r} is not a number")
+            # Decimal compares exactly: no float rounding onto the limit.
+            if not -limit <= Decimal(text) <= limit:
                 raise ValueError(
                     f"Invalid {name}: {value!r} is not within -{limit}..{limit}"
                 )

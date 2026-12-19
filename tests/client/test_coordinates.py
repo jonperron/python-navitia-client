@@ -7,6 +7,8 @@ ValueError, and keeps the caller's own spelling of valid values in the URL.
 
 import asyncio
 import inspect
+from decimal import Decimal
+from fractions import Fraction
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -93,12 +95,19 @@ BAD_ANY = [
     "2\n",
     True,
     b"2",
+    Fraction(1, 2),  # str() is "1/2"
+    10**400,  # float() raises OverflowError
+    "1_0",
+    "\u0662",  # Arabic-Indic digit two
 ]
-BAD_RANGE = {"lon": [181, -180.5], "lat": [91, -91]}
+BAD_RANGE = {
+    "lon": [181, -180.5, Decimal("180.0000000000000000001")],
+    "lat": [91, -91, Decimal("-90.0000000000000000001")],
+}
 
 
 @pytest.mark.parametrize("facade, client_name, method_name", METHODS, ids=IDS)
-@pytest.mark.parametrize("bad", BAD_ANY + ["range"])
+@pytest.mark.parametrize("bad", BAD_ANY + ["range"], ids=lambda bad: repr(bad)[:20])
 def test_bad_coordinate_raises_before_any_http_call(
     facade: Any, client_name: str, method_name: str, bad: Any
 ) -> None:
@@ -123,13 +132,21 @@ def test_bad_coordinate_raises_before_any_http_call(
 @pytest.mark.parametrize("facade, client_name, method_name", METHODS, ids=IDS)
 @pytest.mark.parametrize(
     "lon, lat",
-    [(2, 48), (2.37, 48.84), ("2.370", "48.84"), (-180, -90), (180, 90), (-91, 0)],
+    [
+        (2, 48),
+        (2.37, 48.84),
+        ("2.370", "48.84"),
+        (-180, -90),
+        (180, 90),
+        (-91, 0),
+        (Decimal("2.5"), 1e-05),
+    ],
 )
 def test_valid_coordinates_keep_the_caller_spelling(
     facade: Any, client_name: str, method_name: str, lon: Any, lat: Any
 ) -> None:
-    # Given
-    coordinates = {"lon": lon, "lat": lat, "region_lon": lon, "region_lat": lat}
+    # Given: region and point differ, so a swapped pair shows
+    coordinates = {"lon": lon, "lat": lat, "region_lon": "2.35", "region_lat": "48.85"}
 
     # When
     mock_get_navitia_api = _call(facade, client_name, method_name, coordinates)
@@ -137,8 +154,12 @@ def test_valid_coordinates_keep_the_caller_spelling(
     # Then: access points have always sent float() values; the rest sends
     # what the caller gave
     mock_get_navitia_api.assert_called_once()
-    url = mock_get_navitia_api.call_args.args[0]
+    url = mock_get_navitia_api.call_args.args[0] + "/"
+    method = getattr(getattr(FACADES[facade], client_name), method_name)
+    params = inspect.signature(method).parameters
     if client_name == "access_points":
-        assert f"/{float(lon)};{float(lat)}/" in url
-    else:
-        assert f"/{lon};{lat}/" in url + "/"
+        lon, lat = float(lon), float(lat)
+    if "region_lon" in params:
+        assert "/coverage/2.35;48.85/" in url
+    if "lon" in params:
+        assert f"/{lon};{lat}/" in url
