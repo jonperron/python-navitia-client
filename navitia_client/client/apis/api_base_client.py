@@ -134,6 +134,11 @@ class ApiBaseClient:
         """
         for name, value, limit in (("longitude", lon, 180), ("latitude", lat, 90)):
             try:
+                # float() accepts these, but they would reach the URL as is.
+                if isinstance(value, (bool, bytes, bytearray)) or (
+                    isinstance(value, str) and value != value.strip()
+                ):
+                    raise ValueError
                 number = float(value)
             except (TypeError, ValueError):
                 raise ValueError(f"Invalid {name}: {value!r} is not a number") from None

@@ -81,7 +81,19 @@ def _call(
 
 
 VALID = {"lon": 2.37, "lat": 48.84, "region_lon": 2.35, "region_lat": 48.85}
-BAD_ANY = ["2/../x", "nan", float("nan"), float("inf"), None, "abc", "2;3"]
+BAD_ANY = [
+    "2/../x",
+    "nan",
+    float("nan"),
+    float("inf"),
+    None,
+    "abc",
+    "2;3",
+    " 2",
+    "2\n",
+    True,
+    b"2",
+]
 BAD_RANGE = {"lon": [181, -180.5], "lat": [91, -91]}
 
 
