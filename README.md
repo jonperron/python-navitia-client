@@ -79,6 +79,8 @@ with NavitiaClient(auth_token="YOUR_TOKEN_HERE") as client:
     ...  # connections are closed on exit
 ```
 
+Do not share a client across a fork (multiprocessing, gunicorn `--preload`, Celery prefork): create it in each process after the fork, see [few tips](docs/few_tips.md#how-to-use-the-client-with-several-processes-or-event-loops-).
+
 ###  Access APIs data
 
 URLs are mapped as properties in the `NavitiaClient` class. You can find the mapping [here](docs/api_support/).

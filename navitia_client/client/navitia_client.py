@@ -72,6 +72,9 @@ class NavitiaClient:
     """
     Navitia API client for accessing various endpoints.
 
+    Its connection pool must not be shared across a fork: create the client in
+    each process after the fork, and close it there.
+
     Attributes
     ----------
     auth_token : str
