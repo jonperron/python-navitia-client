@@ -5,6 +5,10 @@ navitia_client/client/<path>.py. Edit the aio sources, never the generated files
 
 Usage: python3 scripts/unasync.py [--check]
 --check writes nothing and exits 1, printing the diff, if a generated file differs.
+
+The output is not reformatted: dropping "async"/"await " shortens lines, so if
+ruff-format wants to join a wrapped call in a generated file, add a magic
+trailing comma to that call in the aio source.
 """
 
 import difflib

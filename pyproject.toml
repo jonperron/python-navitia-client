@@ -29,3 +29,6 @@ Source = "https://github.com/jonperron/python-navitia-client"
 [project.readme]
 file = "README.md"
 content-type = "text/markdown"
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
