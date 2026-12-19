@@ -2,7 +2,7 @@ import re
 from decimal import Decimal
 from typing import Any, Sequence, TypeVar
 from urllib.parse import quote, urlencode
-from httpx import AsyncClient, Response
+from httpx import AsyncClient, Limits, Response
 
 from navitia_client.client.exceptions import (
     NavitiaAccessTokenMissingError,
@@ -28,10 +28,17 @@ DEFAULT_TIMEOUT = 30.0
 """Default HTTP timeout in seconds; pass timeout=None to wait forever."""
 
 
-def build_http_client(auth_token: str) -> AsyncClient:
-    """Build the HTTP client that sends auth_token on every request."""
+def build_http_client(auth_token: str, *, limits: Limits | None = None) -> AsyncClient:
+    """Build the HTTP client that sends auth_token on every request.
+
+    limits sets the connection pool limits; None keeps the httpx defaults.
+    """
+    headers = {"Authorization": auth_token}
     # follow_redirects keeps the redirect handling of the former requests.Session.
-    return AsyncClient(headers={"Authorization": auth_token}, follow_redirects=True)
+    if limits is None:
+        # httpx has no public constant for its default limits: omit the argument.
+        return AsyncClient(headers=headers, follow_redirects=True)
+    return AsyncClient(headers=headers, follow_redirects=True, limits=limits)
 
 
 class AsyncApiBaseClient:

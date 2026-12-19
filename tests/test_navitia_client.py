@@ -1,3 +1,5 @@
+import httpcore
+import httpx
 import pytest
 from navitia_client.client.apis.arrival_apis import ArrivalApiClient
 from navitia_client.client.apis.contributors_apis import ContributorsApiClient
@@ -236,3 +238,38 @@ def test_context_manager_closes_the_http_client():
         assert isinstance(client, NavitiaClient)
         assert not client.http_client.is_closed
     assert client.http_client.is_closed
+
+
+def _pool_limits(client: NavitiaClient) -> tuple[int | None, int | None]:
+    transport = client.http_client._transport
+    assert isinstance(transport, httpx.HTTPTransport)
+    pool = transport._pool
+    assert isinstance(pool, httpcore.ConnectionPool)
+    return pool._max_connections, pool._max_keepalive_connections
+
+
+def test_default_client_keeps_httpx_default_pool_limits():
+    # Given
+    client = NavitiaClient("foobar")
+
+    # Then
+    assert client.limits is None
+    assert _pool_limits(client) == (100, 20)
+
+
+def test_limits_reach_the_shared_http_client_pool():
+    # Given
+    limits = httpx.Limits(max_connections=5, max_keepalive_connections=2)
+
+    # When
+    client = NavitiaClient("foobar", "https://example.org/v1/", 7, limits)
+
+    # Then
+    assert client.base_navitia_url == "https://example.org/v1/"
+    assert client.timeout == 7
+    assert client.limits is limits
+    assert _pool_limits(client) == (5, 2)
+    assert all(
+        getattr(client, name).session is client.http_client
+        for name in _client_properties()
+    )
