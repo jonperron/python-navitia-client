@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0](https://github.com/jonperron/python-navitia-client/compare/4.1.0...5.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **client:** read from SSL_CERT_FILE / SSL_CERT_DIR; REQUESTS_CA_BUNDLE is ignored.
+
+### Features
+
+* **client:** add async API clients ([#164](https://github.com/jonperron/python-navitia-client/issues/164)) ([53ab279](https://github.com/jonperron/python-navitia-client/commit/53ab2797fdf9029ecf30cf3339faa02daac5f07f))
+* **client:** add async public transport clients ([#163](https://github.com/jonperron/python-navitia-client/issues/163)) ([30397c3](https://github.com/jonperron/python-navitia-client/commit/30397c3030a08bd3b62e35308f3989bc771ef1b5))
+* **client:** add AsyncNavitiaClient ([#165](https://github.com/jonperron/python-navitia-client/issues/165)) ([34bd32f](https://github.com/jonperron/python-navitia-client/commit/34bd32f65ad855efd95e0974ed8825ce6b9ba0a7))
+* **client:** add unasync generation and AsyncApiBaseClient ([#162](https://github.com/jonperron/python-navitia-client/issues/162)) ([5dbeb32](https://github.com/jonperron/python-navitia-client/commit/5dbeb329297c6086ce70b5c31e74efaeb8da8a2a))
+* **client:** replace requests with httpx ([#159](https://github.com/jonperron/python-navitia-client/issues/159)) ([4bfe90a](https://github.com/jonperron/python-navitia-client/commit/4bfe90a1c46056329281991da2e3d0da033cf1c4))
+* **client:** share one HTTP connection per NavitiaClient ([#161](https://github.com/jonperron/python-navitia-client/issues/161)) ([e780101](https://github.com/jonperron/python-navitia-client/commit/e7801013f671e07cb068024259466b89506d7b6e))
+
+
+### Bug Fixes
+
+* **client:** validate coordinates before building URLs ([#167](https://github.com/jonperron/python-navitia-client/issues/167)) ([14f144c](https://github.com/jonperron/python-navitia-client/commit/14f144caba3d7107b3e3f72f8a5d15cce44bd40a))
+
+
+### Documentation
+
+* **readme:** document async usage and httpx ([#166](https://github.com/jonperron/python-navitia-client/issues/166)) ([609cddc](https://github.com/jonperron/python-navitia-client/commit/609cddc3819588bed908056af3dfc14e4f94e87e))
+
 ## [4.1.0](https://github.com/jonperron/python-navitia-client/compare/4.0.0...4.1.0) (2026-12-18)
 
 
