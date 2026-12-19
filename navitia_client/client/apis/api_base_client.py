@@ -23,6 +23,12 @@ DEFAULT_TIMEOUT = 30.0
 """Default HTTP timeout in seconds; pass timeout=None to wait forever."""
 
 
+def build_http_client(auth_token: str) -> Client:
+    """Build the HTTP client that sends auth_token on every request."""
+    # follow_redirects keeps the redirect handling of the former requests.Session.
+    return Client(headers={"Authorization": auth_token}, follow_redirects=True)
+
+
 class ApiBaseClient:
     """Common base client for API calls."""
 
@@ -31,6 +37,8 @@ class ApiBaseClient:
         auth_token: str,
         base_navitia_url: str,
         timeout: float | None = DEFAULT_TIMEOUT,
+        *,
+        http_client: Client | None = None,
     ) -> None:
         """
         Args:
@@ -38,13 +46,16 @@ class ApiBaseClient:
             base_navitia_url: The base URL for the Navitia API.
             timeout: Seconds to wait for the server on each request (default
                 30); None waits forever.
+            http_client: HTTP client to send the requests with, for example
+                one shared by several API clients; it must carry the
+                Authorization header itself. None (default) builds one from
+                auth_token.
         """
         # Endpoints are built as f"{base}/...": drop a trailing slash once here.
         self.base_navitia_url = base_navitia_url.rstrip("/")
         self.timeout = timeout
-        # follow_redirects keeps the redirect handling of the former requests.Session.
-        self.session = Client(
-            headers={"Authorization": auth_token}, follow_redirects=True
+        self.session = (
+            build_http_client(auth_token) if http_client is None else http_client
         )
 
     @staticmethod

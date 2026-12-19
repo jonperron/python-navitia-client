@@ -341,3 +341,47 @@ def test_raw_client_sends_the_exact_url_on_the_wire() -> None:
     assert request.url.raw_path == (
         b"/v1/coverage/2.37;48.84/stop_area:A%2FB/?type%5B%5D=poi&type%5B%5D=address"
     )
+
+
+@pytest.mark.parametrize("client_cls", [ApiBaseClient, RawClient])
+def test_given_http_client_is_used_with_timeout_and_token(client_cls: Any) -> None:
+    # Given: a shared client whose transport records the request
+    sent: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        return httpx.Response(200, json={})
+
+    http_client = httpx.Client(
+        headers={"Authorization": "foobar"}, transport=httpx.MockTransport(handler)
+    )
+    client = client_cls(
+        "foobar", "https://api.navitia.io/v1/", timeout=5, http_client=http_client
+    )
+
+    # When
+    if isinstance(client, RawClient):
+        client.call_api("coverage", {})
+    else:
+        client.get_navitia_api(f"{client.base_navitia_url}/coverage")
+
+    # Then
+    assert client.session is http_client
+    (request,) = sent
+    assert request.headers["Authorization"] == "foobar"
+    assert request.extensions["timeout"] == {
+        "connect": 5,
+        "read": 5,
+        "write": 5,
+        "pool": 5,
+    }
+
+
+@pytest.mark.parametrize("client_cls", [ApiBaseClient, RawClient])
+def test_standalone_clients_own_their_http_client(client_cls: Any) -> None:
+    # Given
+    first = client_cls("foobar", "https://api.navitia.io/v1/")
+    second = client_cls("foobar", "https://api.navitia.io/v1/")
+
+    # Then
+    assert first.session is not second.session

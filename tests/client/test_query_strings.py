@@ -740,17 +740,18 @@ def test_navitia_client_timeout_reaches_session_get(
     coverage, raw = navitia_client.coverage, navitia_client.raw
 
     # When
-    with (
-        patch.object(coverage.session, "get", side_effect=RuntimeError) as api_get,
-        patch.object(raw.session, "get") as raw_get,
-    ):
+    with patch.object(
+        navitia_client.http_client, "get", side_effect=[RuntimeError, None]
+    ) as session_get:
         with pytest.raises(RuntimeError):
             coverage.list_covered_areas(request.CoverageRequest())
         raw.call_api("coverage", {})
 
-    # Then
-    assert api_get.call_args.kwargs == {"timeout": timeout}
-    assert raw_get.call_args.kwargs == {"timeout": timeout}
+    # Then: both send through the shared client, each with the timeout
+    assert [call.kwargs for call in session_get.call_args_list] == [
+        {"timeout": timeout},
+        {"timeout": timeout},
+    ]
 
 
 JOURNEY_UNSET_BY_DEFAULT = (

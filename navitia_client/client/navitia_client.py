@@ -1,7 +1,13 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Self
+
+from httpx import Client
 
 from navitia_client.client.apis.access_point_apis import AccessPointsApiClient
-from navitia_client.client.apis.api_base_client import DEFAULT_TIMEOUT
+from navitia_client.client.apis.api_base_client import (
+    DEFAULT_TIMEOUT,
+    build_http_client,
+)
 from navitia_client.client.apis.arrival_apis import ArrivalApiClient
 from navitia_client.client.apis.contributors_apis import ContributorsApiClient
 from navitia_client.client.apis.coverage_apis import CoverageApiClient
@@ -65,9 +71,14 @@ class NavitiaClient:
     timeout : float | None
         Seconds to wait for the server on each request (default 30); None
         waits forever.
+    http_client : httpx.Client
+        HTTP client shared by every API client, built from auth_token. Close
+        it with close(), or use the client as a context manager.
 
     Methods
     -------
+    close() -> None:
+        Close the shared HTTP client.
     coverage -> CoverageApiClient:
         Get an instance of CoverageApiClient for accessing coverage-related endpoints.
     datasets -> DatasetsApiClient:
@@ -135,6 +146,20 @@ class NavitiaClient:
     auth_token: str
     base_navitia_url: str = BASE_NAVITIA_URL
     timeout: float | None = DEFAULT_TIMEOUT
+    http_client: Client = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        self.http_client = build_http_client(self.auth_token)
+
+    def close(self) -> None:
+        """Close the HTTP connections shared by every API client."""
+        self.http_client.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close()
 
     @property
     def coverage(self) -> CoverageApiClient:
@@ -143,6 +168,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -152,6 +178,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -161,6 +188,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -170,6 +198,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -179,6 +208,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -188,6 +218,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -197,6 +228,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -206,6 +238,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -215,6 +248,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -224,6 +258,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -233,6 +268,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -242,6 +278,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -251,6 +288,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -260,6 +298,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -269,6 +308,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -278,6 +318,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -287,6 +328,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -296,6 +338,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -305,6 +348,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -314,6 +358,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -323,6 +368,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -332,6 +378,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -341,6 +388,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -350,6 +398,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -359,6 +408,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -368,6 +418,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -377,6 +428,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -386,6 +438,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -395,6 +448,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -404,6 +458,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -413,6 +468,7 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
 
     @property
@@ -422,4 +478,5 @@ class NavitiaClient:
             auth_token=self.auth_token,
             base_navitia_url=self.base_navitia_url,
             timeout=self.timeout,
+            http_client=self.http_client,
         )
