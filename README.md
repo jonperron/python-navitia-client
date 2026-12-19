@@ -70,6 +70,13 @@ A base URL for Navitia IO is hardcoded and provided to NavitiaClient by default.
 
 An optional `timeout` keyword (seconds, `float | None`) sets the HTTP request timeout. It defaults to 30 seconds; pass `timeout=None` to wait forever. A request that times out raises `httpx.TimeoutException`, the exception of the underlying `httpx` library, not a Navitia error.
 
+The client reads the token once and shares one HTTP connection pool across all APIs. Close it when you are done, either with `client.close()` or by using it as a context manager:
+
+```python
+with NavitiaClient(auth_token="YOUR_TOKEN_HERE") as client:
+    ...  # connections are closed on exit
+```
+
 ###  Access APIs data
 
 URLs are mapped as properties in the `NavitiaClient` class. You can find the mapping [here](docs/api_support/).
