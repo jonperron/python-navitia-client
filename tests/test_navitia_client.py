@@ -1,6 +1,9 @@
-import httpcore
+from typing import Any
+
 import httpx
 import pytest
+
+import navitia_client.client.apis.api_base_client as sync_api_base_client
 from navitia_client.client.apis.arrival_apis import ArrivalApiClient
 from navitia_client.client.apis.contributors_apis import ContributorsApiClient
 from navitia_client.client.apis.coverage_apis import CoverageApiClient
@@ -240,25 +243,40 @@ def test_context_manager_closes_the_http_client():
     assert client.http_client.is_closed
 
 
-def _pool_limits(client: NavitiaClient) -> tuple[int | None, int | None]:
-    transport = client.http_client._transport
-    assert isinstance(transport, httpx.HTTPTransport)
-    pool = transport._pool
-    assert isinstance(pool, httpcore.ConnectionPool)
-    return pool._max_connections, pool._max_keepalive_connections
+def _record_http_client_kwargs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> list[dict[str, object]]:
+    # Records what build_http_client passes, rather than reading httpx internals.
+    calls: list[dict[str, object]] = []
+
+    def record(**kwargs: Any) -> httpx.Client:
+        calls.append(kwargs)
+        return httpx.Client(**kwargs)
+
+    monkeypatch.setattr(sync_api_base_client, "Client", record)
+    return calls
 
 
-def test_default_client_keeps_httpx_default_pool_limits():
+def test_default_client_keeps_httpx_default_pool_limits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # Given
+    calls = _record_http_client_kwargs(monkeypatch)
+
+    # When
     client = NavitiaClient("foobar")
 
-    # Then
+    # Then: no limits argument, so httpx applies its own defaults
     assert client.limits is None
-    assert _pool_limits(client) == (100, 20)
+    assert len(calls) == 1
+    assert "limits" not in calls[0]
 
 
-def test_limits_reach_the_shared_http_client_pool():
+def test_limits_reach_the_shared_http_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # Given
+    calls = _record_http_client_kwargs(monkeypatch)
     limits = httpx.Limits(max_connections=5, max_keepalive_connections=2)
 
     # When
@@ -268,7 +286,8 @@ def test_limits_reach_the_shared_http_client_pool():
     assert client.base_navitia_url == "https://example.org/v1/"
     assert client.timeout == 7
     assert client.limits is limits
-    assert _pool_limits(client) == (5, 2)
+    assert len(calls) == 1
+    assert calls[0]["limits"] is limits
     assert all(
         getattr(client, name).session is client.http_client
         for name in _client_properties()
