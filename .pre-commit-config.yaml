@@ -23,3 +23,9 @@ repos:
             additional_dependencies: [ty==1.5.0, httpx, pytest]
             types: [python]
             pass_filenames: false
+          - id: unasync
+            name: unasync --check
+            entry: python3 scripts/unasync.py --check
+            language: system
+            files: ^(scripts/unasync\.py|navitia_client/client/)
+            pass_filenames: false
