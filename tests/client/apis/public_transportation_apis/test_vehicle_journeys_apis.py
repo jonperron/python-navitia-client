@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -12,7 +13,7 @@ from navitia_client.client.apis.public_transportation_apis import (
     VehicleJourneyApiClient,
 )
 
-FIXTURE = "tests/test_data/vehicle_journeys.json"
+FIXTURE = Path(__file__).parents[3] / "test_data" / "vehicle_journeys.json"
 FIRST_ID = "vehicle_journey:SNCF:2024-04-08:81440:1187:LongDistanceTrain"
 SECOND_ID = "vehicle_journey:SNCF:2024-04-08:81441:1187:LongDistanceTrain"
 URL = "https://api.navitia.io/v1/coverage/tuz/vehicle_journeys"
