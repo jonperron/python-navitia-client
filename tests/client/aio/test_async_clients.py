@@ -159,6 +159,12 @@ async def test_shared_client_stays_open_and_standalone_ones_are_distinct(
     first = client_cls("foobar", BASE_URL)
     second = client_cls("foobar", BASE_URL)
 
+    # When
+    if isinstance(shared, AsyncRawClient):
+        await shared.call_api("coverage", {})
+    else:
+        await shared.get_navitia_api(f"{shared.base_navitia_url}/coverage")
+
     # Then: like the sync clients, an API client never closes the shared
     # HTTP client (its owner does) and a standalone one builds its own
     assert shared.session is http_client
