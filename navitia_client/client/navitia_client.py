@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Self
 
-from httpx import Client
+from httpx import Client, Limits
 
 from navitia_client.client.apis.access_point_apis import AccessPointsApiClient
 from navitia_client.client.apis.api_base_client import (
@@ -82,6 +82,9 @@ class NavitiaClient:
     timeout : float | None
         Seconds to wait for the server on each request (default 30); None
         waits forever.
+    limits : httpx.Limits | None
+        Connection pool limits of the shared HTTP client; None (default) keeps
+        the httpx defaults (100 connections, 20 keep-alive).
     http_client : httpx.Client
         HTTP client shared by every API client, built from auth_token. Close
         it with close(), or let `with` close it.
@@ -157,10 +160,11 @@ class NavitiaClient:
     auth_token: str = field(repr=False)
     base_navitia_url: str = BASE_NAVITIA_URL
     timeout: float | None = DEFAULT_TIMEOUT
+    limits: Limits | None = None
     http_client: Client = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        self.http_client = build_http_client(self.auth_token)
+        self.http_client = build_http_client(self.auth_token, limits=self.limits)
 
     def close(self) -> None:
         """Close the HTTP connections shared by every API client."""

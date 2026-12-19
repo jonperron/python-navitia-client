@@ -70,6 +70,8 @@ A base URL for Navitia IO is hardcoded and provided to NavitiaClient by default.
 
 An optional `timeout` keyword (seconds, `float | None`) sets the HTTP request timeout. It defaults to 30 seconds; pass `timeout=None` to wait forever. A request that times out raises `httpx.TimeoutException`, the exception of the underlying `httpx` library, not a Navitia error.
 
+An optional `limits` keyword (`httpx.Limits | None`) sets the connection pool limits, e.g. `NavitiaClient(auth_token="YOUR_TOKEN_HERE", limits=httpx.Limits(max_connections=5, max_keepalive_connections=2))`. `None` (the default) keeps the httpx defaults: 100 connections, 20 keep-alive.
+
 The client reads the token once and shares one HTTP connection pool across all APIs. Close it when you are done, either with `client.close()` or by using it as a context manager:
 
 ```python
@@ -176,7 +178,7 @@ Paginated methods fill `response.pagination` with a `Pagination` object to help 
 
 ### Asynchronous usage
 
-`AsyncNavitiaClient` (`from navitia_client import AsyncNavitiaClient`) takes the same arguments as `NavitiaClient` (`auth_token`, `base_navitia_url`, `timeout`) and exposes the same properties. Each property returns the async twin of the sync client (`client.coverage` is an `AsyncCoverageApiClient`, `client.raw` an `AsyncRawClient`, ...): the methods have the same names and arguments, must be awaited, and return the same parsed entities.
+`AsyncNavitiaClient` (`from navitia_client import AsyncNavitiaClient`) takes the same arguments as `NavitiaClient` (`auth_token`, `base_navitia_url`, `timeout`, `limits`) and exposes the same properties. Each property returns the async twin of the sync client (`client.coverage` is an `AsyncCoverageApiClient`, `client.raw` an `AsyncRawClient`, ...): the methods have the same names and arguments, must be awaited, and return the same parsed entities.
 
 ```python
 import asyncio
@@ -196,7 +198,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-All the API clients of one `AsyncNavitiaClient` share one `httpx.AsyncClient` connection pool. Close it with `await client.aclose()`, or let `async with` close it. The `timeout` works as for the sync client: 30 seconds by default, `None` to wait forever, and a request that times out raises `httpx.TimeoutException`. Independent calls can run concurrently with `asyncio.gather`.
+All the API clients of one `AsyncNavitiaClient` share one `httpx.AsyncClient` connection pool. Close it with `await client.aclose()`, or let `async with` close it. The `timeout` works as for the sync client: 30 seconds by default, `None` to wait forever, and a request that times out raises `httpx.TimeoutException`. `limits` works the same too, e.g. `AsyncNavitiaClient(auth_token="YOUR_TOKEN_HERE", limits=httpx.Limits(max_connections=5, max_keepalive_connections=2))`. Independent calls can run concurrently with `asyncio.gather`.
 
 ### Tips
 
