@@ -30,9 +30,10 @@ class DirectStopPointsApiClient(ApiBaseClient):
             ValueError: If region_id is empty, '.' or '..'.
         """
         url = f"{self.base_navitia_url}/coverage/{self._encode_path(region_id)}/direct_stop_points"
-        payload = self.get_navitia_api(
+        results = self.get_navitia_api(
             url + self._generate_filter_query(request.to_filters())
-        ).json()
+        )
+        payload = results.json()
         return self._build_response(
             payload, [DirectStopPoints.from_payload(payload["direct_stop_points"])]
         )

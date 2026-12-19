@@ -27,7 +27,11 @@ class PlacesNearbyApiClient(ApiBaseClient):
 
         return entities
 
-    def _get_places_nearby(self, url: str, filters: dict) -> NavitiaResponse[Place]:
+    def _get_places_nearby(
+        self,
+        url: str,
+        filters: dict,
+    ) -> NavitiaResponse[Place]:
         """Fetch nearby places based on the provided URL and filters.
 
         Args:
