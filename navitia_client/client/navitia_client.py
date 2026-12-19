@@ -13,8 +13,12 @@ from navitia_client.client.apis.contributors_apis import ContributorsApiClient
 from navitia_client.client.apis.coverage_apis import CoverageApiClient
 from navitia_client.client.apis.datasets_apis import DatasetsApiClient
 from navitia_client.client.apis.departure_apis import DepartureApiClient
-from navitia_client.client.apis.direct_stop_point_apis import DirectStopPointsApiClient
-from navitia_client.client.apis.equipment_report_apis import EquipmentReportsApiClient
+from navitia_client.client.apis.direct_stop_point_apis import (
+    DirectStopPointsApiClient,
+)
+from navitia_client.client.apis.equipment_report_apis import (
+    EquipmentReportsApiClient,
+)
 from navitia_client.client.apis.freefloatings_nearby_apis import (
     FreefloatingsNearbyApiClient,
 )
@@ -46,12 +50,18 @@ from navitia_client.client.apis.public_transportation_apis import (
 from navitia_client.client.apis.public_transportation_apis.stop_point_apis import (
     StopPointApiClient,
 )
-from navitia_client.client.apis.route_schedules_apis import RouteSchedulesApiClient
-from navitia_client.client.apis.stop_schedules_apis import StopSchedulesApiClient
+from navitia_client.client.apis.route_schedules_apis import (
+    RouteSchedulesApiClient,
+)
+from navitia_client.client.apis.stop_schedules_apis import (
+    StopSchedulesApiClient,
+)
 from navitia_client.client.apis.terminus_schedules_apis import (
     TerminusSchedulesApiClient,
 )
-from navitia_client.client.apis.traffic_report_apis import TrafficReportsApiClient
+from navitia_client.client.apis.traffic_report_apis import (
+    TrafficReportsApiClient,
+)
 from navitia_client.client.raw.raw_client import RawClient
 
 BASE_NAVITIA_URL: str = "https://api.navitia.io/v1/"
@@ -74,7 +84,7 @@ class NavitiaClient:
         waits forever.
     http_client : httpx.Client
         HTTP client shared by every API client, built from auth_token. Close
-        it with close(), or use the client as a context manager.
+        it with close(), or let `with` close it.
 
     Methods
     -------
