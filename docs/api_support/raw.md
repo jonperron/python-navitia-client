@@ -11,7 +11,7 @@ Methods
 
 ```python
 
-    call_api(endpoint: str, filters: dict[str, Any]) -> requests.Response
+    call_api(endpoint: str, filters: dict[str, Any]) -> httpx.Response
         Sends a GET to `{base_navitia_url}/{endpoint}/` with `filters` as the query string.
         A leading `/` of `endpoint` is dropped; `endpoint` itself is not percent-encoded.
         Values are URL-encoded with `str()`; a sequence value is sent once per item.

@@ -1,5 +1,5 @@
 from typing import Any
-from requests import Response, Session
+from httpx import Client, Response
 
 from navitia_client.client.apis.api_base_client import DEFAULT_TIMEOUT, ApiBaseClient
 
@@ -12,7 +12,7 @@ class RawClient:
 
     Attributes:
         base_navitia_url (str): The base URL for the Navitia API.
-        session (requests.Session): The session used to make HTTP requests with the provided authorization token.
+        session (httpx.Client): The client used to make HTTP requests with the provided authorization token.
     """
 
     def __init__(
@@ -33,8 +33,10 @@ class RawClient:
         # Endpoints are built as f"{base}/...": drop a trailing slash once here.
         self.base_navitia_url = base_navitia_url.rstrip("/")
         self.timeout = timeout
-        self.session = Session()
-        self.session.headers.update({"Authorization": auth_token})
+        # follow_redirects keeps the redirect handling of the former requests.Session.
+        self.session = Client(
+            headers={"Authorization": auth_token}, follow_redirects=True
+        )
 
     _generate_filter_query = staticmethod(ApiBaseClient._generate_filter_query)
 
@@ -47,7 +49,7 @@ class RawClient:
             filters (dict[str, Any]): A dictionary of filters to include in the API call.
 
         Returns:
-            requests.Response: The response from the API call.
+            httpx.Response: The response from the API call.
         """
         request_url = (
             f"{self.base_navitia_url}/{endpoint.lstrip('/')}/"

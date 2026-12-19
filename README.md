@@ -68,7 +68,7 @@ client = NavitiaClient(auth_token="YOUR_TOKEN_HERE")
 
 A base URL for Navitia IO is hardcoded and provided to NavitiaClient by default. It can be updated using the `base_navitia_url` parameter.
 
-An optional `timeout` keyword (seconds, `float | None`) sets the HTTP request timeout. It defaults to 30 seconds; pass `timeout=None` to wait forever. A request that times out raises `requests.exceptions.Timeout`, the exception of the underlying `requests` library, not a Navitia error.
+An optional `timeout` keyword (seconds, `float | None`) sets the HTTP request timeout. It defaults to 30 seconds; pass `timeout=None` to wait forever. A request that times out raises `httpx.TimeoutException`, the exception of the underlying `httpx` library, not a Navitia error.
 
 ###  Access APIs data
 
@@ -174,7 +174,7 @@ Few tips on how to use the Navitia APIs are available [here](docs/few_tips.md).
 ##  Dependencies
 
 * Python >= 3.12
-* requests>=2.33
+* httpx>=0.28
 
 Additional dependencies are described in the [pyproject.toml file](pyproject.toml).
 
