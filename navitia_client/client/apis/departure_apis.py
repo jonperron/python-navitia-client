@@ -29,7 +29,11 @@ class DepartureApiClient(ApiBaseClient):
 
         return departures
 
-    def _get_departures(self, url: str, filters: dict) -> NavitiaResponse[Departure]:
+    def _get_departures(
+        self,
+        url: str,
+        filters: dict,
+    ) -> NavitiaResponse[Departure]:
         """Fetch departures from the Navitia API based on the provided URL and filters.
 
         Args:

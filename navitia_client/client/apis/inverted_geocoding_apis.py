@@ -38,7 +38,9 @@ class InvertedGeocodingApiClient(ApiBaseClient):
         Returns:
             A NavitiaResponse of Place objects representing the address and region information.
         """
-        result = self.get_navitia_api(f"{self.base_navitia_url}/places/{lon};{lat}")
+        result = self.get_navitia_api(
+            f"{self.base_navitia_url}/places/{lon};{lat}",
+        )
         payload = result.json()
         places = self._get_regions_from_response(payload["places"])
         return self._build_response(payload, places)

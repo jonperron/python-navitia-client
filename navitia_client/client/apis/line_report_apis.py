@@ -11,7 +11,11 @@ class LineReportsApiClient(ApiBaseClient):
     See https://doc.navitia.io/#line-reports
     """
 
-    def _get_line_reports(self, url: str, filters: dict) -> NavitiaResponse[LineReport]:
+    def _get_line_reports(
+        self,
+        url: str,
+        filters: dict,
+    ) -> NavitiaResponse[LineReport]:
         """Retrieve line reports from the specified URL with the provided filters.
 
         Args:

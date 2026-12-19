@@ -27,7 +27,10 @@ class CoverageApiClient(ApiBaseClient):
             regions.append(Region.from_payload(region_data))
         return regions
 
-    def list_covered_areas(self, request: CoverageRequest) -> NavitiaResponse[Region]:
+    def list_covered_areas(
+        self,
+        request: CoverageRequest,
+    ) -> NavitiaResponse[Region]:
         """Retrieve a list of covered areas from the Navitia API.
 
         Args:
