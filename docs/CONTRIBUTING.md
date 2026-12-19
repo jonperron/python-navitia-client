@@ -30,6 +30,16 @@ pre-commit init
 
 Ensure that these tools ran successfully on your machine before creating a pull-request. In any case, they have been added to the CI, so your pull request will not be mergeable until all error are fixed.
 
+##  Async-first code generation
+
+The client code is written async-first. Edit the sources under `navitia_client/client/aio/`, then regenerate their sync counterparts:
+
+```bash
+python3 scripts/unasync.py
+```
+
+Never edit a generated sync file by hand: the pre-commit hook runs `python3 scripts/unasync.py --check`, which fails on any drift and prints the diff. If ruff-format wants to join a wrapped call in a generated file, add a magic trailing comma to that call in the aio source.
+
 ##  Testing
 
 Ensure that any changes you provide is covered by tests. We are using [pytest](https://docs.pytest.org/en/8.0.x/).
